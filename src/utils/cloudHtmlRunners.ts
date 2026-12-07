@@ -80,8 +80,33 @@ export function injectCdnBaseHref(html: string, fallbackBaseUrl: string): string
     }
   }
 
+  // Strip embedded mobile devtools widgets if present in source HTML
+  sourceHtml = sourceHtml
+    .replace(/<script\b[^>]*src=["'][^"']*eruda[^"']*["'][^>]*><\/script>\s*(?:<script>\s*eruda\.init\(\)\s*;?\s*<\/script>)?/gi, '');
+
   if (!isSafeHttpUrl(fallbackBaseUrl)) return sourceHtml;
   const cleanBase = fallbackBaseUrl.endsWith('/') ? fallbackBaseUrl : `${fallbackBaseUrl}/`;
+
+  // Unity WebGL's loader calls `new URL(config.streamingAssetsUrl, document.URL)`, which throws
+  // TypeError inside about:srcdoc when streamingAssetsUrl is relative. Resolve it to cleanBase.
+  sourceHtml = sourceHtml.replace(
+    /(\bvar\s+versionFolder\s*=\s*)(["'])([^"']+)\2\s*;/g,
+    (_m, prefix: string, _q: string, folder: string) => {
+      const resolved = /^https?:\/\//i.test(folder)
+        ? folder
+        : `${cleanBase}${folder.replace(/^\/+/, '')}`;
+      return `${prefix}${JSON.stringify(resolved)};`;
+    }
+  );
+  sourceHtml = sourceHtml.replace(
+    /(streamingAssetsUrl\s*:\s*)(["'])StreamingAssets\2/g,
+    (_m, prefix: string) => `${prefix}${JSON.stringify(`${cleanBase}StreamingAssets`)}`
+  );
+  sourceHtml = sourceHtml.replace(
+    /(streamingAssetsUrl\s*:\s*)versionFolder\s*\+\s*(["'])StreamingAssets\2/g,
+    (_m, prefix: string) =>
+      `${prefix}(/^https?:\\/\\//i.test(versionFolder) ? versionFolder : ${JSON.stringify(cleanBase)} + versionFolder) + "StreamingAssets"`
+  );
 
   // Strip empty or relative <base href> tags (common in Construct/Unity exports like <base href>)
   let hasAbsoluteBase = false;
@@ -149,27 +174,65 @@ export function buildRuffleSrcDoc(title: string, swfUrl: string): string {
 </html>`;
 }
 
+function isJsDelivrUrl(rawUrl: string): boolean {
+  try {
+    return new URL(rawUrl).hostname === 'cdn.jsdelivr.net';
+  } catch {
+    return false;
+  }
+}
+
+function resolveEjsCorePackage(ejsCore?: string): string {
+  switch ((ejsCore || 'gba').toLowerCase()) {
+    case 'gb':
+    case 'gbc':
+    case 'gambatte':
+      return 'gambatte';
+    case 'nes':
+    case 'fceumm':
+      return 'fceumm';
+    case 'nestopia':
+      return 'nestopia';
+    case 'snes':
+    case 'snes9x':
+      return 'snes9x';
+    case 'n64':
+    case 'mupen64plus_next':
+      return 'mupen64plus_next';
+    case 'nds':
+    case 'melonds':
+      return 'melonds';
+    case 'psx':
+    case 'pcsx_rearmed':
+      return 'pcsx_rearmed';
+    case 'gba':
+    case 'mgba':
+    default:
+      return 'mgba';
+  }
+}
+
 export function buildEmulatorSrcDoc(
   game: CloudGameHtmlTarget,
   proxyOrigin: string | null,
   sid: string
 ): string {
   const romSrc =
-    proxyOrigin !== null && game.romUrl && isSafeHttpUrl(game.romUrl)
+    proxyOrigin !== null && game.romUrl && isSafeHttpUrl(game.romUrl) && !isJsDelivrUrl(game.romUrl)
       ? buildProxyFrameUrl(game.romUrl, sid, proxyOrigin)
       : game.romUrl || '';
   const biosSrc =
-    proxyOrigin !== null && game.biosUrl && isSafeHttpUrl(game.biosUrl)
+    proxyOrigin !== null && game.biosUrl && isSafeHttpUrl(game.biosUrl) && !isJsDelivrUrl(game.biosUrl)
       ? buildProxyFrameUrl(game.biosUrl, sid, proxyOrigin)
       : game.biosUrl || '';
-  const dataPath =
-    proxyOrigin !== null
-      ? buildProxyFrameUrl('https://cdn.emulatorjs.org/stable/data/', sid, proxyOrigin)
-      : 'https://cdn.emulatorjs.org/stable/data/';
-  const loaderUrl =
-    proxyOrigin !== null
-      ? buildProxyFrameUrl('https://cdn.emulatorjs.org/stable/data/loader.js', sid, proxyOrigin)
-      : 'https://cdn.emulatorjs.org/stable/data/loader.js';
+  const dataPath = 'https://cdn.jsdelivr.net/npm/@emulatorjs/emulatorjs@4.2.3/data/';
+  const loaderUrl = `${dataPath}loader.js`;
+  const corePkg = resolveEjsCorePackage(game.ejsCore);
+  const coreBase = `https://cdn.jsdelivr.net/npm/@emulatorjs/core-${corePkg}@4.2.3/`;
+  const corePaths: Record<string, string> = {
+    [`${corePkg}-wasm.data`]: `${coreBase}${corePkg}-wasm.data`,
+    [`${corePkg}-legacy-wasm.data`]: `${coreBase}${corePkg}-legacy-wasm.data`
+  };
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -192,9 +255,11 @@ export function buildEmulatorSrcDoc(
     window.EJS_player = '#game-wrap';
     window.EJS_gameName = ${JSON.stringify(game.title)};
     window.EJS_gameUrl = ${JSON.stringify(romSrc)};
-    window.EJS_core = ${JSON.stringify(game.ejsCore || 'mgba')};
+    window.EJS_core = ${JSON.stringify(game.ejsCore || 'gba')};
     ${biosSrc ? `window.EJS_biosUrl = ${JSON.stringify(biosSrc)};` : ''}
-    window.EJS_pathtodata = ${JSON.stringify(dataPath.endsWith('/') ? dataPath : dataPath + '/')};
+    window.EJS_pathtodata = ${JSON.stringify(dataPath)};
+    window.EJS_paths = ${JSON.stringify(corePaths)};
+    window.EJS_threads = false;
     window.EJS_startOnLoaded = true;
     window.EJS_color = '#10b981';
   </script>
