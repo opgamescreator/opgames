@@ -45,6 +45,7 @@ export interface CloudGameEntry {
   romUrl?: string;
   biosUrl?: string;
   staticPlayable?: boolean;
+  requiresImport?: boolean;
 }
 
 interface CloudGamesViewProps {
@@ -284,6 +285,7 @@ export const CloudGamesView: React.FC<CloudGamesViewProps> = ({ activeTheme }) =
   const filteredGames = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
     return CLOUD_GAMES.filter(g => {
+      if (g.requiresImport) return false;
       if (q) {
         const hay = `${g.title} ${g.description} ${g.engine} ${g.categories.join(' ')}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -473,7 +475,7 @@ export const CloudGamesView: React.FC<CloudGamesViewProps> = ({ activeTheme }) =
               <span>opgames44 Cloud Games</span>
             </h1>
             <p className="text-sm text-slate-400 tabular-nums">
-              {filteredGames.length} real PC, console, GTA, shooter, horror, and arcade ports running on unblocked CDN &amp; local bundles.
+              {filteredGames.length} real PC, console, GTA, shooter, horror, and arcade ports running directly with zero file imports.
             </p>
           </div>
 

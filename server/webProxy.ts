@@ -363,11 +363,37 @@ function buildInjectedRuntime(realUrl: string, sid: string): string {
       low.indexOf('mailto:') === 0 ||
       low.indexOf('tel:') === 0 ||
       low.indexOf('about:') === 0 ||
-      trimmed.indexOf('/api/webproxy') !== -1
+      trimmed.indexOf('/api/webproxy') !== -1 ||
+      trimmed.indexOf('/api/proxy/') !== -1 ||
+      trimmed.indexOf('/api/swf') !== -1
     ) {
       return inputUrl;
     }
     try {
+      // Relative URLs resolved against window.location.href (/api/webproxy) land on PROXY_BASE + '/api/...'
+      if (PROXY_BASE && trimmed.indexOf(PROXY_BASE + '/api/') === 0) {
+        var relAfterProxyApi = trimmed.slice((PROXY_BASE + '/api/').length);
+        if (
+          relAfterProxyApi.indexOf('webproxy') !== 0 &&
+          relAfterProxyApi.indexOf('proxy/') !== 0 &&
+          relAfterProxyApi.indexOf('swf') !== 0 &&
+          relAfterProxyApi.indexOf('admin/') !== 0 &&
+          relAfterProxyApi.indexOf('health') !== 0
+        ) {
+          trimmed = relAfterProxyApi;
+        }
+      } else if (trimmed.indexOf('/api/') === 0) {
+        var relAfterApi = trimmed.slice('/api/'.length);
+        if (
+          relAfterApi.indexOf('webproxy') !== 0 &&
+          relAfterApi.indexOf('proxy/') !== 0 &&
+          relAfterApi.indexOf('swf') !== 0 &&
+          relAfterApi.indexOf('admin/') !== 0 &&
+          relAfterApi.indexOf('health') !== 0
+        ) {
+          trimmed = relAfterApi;
+        }
+      }
       var abs = new URL(trimmed, REAL_URL).href;
       if (abs.indexOf('http://') !== 0 && abs.indexOf('https://') !== 0) return inputUrl;
       return PROXY_BASE + '/api/webproxy?s=' + encodeURIComponent(SID) + '&t=' + encodeURIComponent(encodeTarget(abs));
@@ -468,6 +494,24 @@ function buildInjectedRuntime(realUrl: string, sid: string): string {
         return true;
       }
     };
+  }
+
+  // Wrap Worker so module & classic workers created inside proxied pages route through /api/webproxy
+  if (typeof window.Worker === 'function') {
+    var OrigWorker = window.Worker;
+    window.Worker = function(scriptURL, options) {
+      try {
+        if (typeof scriptURL === 'string') {
+          scriptURL = toProxyUrl(scriptURL);
+        } else if (scriptURL && typeof scriptURL === 'object' && typeof scriptURL.href === 'string') {
+          scriptURL = toProxyUrl(scriptURL.href);
+        }
+      } catch(e) {}
+      return options !== undefined ? new OrigWorker(scriptURL, options) : new OrigWorker(scriptURL);
+    };
+    try {
+      window.Worker.prototype = OrigWorker.prototype;
+    } catch(e) {}
   }
 
   // Wrap history pushState / replaceState so SPAs never throw SecurityError or leak top URL
@@ -1177,6 +1221,237 @@ function setPermissiveProxyHeaders(res: express.Response) {
   res.removeHeader('Content-Security-Policy');
 }
 
+function rewriteEsModuleImports(jsText: string, finalUrl: string, sid: string): string {
+  const rewriteSpec = (spec: string): string => {
+    const trimmed = spec.trim();
+    if (
+      !trimmed ||
+      trimmed.startsWith('/api/webproxy') ||
+      trimmed.startsWith('data:') ||
+      trimmed.startsWith('blob:')
+    ) {
+      return spec;
+    }
+    if (
+      !trimmed.startsWith('./') &&
+      !trimmed.startsWith('../') &&
+      !trimmed.startsWith('/') &&
+      !trimmed.startsWith('http://') &&
+      !trimmed.startsWith('https://')
+    ) {
+      return spec;
+    }
+    try {
+      const abs = new URL(trimmed, finalUrl).href;
+      if (!abs.startsWith('http://') && !abs.startsWith('https://')) return spec;
+      return buildProxyHref(abs, sid);
+    } catch {
+      return spec;
+    }
+  };
+
+  let out = jsText.replace(
+    /(\b(?:import|export)\b[^;\n'"]*?\bfrom\s*)(['"])([^'"]+)\2/g,
+    (_m, prefix, quote, spec) => `${prefix}${quote}${rewriteSpec(spec)}${quote}`
+  );
+  out = out.replace(
+    /(\bimport\s*)(['"])([^'"]+)\2/g,
+    (_m, prefix, quote, spec) => `${prefix}${quote}${rewriteSpec(spec)}${quote}`
+  );
+  out = out.replace(
+    /(\bimport\s*\(\s*)(['"])([^'"]+)\2(\s*\))/g,
+    (_m, prefix, quote, spec, suffix) => `${prefix}${quote}${rewriteSpec(spec)}${quote}${suffix}`
+  );
+  return out;
+}
+
+async function handleProxiedTargetRequest(
+  req: express.Request,
+  res: express.Response,
+  sid: string,
+  initialTargetUrl: string
+) {
+  let targetUrl = initialTargetUrl;
+  if (!targetUrl.startsWith('http://') && !targetUrl.startsWith('https://')) {
+    targetUrl = 'https://' + targetUrl;
+  }
+
+  let rawBody: Buffer | undefined;
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    if (Buffer.isBuffer(req.body)) {
+      rawBody = req.body;
+    } else if (typeof req.body === 'string') {
+      rawBody = Buffer.from(req.body, 'utf8');
+    } else if (req.body && typeof req.body === 'object' && Object.keys(req.body).length > 0) {
+      const ct = String(req.headers['content-type'] || '').toLowerCase();
+      if (ct.includes('application/x-www-form-urlencoded')) {
+        rawBody = Buffer.from(new URLSearchParams(req.body as Record<string, string>).toString(), 'utf8');
+      } else {
+        rawBody = Buffer.from(JSON.stringify(req.body), 'utf8');
+      }
+    }
+  }
+
+  const isLikelyDocumentNav =
+    String(req.headers['sec-fetch-dest'] || '').toLowerCase() === 'iframe' ||
+    String(req.headers['sec-fetch-dest'] || '').toLowerCase() === 'document' ||
+    String(req.headers.accept || '').includes('text/html');
+
+  let lastRes: Response | null = null;
+  let lastFinalUrl = targetUrl;
+  let lastError: string | null = null;
+
+  for (let i = 0; i < UA_PROFILES.length; i++) {
+    try {
+      const attempt = await fetchWithSafeRedirects(
+        targetUrl,
+        req.method,
+        sid,
+        UA_PROFILES[i],
+        req.headers,
+        rawBody
+      );
+      lastRes = attempt.res;
+      lastFinalUrl = attempt.finalUrl;
+
+      if (lastRes.status < 400 || lastRes.status === 404) {
+        break;
+      }
+      // Only retry alternate User-Agents on 403/406/429/503
+      if (lastRes.status !== 403 && lastRes.status !== 406 && lastRes.status !== 429 && lastRes.status !== 503) {
+        break;
+      }
+      if (i < UA_PROFILES.length - 1) {
+        try { await lastRes.body?.cancel(); } catch {}
+      }
+    } catch (err: any) {
+      lastError = err?.message || 'Connection failed';
+      // Only try HTTP fallback if HTTPS TLS handshake specifically failed and original started with https://
+      if (i === 0 && targetUrl.startsWith('https://') && /tls|ssl|cert|protocol/i.test(lastError)) {
+        targetUrl = 'http://' + targetUrl.slice(8);
+      }
+    }
+  }
+
+  if (!lastRes) {
+    if (isLikelyDocumentNav) {
+      const host = (() => {
+        try { return new URL(targetUrl).hostname; } catch { return targetUrl; }
+      })();
+      const [snapshot, hits] = await Promise.all([
+        lookupWaybackSnapshot(targetUrl),
+        runLiveSearch(host)
+      ]);
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      return res.status(200).send(
+        buildRecoveryPageHtml(
+          targetUrl,
+          lastError || 'The destination site did not respond in time.',
+          sid,
+          snapshot,
+          hits
+        )
+      );
+    }
+    return res.status(204).end();
+  }
+
+  const contentType = (lastRes.headers.get('content-type') || '').toLowerCase();
+  const isHtml = contentType.includes('text/html') || contentType.includes('application/xhtml+xml');
+  const isCss = contentType.includes('text/css');
+  const cleanUrlPath = lastFinalUrl.split('?')[0].toLowerCase();
+  const isJs =
+    contentType.includes('javascript') ||
+    contentType.includes('ecmascript') ||
+    cleanUrlPath.endsWith('.js') ||
+    cleanUrlPath.endsWith('.mjs');
+
+  if (isHtml) {
+    const rawHtml = await lastRes.text();
+    if (isBotChallengeHtml(lastRes.status, rawHtml) || isUpstreamErrorScreenHtml(lastRes.status, rawHtml)) {
+      const host = (() => {
+        try { return new URL(lastFinalUrl).hostname; } catch { return lastFinalUrl; }
+      })();
+      const [snapshot, hits] = await Promise.all([
+        lookupWaybackSnapshot(lastFinalUrl),
+        runLiveSearch(`site:${host}`)
+      ]);
+      const reasonMsg = isBotChallengeHtml(lastRes.status, rawHtml)
+        ? `${host} presented a bot verification wall.`
+        : `Upstream returned status ${lastRes.status} for ${host}. Showing mirror & search options instead of a blank error screen.`;
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      return res.status(200).send(
+        buildRecoveryPageHtml(
+          lastFinalUrl,
+          reasonMsg,
+          sid,
+          snapshot,
+          hits
+        )
+      );
+    }
+
+    const rewritten = rewriteHtmlDocument(rawHtml, lastFinalUrl, sid);
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    // Always deliver HTML with HTTP 200 so browsers never replace content with generic error pages
+    return res.status(200).send(rewritten);
+  }
+
+  if (isCss) {
+    if (!lastRes.ok) {
+      res.setHeader('Content-Type', 'text/css; charset=utf-8');
+      return res.status(200).send('/* fallback empty stylesheet */');
+    }
+    const rawCss = await lastRes.text();
+    const rewrittenCss = rewriteCssText(rawCss, lastFinalUrl, sid);
+    res.setHeader('Content-Type', 'text/css; charset=utf-8');
+    return res.status(200).send(rewrittenCss);
+  }
+
+  if (isJs && lastRes.ok) {
+    const rawJs = await lastRes.text();
+    const rewrittenJs = rewriteEsModuleImports(rawJs, lastFinalUrl, sid);
+    res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+    return res.status(200).send(rewrittenJs);
+  }
+
+  // Soft fallback for broken subresources so pages render cleanly without stalling
+  if (!lastRes.ok && lastRes.status !== 206) {
+    if (isJs) {
+      res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+      return res.status(200).send('/* fallback */');
+    }
+    if (contentType.includes('image/') || /\.(png|jpg|jpeg|gif|webp|ico|svg)(\?|$)/i.test(lastFinalUrl)) {
+      res.setHeader('Content-Type', 'image/gif');
+      return res.status(200).send(TRANSPARENT_GIF);
+    }
+    return res.status(204).end();
+  }
+
+  // Binary / JSON / WASM / Media passthrough (preserves 206 Partial Content for iPad Safari <video>/<audio>)
+  let buf = Buffer.from(await lastRes.arrayBuffer());
+  const encoding = (lastRes.headers.get('content-encoding') || '').toLowerCase();
+  if (encoding === 'br' && buf.length > 0 && lastFinalUrl.endsWith('.br')) {
+    try {
+      buf = zlib.brotliDecompressSync(buf);
+    } catch {}
+  }
+
+  let cleanType = lastRes.headers.get('content-type') || 'application/octet-stream';
+  if (cleanUrlPath.endsWith('.wasm')) {
+    cleanType = 'application/wasm';
+  }
+  res.setHeader('Content-Type', cleanType);
+  if (lastRes.headers.get('accept-ranges')) {
+    res.setHeader('Accept-Ranges', lastRes.headers.get('accept-ranges')!);
+  }
+  if (lastRes.headers.get('content-range')) {
+    res.setHeader('Content-Range', lastRes.headers.get('content-range')!);
+  }
+  res.setHeader('Content-Length', String(buf.length));
+  return res.status(lastRes.status).send(buf);
+}
+
 export function attachWebProxyRoutes(app: express.Express) {
   app.get('/api/webproxy/health', (_req, res) => {
     setPermissiveProxyHeaders(res);
@@ -1203,174 +1478,53 @@ export function attachWebProxyRoutes(app: express.Express) {
     setPermissiveProxyHeaders(res);
     const sid = String(req.query.s || 'default').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32) || 'default';
     const tokenParam = String(req.query.t || req.query.url || '').trim();
-    let targetUrl = decodeProxyTarget(tokenParam);
+    const targetUrl = decodeProxyTarget(tokenParam);
 
     if (!targetUrl) {
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
       return res.status(200).send(buildSearchPageHtml('', [], sid));
     }
 
-    if (!targetUrl.startsWith('http://') && !targetUrl.startsWith('https://')) {
-      targetUrl = 'https://' + targetUrl;
+    return handleProxiedTargetRequest(req, res, sid, targetUrl);
+  });
+
+  // Referer-based resolver for relative paths (e.g., document.write links or new URL('file', import.meta.url))
+  // triggered inside /api/webproxy frames that land under /api/<relative>
+  app.use('/api', async (req, res, next) => {
+    const p = req.path || '/';
+    if (
+      p === '/' ||
+      p.startsWith('/webproxy') ||
+      p.startsWith('/proxy/') ||
+      p.startsWith('/swf') ||
+      p.startsWith('/admin/') ||
+      p.startsWith('/health')
+    ) {
+      return next();
     }
 
-    let rawBody: Buffer | undefined;
-    if (req.method !== 'GET' && req.method !== 'HEAD') {
-      if (Buffer.isBuffer(req.body)) {
-        rawBody = req.body;
-      } else if (typeof req.body === 'string') {
-        rawBody = Buffer.from(req.body, 'utf8');
-      } else if (req.body && typeof req.body === 'object' && Object.keys(req.body).length > 0) {
-        const ct = String(req.headers['content-type'] || '').toLowerCase();
-        if (ct.includes('application/x-www-form-urlencoded')) {
-          rawBody = Buffer.from(new URLSearchParams(req.body as Record<string, string>).toString(), 'utf8');
-        } else {
-          rawBody = Buffer.from(JSON.stringify(req.body), 'utf8');
-        }
+    const referer = String(req.headers.referer || '');
+    if (!referer.includes('/api/webproxy')) {
+      return next();
+    }
+
+    try {
+      const refUrl = new URL(referer);
+      const refToken = (refUrl.searchParams.get('t') || refUrl.searchParams.get('url') || '').trim();
+      const refSid =
+        refUrl.searchParams.get('s')?.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32) || 'default';
+      const refTarget = decodeProxyTarget(refToken);
+      if (!refTarget) return next();
+
+      const relPath = req.originalUrl.replace(/^\/api\//, '');
+      const resolvedUrl = new URL(relPath, refTarget).href;
+      if (!resolvedUrl.startsWith('http://') && !resolvedUrl.startsWith('https://')) {
+        return next();
       }
+      setPermissiveProxyHeaders(res);
+      return await handleProxiedTargetRequest(req, res, refSid, resolvedUrl);
+    } catch {
+      return next();
     }
-
-    const isLikelyDocumentNav =
-      String(req.headers['sec-fetch-dest'] || '').toLowerCase() === 'iframe' ||
-      String(req.headers['sec-fetch-dest'] || '').toLowerCase() === 'document' ||
-      String(req.headers.accept || '').includes('text/html');
-
-    let lastRes: Response | null = null;
-    let lastFinalUrl = targetUrl;
-    let lastError: string | null = null;
-
-    for (let i = 0; i < UA_PROFILES.length; i++) {
-      try {
-        const attempt = await fetchWithSafeRedirects(
-          targetUrl,
-          req.method,
-          sid,
-          UA_PROFILES[i],
-          req.headers,
-          rawBody
-        );
-        lastRes = attempt.res;
-        lastFinalUrl = attempt.finalUrl;
-
-        if (lastRes.status < 400 || lastRes.status === 404) {
-          break;
-        }
-        // Only retry alternate User-Agents on 403/406/429/503
-        if (lastRes.status !== 403 && lastRes.status !== 406 && lastRes.status !== 429 && lastRes.status !== 503) {
-          break;
-        }
-        if (i < UA_PROFILES.length - 1) {
-          try { await lastRes.body?.cancel(); } catch {}
-        }
-      } catch (err: any) {
-        lastError = err?.message || 'Connection failed';
-        // Only try HTTP fallback if HTTPS TLS handshake specifically failed and original started with https://
-        if (i === 0 && targetUrl.startsWith('https://') && /tls|ssl|cert|protocol/i.test(lastError)) {
-          targetUrl = 'http://' + targetUrl.slice(8);
-        }
-      }
-    }
-
-    if (!lastRes) {
-      if (isLikelyDocumentNav) {
-        const host = (() => {
-          try { return new URL(targetUrl).hostname; } catch { return targetUrl; }
-        })();
-        const [snapshot, hits] = await Promise.all([
-          lookupWaybackSnapshot(targetUrl),
-          runLiveSearch(host)
-        ]);
-        res.setHeader('Content-Type', 'text/html; charset=utf-8');
-        return res.status(200).send(
-          buildRecoveryPageHtml(
-            targetUrl,
-            lastError || 'The destination site did not respond in time.',
-            sid,
-            snapshot,
-            hits
-          )
-        );
-      }
-      return res.status(204).end();
-    }
-
-    const contentType = (lastRes.headers.get('content-type') || '').toLowerCase();
-    const isHtml = contentType.includes('text/html') || contentType.includes('application/xhtml+xml');
-    const isCss = contentType.includes('text/css');
-
-    if (isHtml) {
-      const rawHtml = await lastRes.text();
-      if (isBotChallengeHtml(lastRes.status, rawHtml) || isUpstreamErrorScreenHtml(lastRes.status, rawHtml)) {
-        const host = (() => {
-          try { return new URL(lastFinalUrl).hostname; } catch { return lastFinalUrl; }
-        })();
-        const [snapshot, hits] = await Promise.all([
-          lookupWaybackSnapshot(lastFinalUrl),
-          runLiveSearch(`site:${host}`)
-        ]);
-        const reasonMsg = isBotChallengeHtml(lastRes.status, rawHtml)
-          ? `${host} presented a bot verification wall.`
-          : `Upstream returned status ${lastRes.status} for ${host}. Showing mirror & search options instead of a blank error screen.`;
-        res.setHeader('Content-Type', 'text/html; charset=utf-8');
-        return res.status(200).send(
-          buildRecoveryPageHtml(
-            lastFinalUrl,
-            reasonMsg,
-            sid,
-            snapshot,
-            hits
-          )
-        );
-      }
-
-      const rewritten = rewriteHtmlDocument(rawHtml, lastFinalUrl, sid);
-      res.setHeader('Content-Type', 'text/html; charset=utf-8');
-      // Always deliver HTML with HTTP 200 so browsers never replace content with generic error pages
-      return res.status(200).send(rewritten);
-    }
-
-    if (isCss) {
-      if (!lastRes.ok) {
-        res.setHeader('Content-Type', 'text/css; charset=utf-8');
-        return res.status(200).send('/* fallback empty stylesheet */');
-      }
-      const rawCss = await lastRes.text();
-      const rewrittenCss = rewriteCssText(rawCss, lastFinalUrl, sid);
-      res.setHeader('Content-Type', 'text/css; charset=utf-8');
-      return res.status(200).send(rewrittenCss);
-    }
-
-    // Soft fallback for broken subresources so pages render cleanly without stalling
-    if (!lastRes.ok && lastRes.status !== 206) {
-      if (contentType.includes('javascript') || lastFinalUrl.split('?')[0].endsWith('.js')) {
-        res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
-        return res.status(200).send('/* fallback */');
-      }
-      if (contentType.includes('image/') || /\.(png|jpg|jpeg|gif|webp|ico|svg)(\?|$)/i.test(lastFinalUrl)) {
-        res.setHeader('Content-Type', 'image/gif');
-        return res.status(200).send(TRANSPARENT_GIF);
-      }
-      return res.status(204).end();
-    }
-
-    // Binary / JS / JSON / Media passthrough (preserves 206 Partial Content for iPad Safari <video>/<audio>)
-    let buf = Buffer.from(await lastRes.arrayBuffer());
-    const encoding = (lastRes.headers.get('content-encoding') || '').toLowerCase();
-    if (encoding === 'br' && buf.length > 0 && lastFinalUrl.endsWith('.br')) {
-      try {
-        buf = zlib.brotliDecompressSync(buf);
-      } catch {}
-    }
-
-    const cleanType = lastRes.headers.get('content-type') || 'application/octet-stream';
-    res.setHeader('Content-Type', cleanType);
-    if (lastRes.headers.get('accept-ranges')) {
-      res.setHeader('Accept-Ranges', lastRes.headers.get('accept-ranges')!);
-    }
-    if (lastRes.headers.get('content-range')) {
-      res.setHeader('Content-Range', lastRes.headers.get('content-range')!);
-    }
-    res.setHeader('Content-Length', String(buf.length));
-    return res.status(lastRes.status).send(buf);
   });
 }

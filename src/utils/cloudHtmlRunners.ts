@@ -70,12 +70,22 @@ export function resolveCloudIframeUrl(
 }
 
 export function injectCdnBaseHref(html: string, fallbackBaseUrl: string): string {
-  if (!isSafeHttpUrl(fallbackBaseUrl)) return html;
+  let sourceHtml = html;
+  if (/^\s*<\?xml/i.test(sourceHtml) && /<Content\b[^>]*type=["']html["'][^>]*>/i.test(sourceHtml)) {
+    const cdataMatch = sourceHtml.match(/<!\[CDATA\[([\s\S]*?)\]\]>/i);
+    if (cdataMatch && cdataMatch[1]) {
+      sourceHtml = cdataMatch[1]
+        .replace(/<div\s+id=["']ad-container["'][\s\S]*?<\/script>/gi, '')
+        .trim();
+    }
+  }
+
+  if (!isSafeHttpUrl(fallbackBaseUrl)) return sourceHtml;
   const cleanBase = fallbackBaseUrl.endsWith('/') ? fallbackBaseUrl : `${fallbackBaseUrl}/`;
 
   // Strip empty or relative <base href> tags (common in Construct/Unity exports like <base href>)
   let hasAbsoluteBase = false;
-  const cleanedHtml = html.replace(/<base\b[^>]*>/gi, match => {
+  const cleanedHtml = sourceHtml.replace(/<base\b[^>]*>/gi, match => {
     const hrefMatch = match.match(/\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
     const hrefVal = (hrefMatch?.[1] || hrefMatch?.[2] || hrefMatch?.[3] || '').trim();
     if (/^https?:\/\//i.test(hrefVal)) {
