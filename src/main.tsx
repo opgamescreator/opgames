@@ -20,6 +20,12 @@ function mountApp() {
   try {
     sessionStorage.removeItem('vite_preload_reloaded');
     sessionStorage.removeItem('owen_asset_reload_ts');
+    sessionStorage.removeItem('owen_asset_reload_count');
+    if (window.location.search.includes('_cb=')) {
+      const cleanUrl = new URL(window.location.href);
+      cleanUrl.searchParams.delete('_cb');
+      window.history.replaceState({}, '', cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+    }
   } catch {}
   console.log('[opgames44] Mounting React application...');
   const statusEl = document.getElementById('preloader-status');

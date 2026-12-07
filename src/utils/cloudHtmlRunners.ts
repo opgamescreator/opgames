@@ -2,11 +2,22 @@ import { buildProxyFrameUrl } from './proxyUrl';
 import { buildEngineGroupA } from './cloudArcadeEnginesA';
 import { buildEngineGroupB } from './cloudArcadeEnginesB';
 
+export type CloudRunnerKind =
+  | 'cdn-html'
+  | 'iframe'
+  | 'local-iframe'
+  | 'ruffle'
+  | 'ejs'
+  | 'jsdos'
+  | 'html5';
+
 export interface CloudGameHtmlTarget {
   slug: string;
   title: string;
-  runnerKind: 'iframe' | 'ejs' | 'page' | 'jsdos' | 'html5';
+  runnerKind: CloudRunnerKind;
   runnerUrl: string;
+  cdnHtmlUrl?: string;
+  cdnBaseUrl?: string;
   ejsCore?: string;
   romUrl?: string;
   biosUrl?: string;
@@ -22,17 +33,123 @@ function escapeHtml(val: string): string {
     .replace(/'/g, '&#39;');
 }
 
+export function isSafeHttpUrl(raw: string): boolean {
+  try {
+    const parsed = new URL(raw);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
+export function resolveLocalGamePath(relPath: string): string {
+  const cleanRel = relPath.replace(/^\/+/, '');
+  const metaEnv =
+    typeof import.meta !== 'undefined'
+      ? (import.meta as unknown as { env?: { BASE_URL?: string } }).env
+      : undefined;
+  const base = metaEnv?.BASE_URL || '/';
+  const normalizedBase = base.endsWith('/') ? base : `${base}/`;
+  return `${normalizedBase}${cleanRel}`;
+}
+
+export function resolveCloudIframeUrl(
+  runnerUrl: string,
+  sid: string,
+  useExpressProxy: boolean
+): string | null {
+  if (!runnerUrl) return null;
+  if (runnerUrl.startsWith('/') || runnerUrl.startsWith('games/')) {
+    return resolveLocalGamePath(runnerUrl);
+  }
+  if (!isSafeHttpUrl(runnerUrl)) return null;
+  if (useExpressProxy) {
+    return buildProxyFrameUrl(runnerUrl, sid, '');
+  }
+  return runnerUrl;
+}
+
+export function injectCdnBaseHref(html: string, fallbackBaseUrl: string): string {
+  if (!isSafeHttpUrl(fallbackBaseUrl)) return html;
+  const cleanBase = fallbackBaseUrl.endsWith('/') ? fallbackBaseUrl : `${fallbackBaseUrl}/`;
+
+  // Strip empty or relative <base href> tags (common in Construct/Unity exports like <base href>)
+  let hasAbsoluteBase = false;
+  const cleanedHtml = html.replace(/<base\b[^>]*>/gi, match => {
+    const hrefMatch = match.match(/\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+    const hrefVal = (hrefMatch?.[1] || hrefMatch?.[2] || hrefMatch?.[3] || '').trim();
+    if (/^https?:\/\//i.test(hrefVal)) {
+      hasAbsoluteBase = true;
+      return match;
+    }
+    return '';
+  });
+
+  if (hasAbsoluteBase) {
+    return cleanedHtml;
+  }
+
+  const baseTag = `<base href="${escapeHtml(cleanBase)}">`;
+  if (/<head\b[^>]*>/i.test(cleanedHtml)) {
+    return cleanedHtml.replace(/<head\b([^>]*)>/i, `<head$1>${baseTag}`);
+  }
+  if (/<html\b[^>]*>/i.test(cleanedHtml)) {
+    return cleanedHtml.replace(/<html\b([^>]*)>/i, `<html$1><head>${baseTag}</head>`);
+  }
+  return `<head>${baseTag}</head>${cleanedHtml}`;
+}
+
+export function buildRuffleSrcDoc(title: string, swfUrl: string): string {
+  const safeSwf = isSafeHttpUrl(swfUrl) ? swfUrl : '';
+  const ruffleScript = 'https://cdn.jsdelivr.net/npm/@ruffle-rs/ruffle/ruffle.js';
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>${escapeHtml(title)}</title>
+<style>
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: #020810; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #player { width: 100%; height: 100%; }
+  ruffle-player { width: 100%; height: 100%; display: block; }
+</style>
+<script src="${escapeHtml(ruffleScript)}"></script>
+</head>
+<body>
+  <div id="player"></div>
+  <script>
+    window.addEventListener('DOMContentLoaded', function () {
+      var ruffle = window.RufflePlayer && window.RufflePlayer.newest();
+      if (!ruffle) return;
+      var player = ruffle.createPlayer();
+      document.getElementById('player').appendChild(player);
+      player.load({
+        url: ${JSON.stringify(safeSwf)},
+        autoplay: 'on',
+        unmuteOverlay: 'visible',
+        backgroundColor: '#020810'
+      });
+    });
+  </script>
+</body>
+</html>`;
+}
+
 export function buildEmulatorSrcDoc(
   game: CloudGameHtmlTarget,
   proxyOrigin: string | null,
   sid: string
 ): string {
   const romSrc =
-    proxyOrigin !== null && game.romUrl
+    proxyOrigin !== null && game.romUrl && isSafeHttpUrl(game.romUrl)
       ? buildProxyFrameUrl(game.romUrl, sid, proxyOrigin)
       : game.romUrl || '';
   const biosSrc =
-    proxyOrigin !== null && game.biosUrl
+    proxyOrigin !== null && game.biosUrl && isSafeHttpUrl(game.biosUrl)
       ? buildProxyFrameUrl(game.biosUrl, sid, proxyOrigin)
       : game.biosUrl || '';
   const dataPath =
@@ -82,7 +199,7 @@ export function buildJsDosSrcDoc(
   sid: string
 ): string {
   const bundleSrc =
-    proxyOrigin !== null && game.romUrl
+    proxyOrigin !== null && game.romUrl && isSafeHttpUrl(game.romUrl)
       ? buildProxyFrameUrl(game.romUrl, sid, proxyOrigin)
       : game.romUrl || '';
   const jsDosCss = 'https://js-dos.com/v7/build/releases/latest/js-dos/js-dos.css';
@@ -279,7 +396,6 @@ init();
 </script></body></html>`;
   }
 
-  // flappy-bird & default standalone HTML5 canvas fallback
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
 <title>${escapeHtml(title)}</title>

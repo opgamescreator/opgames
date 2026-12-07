@@ -1028,6 +1028,14 @@ Example format:
       }
     }));
     app.get('*', (req, res) => {
+      const reqPath = (req.path || '').toLowerCase();
+      if (
+        reqPath.startsWith('/assets/') ||
+        reqPath.startsWith('/api/') ||
+        /\.(?:js|mjs|css|wasm|map|json|png|jpg|jpeg|svg|gif|webp|ico|mp3|ogg|wav|woff2?)$/i.test(reqPath)
+      ) {
+        return res.status(404).end();
+      }
       res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
       res.sendFile(path.resolve('dist/index.html'));
     });
