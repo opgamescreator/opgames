@@ -50,6 +50,7 @@ interface QuickBookmark {
 }
 
 const QUICK_BOOKMARKS: QuickBookmark[] = [
+  { title: 'Krillion', domain: 'krillion.io', url: 'https://krillion.io/', tag: 'Daily Trivia' },
   { title: 'CoolMath Games', domain: 'coolmathgames.com', url: 'https://www.coolmathgames.com/', tag: 'Games' },
   { title: 'Poki', domain: 'poki.com', url: 'https://poki.com/', tag: 'Games' },
   { title: 'CrazyGames', domain: 'crazygames.com', url: 'https://www.crazygames.com/', tag: 'Games' },
@@ -644,7 +645,10 @@ export const ProxyBrowserView: React.FC<ProxyBrowserViewProps> = ({
       return false;
     }
     try {
-      const r = await fetch('/api/webproxy/health', { cache: 'no-store' });
+      const r = await fetch('/api/webproxy/health', {
+        cache: 'no-store',
+        signal: AbortSignal.timeout(3500)
+      });
       const ct = (r.headers.get('content-type') || '').toLowerCase();
       if (!r.ok || !ct.includes('application/json')) {
         setBackendAvailable(false);
@@ -988,7 +992,7 @@ export const ProxyBrowserView: React.FC<ProxyBrowserViewProps> = ({
         return;
       }
 
-      if (data.type === 'owp:state' && backendAvailable === true) {
+      if (data.type === 'owp:state' && backendAvailable !== false) {
         const nextUrl = typeof data.url === 'string' ? data.url : '';
         const nextTitle = typeof data.title === 'string' && data.title.trim() ? data.title.trim() : nextUrl;
         setTabs(prev =>
@@ -1028,6 +1032,17 @@ export const ProxyBrowserView: React.FC<ProxyBrowserViewProps> = ({
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
   }, [activeTab, backendAvailable, navigateTab, openNewTab, sid]);
+
+  useEffect(() => {
+    if (!activeTab?.isLoading) return;
+    const stalledTabId = activeTab.id;
+    const timer = window.setTimeout(() => {
+      setTabs(prev =>
+        prev.map(t => (t.id === stalledTabId && t.isLoading ? { ...t, isLoading: false } : t))
+      );
+    }, 12000);
+    return () => window.clearTimeout(timer);
+  }, [activeTab?.id, activeTab?.isLoading]);
 
   useEffect(() => {
     const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));

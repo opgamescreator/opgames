@@ -3,6 +3,30 @@ import { Game } from '../types/game';
 
 const CURATED_GAMES: Game[] = [
   {
+    id: "krillion",
+    source: "unblocked",
+    title: "Krillion",
+    description: "Dive into the daily open-ended trivia challenge — find rare yet valid answers to sink as deep as possible toward One in a Krillion!",
+    category: "Puzzle",
+    secondaryCategory: "Trending",
+    thumbnail: "",
+    banner: "",
+    mirrors: [
+      "/api/webproxy?s=arcade&t=v1_BwRARARVXxtfBQYcWF0YAV5dW1g",
+      "https://playkrillion.com/"
+    ],
+    tags: ["Krillion", "Trivia", "Word Game", "Daily", "Puzzle", "Quiz", "Trending", "Unblocked"],
+    rating: 4.9,
+    plays: 275000,
+    author: "Krillion",
+    featured: true,
+    iframeSrc: "/api/webproxy?s=arcade&t=v1_BwRARARVXxtfBQYcWF0YAV5dW1g",
+    iframeCode: `<iframe class="game-iframe" id="game-area" title="Krillion" src="/api/webproxy?s=arcade&t=v1_BwRARARVXxtfBQYcWF0YAV5dW1g" allow="autoplay; fullscreen; focus-without-user-activation *; gamepad; keyboard-map *; accelerometer; gyroscope" allowfullscreen=""></iframe>`,
+    controls: [
+      { key: "Keyboard / Touch", action: "Type & Submit Rare Trivia Answers" }
+    ]
+  },
+  {
     id: "spaceflight-simulator",
     source: "unblocked",
     title: "Spaceflight Simulator",

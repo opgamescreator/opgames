@@ -1,15 +1,59 @@
 import type express from 'express';
 import dns from 'node:dns/promises';
 import net from 'node:net';
+import { Readable } from 'node:stream';
 import zlib from 'node:zlib';
 
 const OWP_KEY = 'op44w';
 const MAX_REDIRECTS = 6;
-const REQUEST_TIMEOUT_MS = 18_000;
+const DOC_TIMEOUT_MS = 11_000;
+const SUBRESOURCE_TIMEOUT_MS = 7_000;
+const LARGE_ASSET_TIMEOUT_MS = 60_000;
+const TRACKER_BLOCKED_HOSTS = new Set([
+  'www.googletagmanager.com',
+  'googletagmanager.com',
+  'www.google-analytics.com',
+  'google-analytics.com',
+  'doubleclick.net',
+  'pagead2.googlesyndication.com',
+  'googlesyndication.com',
+  'adservice.google.com',
+  'connect.facebook.net',
+  'www.clarity.ms',
+  'clarity.ms',
+  'static.hotjar.com',
+  'script.hotjar.com',
+  'static.ads-twitter.com'
+]);
 const TRANSPARENT_GIF = Buffer.from(
   'R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
   'base64'
 );
+
+function getRequestTimeoutMs(
+  targetUrl: string,
+  reqHeaders: express.Request['headers'],
+  isLikelyDocumentNav: boolean
+): number {
+  const cleanPath = targetUrl.split('?')[0].toLowerCase();
+  if (
+    Boolean(reqHeaders.range) ||
+    /\.(wasm|data(?:\.\d+)?|bin|pak|zip|rar|7z|iso|rom|swf|mp4|webm|m4a|mp3|ogg|br)$/i.test(cleanPath)
+  ) {
+    return LARGE_ASSET_TIMEOUT_MS;
+  }
+  return isLikelyDocumentNav ? DOC_TIMEOUT_MS : SUBRESOURCE_TIMEOUT_MS;
+}
+
+function isTrackerHost(rawUrl: string): boolean {
+  try {
+    const host = new URL(rawUrl).hostname.toLowerCase();
+    for (const blocked of TRACKER_BLOCKED_HOSTS) {
+      if (host === blocked || host.endsWith('.' + blocked)) return true;
+    }
+  } catch {}
+  return false;
+}
 
 interface CookieEntry {
   name: string;
@@ -370,28 +414,23 @@ function buildInjectedRuntime(realUrl: string, sid: string): string {
       return inputUrl;
     }
     try {
-      // Relative URLs resolved against window.location.href (/api/webproxy) land on PROXY_BASE + '/api/...'
-      if (PROXY_BASE && trimmed.indexOf(PROXY_BASE + '/api/') === 0) {
-        var relAfterProxyApi = trimmed.slice((PROXY_BASE + '/api/').length);
-        if (
-          relAfterProxyApi.indexOf('webproxy') !== 0 &&
-          relAfterProxyApi.indexOf('proxy/') !== 0 &&
-          relAfterProxyApi.indexOf('swf') !== 0 &&
-          relAfterProxyApi.indexOf('admin/') !== 0 &&
-          relAfterProxyApi.indexOf('health') !== 0
-        ) {
-          trimmed = relAfterProxyApi;
-        }
-      } else if (trimmed.indexOf('/api/') === 0) {
-        var relAfterApi = trimmed.slice('/api/'.length);
-        if (
-          relAfterApi.indexOf('webproxy') !== 0 &&
-          relAfterApi.indexOf('proxy/') !== 0 &&
-          relAfterApi.indexOf('swf') !== 0 &&
-          relAfterApi.indexOf('admin/') !== 0 &&
-          relAfterApi.indexOf('health') !== 0
-        ) {
-          trimmed = relAfterApi;
+      // Relative/root URLs resolved against window.location (/api/webproxy) land on PROXY_BASE + '/...'
+      if (PROXY_BASE && trimmed.indexOf(PROXY_BASE + '/') === 0) {
+        var afterProxyOrigin = trimmed.slice(PROXY_BASE.length);
+        if (afterProxyOrigin.indexOf('/api/') === 0) {
+          var relAfterProxyApi = afterProxyOrigin.slice('/api/'.length);
+          if (
+            relAfterProxyApi.indexOf('webproxy') !== 0 &&
+            relAfterProxyApi.indexOf('proxy/') !== 0 &&
+            relAfterProxyApi.indexOf('swf') !== 0 &&
+            relAfterProxyApi.indexOf('admin/') !== 0 &&
+            relAfterProxyApi.indexOf('health') !== 0 &&
+            relAfterProxyApi.indexOf('music/') !== 0
+          ) {
+            trimmed = relAfterProxyApi;
+          }
+        } else {
+          trimmed = afterProxyOrigin;
         }
       }
       var abs = new URL(trimmed, REAL_URL).href;
@@ -668,6 +707,9 @@ function buildInjectedRuntime(realUrl: string, sid: string): string {
   window.addEventListener('load', function() {
     notifyParent('owp:state', { url: REAL_URL, title: document.title || REAL_URL });
   });
+  setTimeout(function() {
+    notifyParent('owp:state', { url: REAL_URL, title: document.title || REAL_URL });
+  }, 1200);
   notifyParent('owp:state', { url: REAL_URL, title: document.title || REAL_URL });
 })();
 </script>`;
@@ -936,6 +978,7 @@ async function lookupWaybackSnapshot(targetUrl: string): Promise<string | null> 
 
 function buildSearchPageHtml(query: string, hits: SearchHit[], sid: string): string {
   const quickLinks = [
+    { label: 'Krillion', url: 'https://krillion.io/' },
     { label: 'CoolMath Games', url: 'https://www.coolmathgames.com/' },
     { label: 'Poki', url: 'https://poki.com/' },
     { label: 'CrazyGames', url: 'https://www.crazygames.com/' },
@@ -1157,6 +1200,7 @@ async function fetchWithSafeRedirects(
   sid: string,
   ua: string,
   reqHeaders: express.Request['headers'],
+  timeoutMs: number,
   rawBody?: Buffer
 ): Promise<{ res: Response; finalUrl: string }> {
   let currentUrl = initialUrl;
@@ -1186,7 +1230,7 @@ async function fetchWithSafeRedirects(
           ? new Uint8Array(currentBody)
           : undefined,
       redirect: 'manual',
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
+      signal: AbortSignal.timeout(timeoutMs)
     });
 
     storeResponseCookies(sid, safeUrl, upstream.headers);
@@ -1297,11 +1341,28 @@ async function handleProxiedTargetRequest(
     String(req.headers['sec-fetch-dest'] || '').toLowerCase() === 'document' ||
     String(req.headers.accept || '').includes('text/html');
 
+  // Short-circuit blocked ad/analytics scripts on subresource loads so pages don't stall
+  if (!isLikelyDocumentNav && isTrackerHost(targetUrl)) {
+    const cleanP = targetUrl.split('?')[0].toLowerCase();
+    if (cleanP.endsWith('.js') || cleanP.endsWith('.mjs')) {
+      res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+      return res.status(200).send('/* skipped tracker */');
+    }
+    if (/\.(gif|png|jpe?g|webp|svg|ico)$/i.test(cleanP)) {
+      res.setHeader('Content-Type', 'image/gif');
+      return res.status(200).send(TRANSPARENT_GIF);
+    }
+    return res.status(204).end();
+  }
+
+  const timeoutMs = getRequestTimeoutMs(targetUrl, req.headers, isLikelyDocumentNav);
+  const maxUaAttempts = isLikelyDocumentNav ? 2 : 1;
+
   let lastRes: Response | null = null;
   let lastFinalUrl = targetUrl;
   let lastError: string | null = null;
 
-  for (let i = 0; i < UA_PROFILES.length; i++) {
+  for (let i = 0; i < maxUaAttempts; i++) {
     try {
       const attempt = await fetchWithSafeRedirects(
         targetUrl,
@@ -1309,6 +1370,7 @@ async function handleProxiedTargetRequest(
         sid,
         UA_PROFILES[i],
         req.headers,
+        timeoutMs,
         rawBody
       );
       lastRes = attempt.res;
@@ -1317,11 +1379,11 @@ async function handleProxiedTargetRequest(
       if (lastRes.status < 400 || lastRes.status === 404) {
         break;
       }
-      // Only retry alternate User-Agents on 403/406/429/503
+      // Only retry alternate User-Agents on 403/406/429/503 for document navigations
       if (lastRes.status !== 403 && lastRes.status !== 406 && lastRes.status !== 429 && lastRes.status !== 503) {
         break;
       }
-      if (i < UA_PROFILES.length - 1) {
+      if (i < maxUaAttempts - 1) {
         try { await lastRes.body?.cancel(); } catch {}
       }
     } catch (err: any) {
@@ -1428,15 +1490,8 @@ async function handleProxiedTargetRequest(
     return res.status(204).end();
   }
 
-  // Binary / JSON / WASM / Media passthrough (preserves 206 Partial Content for iPad Safari <video>/<audio>)
-  let buf = Buffer.from(await lastRes.arrayBuffer());
+  // Binary / JSON / WASM / Media passthrough (streams large chunks cleanly & preserves 206 Partial Content)
   const encoding = (lastRes.headers.get('content-encoding') || '').toLowerCase();
-  if (encoding === 'br' && buf.length > 0 && lastFinalUrl.endsWith('.br')) {
-    try {
-      buf = zlib.brotliDecompressSync(buf);
-    } catch {}
-  }
-
   let cleanType = lastRes.headers.get('content-type') || 'application/octet-stream';
   if (cleanUrlPath.endsWith('.wasm')) {
     cleanType = 'application/wasm';
@@ -1447,6 +1502,35 @@ async function handleProxiedTargetRequest(
   }
   if (lastRes.headers.get('content-range')) {
     res.setHeader('Content-Range', lastRes.headers.get('content-range')!);
+  }
+
+  const needsManualBrotli = encoding === 'br' && cleanUrlPath.endsWith('.br');
+  if (!needsManualBrotli && lastRes.body) {
+    // Only forward Content-Length when response isn't compressed, since fetch() decodes gzip/br streams
+    const upstreamLen = !encoding ? lastRes.headers.get('content-length') : null;
+    if (upstreamLen) {
+      res.setHeader('Content-Length', upstreamLen);
+    }
+    res.status(lastRes.status);
+    res.flushHeaders?.();
+    const nodeStream = Readable.fromWeb(lastRes.body as any);
+    const cleanup = () => {
+      try { nodeStream.destroy(); } catch {}
+    };
+    req.on('close', cleanup);
+    nodeStream.on('error', () => {
+      if (!res.headersSent) res.status(502).end();
+      else res.end();
+    });
+    nodeStream.pipe(res);
+    return;
+  }
+
+  let buf = Buffer.from(await lastRes.arrayBuffer());
+  if (needsManualBrotli && buf.length > 0) {
+    try {
+      buf = zlib.brotliDecompressSync(buf);
+    } catch {}
   }
   res.setHeader('Content-Length', String(buf.length));
   return res.status(lastRes.status).send(buf);
@@ -1489,7 +1573,7 @@ export function attachWebProxyRoutes(app: express.Express) {
   });
 
   // Referer-based resolver for relative paths (e.g., document.write links or new URL('file', import.meta.url))
-  // triggered inside /api/webproxy frames that land under /api/<relative>
+  // triggered inside /api/webproxy frames that land under /api/<relative> or root-relative paths
   app.use('/api', async (req, res, next) => {
     const p = req.path || '/';
     if (
@@ -1498,7 +1582,12 @@ export function attachWebProxyRoutes(app: express.Express) {
       p.startsWith('/proxy/') ||
       p.startsWith('/swf') ||
       p.startsWith('/admin/') ||
-      p.startsWith('/health')
+      p.startsWith('/health') ||
+      p.startsWith('/music') ||
+      p.startsWith('/lyrics') ||
+      p.startsWith('/invites') ||
+      p.startsWith('/arcade') ||
+      p.startsWith('/chess')
     ) {
       return next();
     }
@@ -1516,8 +1605,62 @@ export function attachWebProxyRoutes(app: express.Express) {
       const refTarget = decodeProxyTarget(refToken);
       if (!refTarget) return next();
 
+      const refParsed = new URL(refTarget);
       const relPath = req.originalUrl.replace(/^\/api\//, '');
-      const resolvedUrl = new URL(relPath, refTarget).href;
+      const isRootSite = refParsed.pathname === '/' || refParsed.pathname === '';
+      const resolvedUrl =
+        isRootSite && !relPath.startsWith('vcsky/') && !relPath.startsWith('gta3-assets/')
+          ? new URL(req.originalUrl, refTarget).href
+          : new URL(relPath, refTarget).href;
+      if (!resolvedUrl.startsWith('http://') && !resolvedUrl.startsWith('https://')) {
+        return next();
+      }
+      setPermissiveProxyHeaders(res);
+      return await handleProxiedTargetRequest(req, res, refSid, resolvedUrl);
+    } catch {
+      return next();
+    }
+  });
+
+  app.use(async (req, res, next) => {
+    const referer = String(req.headers.referer || '');
+    if (!referer.includes('/api/webproxy')) {
+      return next();
+    }
+
+    const p = req.path || '/';
+    const isOwnStaticGame =
+      p === '/games' ||
+      p === '/games/' ||
+      (p.startsWith('/games/') &&
+        !p.startsWith('/games/vice-city/') &&
+        !p.startsWith('/games/gta3/'));
+
+    if (
+      p === '/' ||
+      p === '/index.html' ||
+      p.startsWith('/api/') ||
+      p.startsWith('/src/') ||
+      p.startsWith('/@') ||
+      p.startsWith('/node_modules/') ||
+      p.startsWith('/assets/') ||
+      p.startsWith('/music/') ||
+      p.startsWith('/thumbnails/') ||
+      p.startsWith('/favicon') ||
+      isOwnStaticGame
+    ) {
+      return next();
+    }
+
+    try {
+      const refUrl = new URL(referer);
+      const refToken = (refUrl.searchParams.get('t') || refUrl.searchParams.get('url') || '').trim();
+      const refSid =
+        refUrl.searchParams.get('s')?.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32) || 'default';
+      const refTarget = decodeProxyTarget(refToken);
+      if (!refTarget) return next();
+
+      const resolvedUrl = new URL(req.originalUrl, refTarget).href;
       if (!resolvedUrl.startsWith('http://') && !resolvedUrl.startsWith('https://')) {
         return next();
       }

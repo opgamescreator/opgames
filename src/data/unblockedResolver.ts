@@ -960,11 +960,12 @@ export function resolveGameSource(
     };
   }
 
-  // If preserved local game (or flash/WHG player wrapper with query), keep as-is
+  // If preserved local game (or flash/WHG/webproxy player wrapper), keep as-is
   if (
     PRESERVED_LOCAL_GAMES.has(safeSrc) ||
     safeSrc.startsWith("games/flash-player.html") ||
-    safeSrc.startsWith("games/worlds-hardest-game.html")
+    safeSrc.startsWith("games/worlds-hardest-game.html") ||
+    safeSrc.startsWith("/api/webproxy")
   ) {
     return { src: safeSrc, mirrors: [safeSrc, ...safeMirrors.filter(m => m !== safeSrc)] };
   }

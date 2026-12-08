@@ -68,6 +68,7 @@ const CATEGORY_TABS = [
   { id: 'sports', label: 'Sports' },
   { id: 'fighting', label: 'Fighting' },
   { id: 'sandbox', label: 'Sandbox' },
+  { id: 'puzzle', label: 'Trivia & Puzzle' },
   { id: 'originals', label: 'opgames44 Originals' }
 ] as const;
 

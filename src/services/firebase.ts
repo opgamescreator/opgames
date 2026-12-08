@@ -75,7 +75,13 @@ const FB_AUTH_BACKUP_KEY = 'owen_fb_auth_backup_v1';
 
 export async function waitForAuthReady(): Promise<User | null> {
   try {
-    await auth.authStateReady();
+    await Promise.race([
+      auth.authStateReady(),
+      new Promise<void>(resolve => {
+        if (typeof window !== 'undefined') window.setTimeout(resolve, 2500);
+        else setTimeout(resolve, 2500);
+      })
+    ]);
   } catch {}
   return auth.currentUser;
 }
