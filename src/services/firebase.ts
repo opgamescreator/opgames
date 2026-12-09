@@ -358,7 +358,7 @@ function readStoredQuotaCooldownUntil(): number {
 }
 
 function getDefaultQuotaCooldownDurationMs(): number {
-  // Default backoff 45 minutes (capped if midnight PT is sooner, minimum 10 minutes)
+  // Short 10-minute backoff (capped if midnight PT is sooner, minimum 2 minutes)
   try {
     const now = new Date();
     const pacificParts = new Intl.DateTimeFormat('en-US', {
@@ -372,14 +372,26 @@ function getDefaultQuotaCooldownDurationMs(): number {
     const mm = Number(pacificParts.find(p => p.type === 'minute')?.value || 0);
     const ss = Number(pacificParts.find(p => p.type === 'second')?.value || 0);
     const elapsedTodayMs = ((hh * 60 + mm) * 60 + ss) * 1000;
-    const msUntilMidnightPt = Math.max(10 * 60 * 1000, 24 * 60 * 60 * 1000 - elapsedTodayMs + 60_000);
-    return Math.min(45 * 60 * 1000, msUntilMidnightPt);
+    const msUntilMidnightPt = Math.max(2 * 60 * 1000, 24 * 60 * 60 * 1000 - elapsedTodayMs + 60_000);
+    return Math.min(10 * 60 * 1000, msUntilMidnightPt);
   } catch {
-    return 45 * 60 * 1000;
+    return 10 * 60 * 1000;
   }
 }
 
 let quotaCooldownUntilMs = readStoredQuotaCooldownUntil();
+
+export function clearFirestoreQuotaCooldown(): void {
+  quotaCooldownUntilMs = 0;
+  if (typeof window !== 'undefined') {
+    try {
+      window.sessionStorage.removeItem(SESSION_QUOTA_COOLDOWN_KEY);
+    } catch {}
+    try {
+      window.localStorage.removeItem(SESSION_QUOTA_COOLDOWN_KEY);
+    } catch {}
+  }
+}
 
 export function markFirestoreQuotaCooldown(durationMs = getDefaultQuotaCooldownDurationMs()): void {
   quotaCooldownUntilMs = Math.max(quotaCooldownUntilMs, Date.now() + durationMs);
@@ -412,7 +424,9 @@ export function isFirestoreQuotaError(err: unknown): boolean {
     lower.includes('resource-exhausted') ||
     lower.includes('quota limit exceeded') ||
     lower.includes('quota exceeded') ||
-    lower.includes('free daily read units')
+    lower.includes('free daily read units') ||
+    lower.includes('free daily write units') ||
+    lower.includes('daily cloud database quota reached')
   );
 }
 
@@ -461,7 +475,7 @@ export function formatFriendlyFirestoreError(
     lower.includes('server relay is unavailable') ||
     lower.includes('multiplayer relay server is not available')
   ) {
-    return 'Live cloud connection is temporarily unavailable on this host — please retry or share your room code.';
+    return fallback;
   }
   if (
     lower.includes('missing or insufficient permissions') ||

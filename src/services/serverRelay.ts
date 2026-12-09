@@ -56,7 +56,7 @@ let cachedServerCheckedAt = 0;
 let inflightServerProbe: Promise<boolean> | null = null;
 
 const SERVER_SUPPORT_TRUE_TTL_MS = 5 * 60 * 1000;
-const SERVER_SUPPORT_FALSE_TTL_MS = 30 * 1000;
+const SERVER_SUPPORT_FALSE_TTL_MS = 5 * 1000;
 
 export function canUseSameOriginServer(): boolean {
   if (typeof window === 'undefined') return false;
@@ -89,11 +89,19 @@ export async function checkSameOriginServerSupported(force = false): Promise<boo
 
   inflightServerProbe = (async () => {
     try {
-      const res = await fetch('/api/chess/room/__probe', {
+      let res = await fetch('/api/chess/room/__probe', {
         method: 'GET',
         credentials: 'same-origin',
         cache: 'no-store'
       });
+      if ((!res.ok || !isJsonResponse(res)) && res.status >= 500) {
+        await new Promise((r) => setTimeout(r, 250));
+        res = await fetch('/api/chess/room/__probe', {
+          method: 'GET',
+          credentials: 'same-origin',
+          cache: 'no-store'
+        });
+      }
       if (!res.ok || !isJsonResponse(res)) {
         cachedServerSupported = false;
         cachedServerCheckedAt = Date.now();
@@ -149,12 +157,29 @@ export function isServerAuthError(err: unknown): boolean {
   return false;
 }
 
+export class ServerRelayUnavailableError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'ServerRelayUnavailableError';
+  }
+}
+
+export function isServerRelayUnavailableError(err: unknown): boolean {
+  if (!err) return false;
+  if (err instanceof ServerRelayUnavailableError) return true;
+  const msg = err instanceof Error ? err.message.toLowerCase() : String(err).toLowerCase();
+  return (
+    msg.includes('server relay is unavailable') ||
+    msg.includes('multiplayer relay server is not available')
+  );
+}
+
 async function authedJsonFetch<T = Record<string, unknown>>(
   url: string,
   init: RequestInit = {}
 ): Promise<T> {
   if (!canUseSameOriginServer()) {
-    throw new Error('Server relay is unavailable in offline/static mode.');
+    throw new ServerRelayUnavailableError('Server relay is unavailable in offline/static mode.');
   }
 
   let token = await getCurrentFirebaseIdToken(false);
@@ -174,7 +199,18 @@ async function authedJsonFetch<T = Record<string, unknown>>(
       }
     });
 
-  let res = await perform(token);
+  let res: Response;
+  try {
+    res = await perform(token);
+  } catch {
+    await new Promise((r) => setTimeout(r, 300));
+    try {
+      res = await perform(token);
+    } catch {
+      throw new ServerRelayUnavailableError('Multiplayer relay server is not available right now.');
+    }
+  }
+
   if (res.status === 401) {
     const refreshed = await getCurrentFirebaseIdToken(true);
     if (refreshed && refreshed !== token) {
@@ -183,10 +219,19 @@ async function authedJsonFetch<T = Record<string, unknown>>(
     }
   }
 
+  if (!isJsonResponse(res) || res.status >= 500) {
+    await new Promise((r) => setTimeout(r, 300));
+    try {
+      res = await perform(token);
+    } catch {
+      // Keep original res / fall through below
+    }
+  }
+
   if (!isJsonResponse(res)) {
     cachedServerSupported = false;
     cachedServerCheckedAt = Date.now();
-    throw new Error('Multiplayer relay server is not available on this host.');
+    throw new ServerRelayUnavailableError('Multiplayer relay server is not available on this host.');
   }
 
   cachedServerSupported = true;

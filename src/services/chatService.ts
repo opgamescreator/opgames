@@ -16,6 +16,7 @@ import {
 } from 'firebase/firestore';
 import {
   auth,
+  clearFirestoreQuotaCooldown,
   db,
   formatFriendlyFirestoreError,
   handleFirestoreError,
@@ -35,6 +36,7 @@ import {
   createServerGroupChat,
   fetchServerDirectMessages,
   fetchServerGroupMessages,
+  isServerRelayUnavailableError,
   removeServerGroupMember,
   renameServerGroupChat,
   sendServerDirectMessage,
@@ -1159,8 +1161,12 @@ export async function sendDirectMessage(params: {
     return messageId;
   };
 
-  if (isFirestoreQuotaCooldownActive()) {
-    return await sendViaServer();
+  if (isFirestoreQuotaCooldownActive() && canUseSameOriginServer() && (await checkSameOriginServerSupported(false))) {
+    try {
+      return await sendViaServer();
+    } catch (srvErr) {
+      if (!isServerRelayUnavailableError(srvErr)) throw srvErr;
+    }
   }
 
   const messagePayload = {
@@ -1248,6 +1254,7 @@ export async function sendDirectMessage(params: {
       await commitWithExistenceCheck();
     }
 
+    clearFirestoreQuotaCooldown();
     // Best-effort mirror to live server relay so peers on server relay also get instant delivery
     void sendViaServer().catch(() => {});
     return messageId;
@@ -1257,7 +1264,10 @@ export async function sendDirectMessage(params: {
       return await sendViaServer();
     }
     if (isFirestoreNetworkOrOfflineError(err) || isPermissionDeniedError(err)) {
-      if (await checkSameOriginServerSupported(false)) {
+      if (
+        (await checkSameOriginServerSupported(false)) ||
+        (canUseSameOriginServer() && (await checkSameOriginServerSupported(true)))
+      ) {
         return await sendViaServer();
       }
       if (isPermissionDeniedError(err)) {
@@ -1332,8 +1342,12 @@ export async function createGroupChat(params: {
       lastMessageText: createdPreviewText
     });
 
-  if (isFirestoreQuotaCooldownActive()) {
-    return await createViaServer();
+  if (isFirestoreQuotaCooldownActive() && canUseSameOriginServer() && (await checkSameOriginServerSupported(false))) {
+    try {
+      return await createViaServer();
+    } catch (srvErr) {
+      if (!isServerRelayUnavailableError(srvErr)) throw srvErr;
+    }
   }
 
   const groupId = createGroupChatId();
@@ -1356,6 +1370,7 @@ export async function createGroupChat(params: {
 
   try {
     await withFirestoreNetworkRecovery(() => setDoc(groupRef, payload));
+    clearFirestoreQuotaCooldown();
     knownExistingGroups.add(groupId);
     // Best-effort mirror so members connected over server relay receive it right away
     void createViaServer(groupId).catch(() => {});
@@ -1370,7 +1385,10 @@ export async function createGroupChat(params: {
       return await createViaServer();
     }
     if (isFirestoreNetworkOrOfflineError(err) || isPermissionDeniedError(err)) {
-      if (await checkSameOriginServerSupported(false)) {
+      if (
+        (await checkSameOriginServerSupported(false)) ||
+        (canUseSameOriginServer() && (await checkSameOriginServerSupported(true)))
+      ) {
         return await createViaServer();
       }
       if (isPermissionDeniedError(err)) {
@@ -1617,13 +1635,15 @@ export async function sendGroupMessageWithResolution(params: {
     return { messageId, resolvedGroupId: targetId };
   };
 
-  if (isFirestoreQuotaCooldownActive()) {
-    return await sendViaServer();
-  }
-
-  const serverSupported = await checkSameOriginServerSupported(false);
-  if (params.groupId.startsWith('grp_srv_') && serverSupported) {
-    return await sendViaServer();
+  const serverSupported =
+    (await checkSameOriginServerSupported(false)) ||
+    (canUseSameOriginServer() && (await checkSameOriginServerSupported(true)));
+  if ((isFirestoreQuotaCooldownActive() || params.groupId.startsWith('grp_srv_')) && serverSupported) {
+    try {
+      return await sendViaServer();
+    } catch (srvErr) {
+      if (!isServerRelayUnavailableError(srvErr)) throw srvErr;
+    }
   }
 
   const targetGroupId = params.groupId.startsWith('grp_srv_') ? createGroupChatId() : params.groupId;
@@ -1697,6 +1717,7 @@ export async function sendGroupMessageWithResolution(params: {
       return await commitCreateGroupAndMessage();
     }
     await withFirestoreNetworkRecovery(() => commitBatchWithMemberUids(params.memberUids));
+    clearFirestoreQuotaCooldown();
     knownExistingGroups.add(targetGroupId);
     // Best-effort mirror to live server relay
     void sendViaServer(targetGroupId).catch(() => {});
@@ -1767,8 +1788,16 @@ export async function addMembersToGroupChat(
   const myUid = auth.currentUser?.uid;
   if (!myUid) throw new Error('Sign in first to update group members.');
 
-  if (groupId.startsWith('grp_srv_') || isFirestoreQuotaCooldownActive()) {
-    return await addServerGroupMembers(groupId, newMembers, actorName);
+  if (
+    (groupId.startsWith('grp_srv_') || isFirestoreQuotaCooldownActive()) &&
+    canUseSameOriginServer() &&
+    (await checkSameOriginServerSupported(false))
+  ) {
+    try {
+      return await addServerGroupMembers(groupId, newMembers, actorName);
+    } catch (srvErr) {
+      if (!isServerRelayUnavailableError(srvErr)) throw srvErr;
+    }
   }
 
   const groupRef = doc(db, GROUP_CHATS_COLLECTION, groupId);
@@ -1828,9 +1857,17 @@ export async function removeMemberFromGroupChat(
   const myUid = auth.currentUser?.uid;
   if (!myUid) throw new Error('Sign in first to update group members.');
 
-  if (groupId.startsWith('grp_srv_') || isFirestoreQuotaCooldownActive()) {
-    await removeServerGroupMember(groupId, targetUid);
-    return;
+  if (
+    (groupId.startsWith('grp_srv_') || isFirestoreQuotaCooldownActive()) &&
+    canUseSameOriginServer() &&
+    (await checkSameOriginServerSupported(false))
+  ) {
+    try {
+      await removeServerGroupMember(groupId, targetUid);
+      return;
+    } catch (srvErr) {
+      if (!isServerRelayUnavailableError(srvErr)) throw srvErr;
+    }
   }
 
   const groupRef = doc(db, GROUP_CHATS_COLLECTION, groupId);
@@ -1890,9 +1927,17 @@ export async function renameGroupChat(
   if (!cleanName) throw new Error('Group name cannot be empty.');
   const cleanEmoji = clampUtf8Bytes(avatarEmoji, 16, '🍉');
 
-  if (groupId.startsWith('grp_srv_') || isFirestoreQuotaCooldownActive()) {
-    await renameServerGroupChat(groupId, cleanName, cleanEmoji);
-    return;
+  if (
+    (groupId.startsWith('grp_srv_') || isFirestoreQuotaCooldownActive()) &&
+    canUseSameOriginServer() &&
+    (await checkSameOriginServerSupported(false))
+  ) {
+    try {
+      await renameServerGroupChat(groupId, cleanName, cleanEmoji);
+      return;
+    } catch (srvErr) {
+      if (!isServerRelayUnavailableError(srvErr)) throw srvErr;
+    }
   }
 
   const groupRef = doc(db, GROUP_CHATS_COLLECTION, groupId);

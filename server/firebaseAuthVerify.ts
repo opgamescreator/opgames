@@ -135,11 +135,20 @@ export async function verifyRawFirebaseToken(token: unknown): Promise<VerifiedFi
   const signatureBuf = decodeBase64UrlBuffer(signatureB64);
   if (!signatureBuf || signatureBuf.length === 0) return null;
 
-  let certs = await fetchGooglePublicCerts(false);
+  let certs: Record<string, string> = {};
+  try {
+    certs = await fetchGooglePublicCerts(false);
+  } catch {
+    return null;
+  }
   let certPem = certs[header.kid];
   if (!certPem) {
-    certs = await fetchGooglePublicCerts(true);
-    certPem = certs[header.kid];
+    try {
+      certs = await fetchGooglePublicCerts(true);
+      certPem = certs[header.kid];
+    } catch {
+      return null;
+    }
   }
   if (!certPem) return null;
 
@@ -186,11 +195,14 @@ function stripDefaultPort(host: string): string {
 }
 
 export function isAllowedSameOriginRequest(req: http.IncomingMessage): boolean {
+  const fetchSite = typeof req.headers['sec-fetch-site'] === 'string' ? req.headers['sec-fetch-site'].toLowerCase() : '';
   const originHeader = typeof req.headers.origin === 'string' ? req.headers.origin.trim() : '';
   if (!originHeader) {
     // Allow direct non-CORS/same-origin requests unless Sec-Fetch-Site explicitly signals cross-site
-    const fetchSite = typeof req.headers['sec-fetch-site'] === 'string' ? req.headers['sec-fetch-site'].toLowerCase() : '';
     return fetchSite !== 'cross-site';
+  }
+  if (fetchSite === 'same-origin') {
+    return true;
   }
 
   let originHost = '';
@@ -202,6 +214,9 @@ export function isAllowedSameOriginRequest(req: http.IncomingMessage): boolean {
     return false;
   }
 
+  const forwardedHeader = typeof req.headers.forwarded === 'string' ? req.headers.forwarded : '';
+  const rfcForwardedMatch = /\bhost="?([^";,\s]+)"?/i.exec(forwardedHeader);
+  const rfcForwardedHost = rfcForwardedMatch ? normalizeHost(rfcForwardedMatch[1]) : '';
   const forwardedHost = normalizeHost(
     typeof req.headers['x-forwarded-host'] === 'string' ? req.headers['x-forwarded-host'] : undefined
   );
@@ -209,6 +224,7 @@ export function isAllowedSameOriginRequest(req: http.IncomingMessage): boolean {
   const cleanOriginHost = stripDefaultPort(originHost);
 
   if (forwardedHost && (originHost === forwardedHost || cleanOriginHost === stripDefaultPort(forwardedHost))) return true;
+  if (rfcForwardedHost && (originHost === rfcForwardedHost || cleanOriginHost === stripDefaultPort(rfcForwardedHost))) return true;
   if (directHost && (originHost === directHost || cleanOriginHost === stripDefaultPort(directHost))) return true;
 
   // Support localhost / 127.0.0.1 loopback equivalents on the same port

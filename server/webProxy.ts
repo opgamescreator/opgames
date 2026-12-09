@@ -1696,6 +1696,8 @@ export function attachWebProxyRoutes(app: express.Express) {
       p.startsWith('/music') ||
       p.startsWith('/lyrics') ||
       p.startsWith('/invites') ||
+      p.startsWith('/groups') ||
+      p.startsWith('/chats') ||
       p.startsWith('/arcade') ||
       p.startsWith('/chess')
     ) {

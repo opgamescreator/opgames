@@ -1,6 +1,7 @@
 import { doc, getDoc } from 'firebase/firestore';
 import {
   auth,
+  clearFirestoreQuotaCooldown,
   db,
   formatFriendlyFirestoreError,
   isFirestorePermissionError,
@@ -45,6 +46,7 @@ import {
   createServerArcadeRoom,
   createServerChessRoom,
   isServerAuthError,
+  isServerRelayUnavailableError,
   sendServerDirectMessage,
   sendServerGameInvite,
   sendServerGroupGameInvites,
@@ -324,8 +326,18 @@ export async function sendGameInviteWithRoom(params: {
       canUseSameOriginServer() &&
       ((await checkSameOriginServerSupported(false)) || (await checkSameOriginServerSupported(true)));
 
-    if (params.preferServerTransport || serverAvailable || isFirestoreQuotaCooldownActive()) {
-      return await trySendViaServerRelay(candidateCode, safePlayerId, safeName);
+    if (params.preferServerTransport || serverAvailable) {
+      try {
+        return await trySendViaServerRelay(candidateCode, safePlayerId, safeName);
+      } catch (relayErr) {
+        if (!isServerRelayUnavailableError(relayErr)) {
+          throw relayErr;
+        }
+        // Reset partial server room/stage before trying Firestore fallback
+        roomCode = '';
+        createdNewRoom = false;
+        stage.current = 'auth';
+      }
     }
 
     try {
@@ -400,6 +412,8 @@ export async function sendGameInviteWithRoom(params: {
           clientMessageId: createChatMessageId()
         }).catch(() => {});
       }
+
+      clearFirestoreQuotaCooldown();
 
       return {
         ok: true,
@@ -586,18 +600,14 @@ export async function sendGroupGameInvite(params: {
     };
 
     if (serverSupported) {
-      return await sendGroupViaServerRelay();
-    }
-
-    if (isFirestoreQuotaCooldownActive() && !serverSupported) {
-      return {
-        ok: false,
-        roomCode: '',
-        senderUid: activeUid,
-        createdNewRoom: false,
-        authRequired: false,
-        message: 'Daily cloud database quota reached — unable to create an online group room right now.'
-      };
+      try {
+        return await sendGroupViaServerRelay();
+      } catch (relayErr) {
+        if (!isServerRelayUnavailableError(relayErr)) {
+          throw relayErr;
+        }
+        roomCode = '';
+      }
     }
 
     try {
@@ -683,6 +693,7 @@ export async function sendGroupGameInvite(params: {
 
       const anyDirectInviteSent = inviteResults.some((res) => res.status === 'fulfilled');
       if (groupMsgRes || anyDirectInviteSent) {
+        clearFirestoreQuotaCooldown();
         return {
           ok: true,
           roomCode,
