@@ -13,7 +13,7 @@ const CURATED_GAMES: Game[] = [
     banner: "",
     mirrors: [
       "/api/webproxy?s=arcade&t=v1_BwRARARVXxtfBQYcWF0YAV5dW1g",
-      "https://playkrillion.com/"
+      "https://krillion.io/"
     ],
     tags: ["Krillion", "Trivia", "Word Game", "Daily", "Puzzle", "Quiz", "Trending", "Unblocked"],
     rating: 4.9,
@@ -24,6 +24,110 @@ const CURATED_GAMES: Game[] = [
     iframeCode: `<iframe class="game-iframe" id="game-area" title="Krillion" src="/api/webproxy?s=arcade&t=v1_BwRARARVXxtfBQYcWF0YAV5dW1g" allow="autoplay; fullscreen; focus-without-user-activation *; gamepad; keyboard-map *; accelerometer; gyroscope" allowfullscreen=""></iframe>`,
     controls: [
       { key: "Keyboard / Touch", action: "Type & Submit Rare Trivia Answers" }
+    ]
+  },
+  {
+    id: "gta-san-andreas",
+    source: "unblocked",
+    title: "Grand Theft Auto: San Andreas",
+    description: "Explore Los Santos and San Andreas in 3D right in your browser with drivable vehicles, missions, Rapier 3D physics, and instant zero-import play!",
+    category: "Action",
+    secondaryCategory: "Trending",
+    thumbnail: "thumbnails/gta-classic.jpg",
+    banner: "thumbnails/gta-classic.jpg",
+    mirrors: [
+      "/api/webproxy?s=arcade&t=v1_BwRARARVXxtHHh1dQFEYQRddQB8aEhpdGEAHUVZaCARVGw",
+      "https://sir-teo.github.io/web-gta/"
+    ],
+    tags: ["GTA", "GTA San Andreas", "San Andreas", "Grand Theft Auto", "Open World", "3D", "Action", "Driving", "Trending", "Unblocked"],
+    rating: 5.0,
+    plays: 465000,
+    author: "Rockstar / WebGTA",
+    featured: true,
+    iframeSrc: "/api/webproxy?s=arcade&t=v1_BwRARARVXxtHHh1dQFEYQRddQB8aEhpdGEAHUVZaCARVGw",
+    iframeCode: `<iframe class="game-iframe" id="game-area" title="Grand Theft Auto: San Andreas" src="/api/webproxy?s=arcade&t=v1_BwRARARVXxtHHh1dQFEYQRddQB8aEhpdGEAHUVZaCARVGw" allow="autoplay; fullscreen; focus-without-user-activation *; gamepad; keyboard-map *; accelerometer; gyroscope" allowfullscreen=""></iframe>`,
+    controls: [
+      { key: "WASD", action: "Move / Drive Vehicle" },
+      { key: "F / Enter", action: "Enter / Exit Vehicle" },
+      { key: "Mouse & Space", action: "Aim / Shoot / Handbrake" }
+    ]
+  },
+  {
+    id: "gta-vice-city",
+    source: "unblocked",
+    title: "Grand Theft Auto: Vice City",
+    description: "Hit the neon streets of 1986 Vice City in full 3D WebAssembly with sports cars, motorcycles, radio stations, weapons, and touch controls!",
+    category: "Action",
+    secondaryCategory: "Trending",
+    thumbnail: "thumbnails/gta-classic.jpg",
+    banner: "thumbnails/gta-classic.jpg",
+    mirrors: [
+      "/api/webproxy?s=arcade&t=v1_BwRARARVXxtDFhwdVUYUDhRRGhgdFxtEGw4JUUYEQAZdVxJCE11ADkA",
+      "https://wasmarcade.org/players/vice-city/"
+    ],
+    tags: ["GTA", "GTA Vice City", "Vice City", "Grand Theft Auto", "Open World", "3D", "Action", "Driving", "Trending", "Unblocked"],
+    rating: 5.0,
+    plays: 410000,
+    author: "Rockstar / reVC",
+    featured: true,
+    iframeSrc: "/api/webproxy?s=arcade&t=v1_BwRARARVXxtDFhwdVUYUDhRRGhgdFxtEGw4JUUYEQAZdVxJCE11ADkA",
+    iframeCode: `<iframe class="game-iframe" id="game-area" title="Grand Theft Auto: Vice City" src="/api/webproxy?s=arcade&t=v1_BwRARARVXxtDFhwdVUYUDhRRGhgdFxtEGw4JUUYEQAZdVxJCE11ADkA" allow="autoplay; fullscreen; focus-without-user-activation *; gamepad; keyboard-map *; accelerometer; gyroscope" allowfullscreen=""></iframe>`,
+    controls: [
+      { key: "WASD / Touch", action: "Move / Drive Vehicle" },
+      { key: "F", action: "Enter / Exit Vehicle" },
+      { key: "Mouse", action: "Aim & Fire Weapon" }
+    ]
+  },
+  {
+    id: "gta-3",
+    source: "unblocked",
+    title: "Grand Theft Auto III",
+    description: "Roam 3D Liberty City in full WebAssembly with missions, carjacking, police chases, and built-in iPad touch controls!",
+    category: "Action",
+    secondaryCategory: "Trending",
+    thumbnail: "thumbnails/gta-classic.jpg",
+    banner: "thumbnails/gta-classic.jpg",
+    mirrors: [
+      "/api/webproxy?s=arcade&t=v1_BwRARARVXxtDFhwdVUYUDhRRGhgdFxtEGw4JUUYEQBdAVURAH",
+      "https://wasmarcade.org/players/gta3/",
+      "https://cdn.jsdelivr.net/gh/woahhcrackers/GTA3Web@main/index.html"
+    ],
+    tags: ["GTA", "GTA 3", "GTA III", "Grand Theft Auto", "Liberty City", "Open World", "3D", "Action", "Driving", "Trending", "Unblocked"],
+    rating: 5.0,
+    plays: 398000,
+    author: "Rockstar / re3",
+    featured: true,
+    iframeSrc: "/api/webproxy?s=arcade&t=v1_BwRARARVXxtDFhwdVUYUDhRRGhgdFxtEGw4JUUYEQBdAVURAH",
+    iframeCode: `<iframe class="game-iframe" id="game-area" title="Grand Theft Auto III" src="/api/webproxy?s=arcade&t=v1_BwRARARVXxtDFhwdVUYUDhRRGhgdFxtEGw4JUUYEQBdAVURAH" allow="autoplay; fullscreen; focus-without-user-activation *; gamepad; keyboard-map *; accelerometer; gyroscope" allowfullscreen=""></iframe>`,
+    controls: [
+      { key: "WASD / Touch", action: "Move / Drive Vehicle" },
+      { key: "F", action: "Enter / Exit Vehicle" },
+      { key: "Mouse", action: "Aim & Fire Weapon" }
+    ]
+  },
+  {
+    id: "gta-2",
+    source: "unblocked",
+    title: "Grand Theft Auto 2",
+    description: "Battle rival gangs across Anywhere City in this classic open-world sequel powered directly by WebAssembly emulation!",
+    category: "Action",
+    secondaryCategory: "opgames44 OG’s",
+    thumbnail: "thumbnails/gta-classic.jpg",
+    banner: "thumbnails/gta-classic.jpg",
+    mirrors: [
+      "games/gba-player.html?rom=https%3A%2F%2Fcdn.jsdelivr.net%2Fgh%2Fvbaemulator%2FGBC-Roms%40main%2FGrand%2520Theft%2520Auto%25202%2520(USA).zip&core=gb&title=Grand%20Theft%20Auto%202"
+    ],
+    tags: ["GTA", "GTA 2", "Grand Theft Auto 2", "Open World", "Action", "Driving", "Unblocked"],
+    rating: 4.8,
+    plays: 245000,
+    author: "Rockstar",
+    featured: false,
+    iframeSrc: "games/gba-player.html?rom=https%3A%2F%2Fcdn.jsdelivr.net%2Fgh%2Fvbaemulator%2FGBC-Roms%40main%2FGrand%2520Theft%2520Auto%25202%2520(USA).zip&core=gb&title=Grand%20Theft%20Auto%202",
+    iframeCode: `<iframe class="game-iframe" id="game-area" title="Grand Theft Auto 2" src="games/gba-player.html?rom=https%3A%2F%2Fcdn.jsdelivr.net%2Fgh%2Fvbaemulator%2FGBC-Roms%40main%2FGrand%2520Theft%2520Auto%25202%2520(USA).zip&core=gb&title=Grand%20Theft%20Auto%202" allow="autoplay; fullscreen; focus-without-user-activation *; gamepad; keyboard-map *; accelerometer; gyroscope" allowfullscreen=""></iframe>`,
+    controls: [
+      { key: "Arrow Keys", action: "Walk / Steer" },
+      { key: "Z / X", action: "Accelerate / Attack" },
+      { key: "Enter", action: "Enter / Hijack Vehicle" }
     ]
   },
   {
@@ -1632,6 +1736,15 @@ export const URL_OVERRIDES: Record<string, string> = {
   "potatoes-extreme-air-hockey": "https://7zeb.github.io/homework/steal-a-brainrot/go/air-hockey-championship-deluxe.html",
   "marble-run": "https://7zeb.github.io/homework/steal-a-brainrot/go/marble-dash.html",
   "potatoes-marble-run": "https://7zeb.github.io/homework/steal-a-brainrot/go/marble-dash.html",
+  "krillion": "/api/webproxy?s=arcade&t=v1_BwRARARVXxtfBQYcWF0YAV5dW1g",
+  "gta-san-andreas": "/api/webproxy?s=arcade&t=v1_BwRARARVXxtHHh1dQFEYQRddQB8aEhpdGEAHUVZaCARVGw",
+  "gta-vice-city": "/api/webproxy?s=arcade&t=v1_BwRARARVXxtDFhwdVUYUDhRRGhgdFxtEGw4JUUYEQAZdVxJCE11ADkA",
+  "gta-3": "/api/webproxy?s=arcade&t=v1_BwRARARVXxtDFhwdVUYUDhRRGhgdFxtEGw4JUUYEQBdAVURAH",
+  "gta-2": "games/gba-player.html?rom=https%3A%2F%2Fcdn.jsdelivr.net%2Fgh%2Fvbaemulator%2FGBC-Roms%40main%2FGrand%2520Theft%2520Auto%25202%2520(USA).zip&core=gb&title=Grand%20Theft%20Auto%202",
+  "gta1": "games/flash-player.html?swf=https%3A%2F%2Fcdn.jsdelivr.net%2Fgh%2Fcenterclassroom%2Fa21%40main%2Fgta-1.swf&title=Grand%20Theft%20Auto%20I",
+  "7zeb-gta1": "games/flash-player.html?swf=https%3A%2F%2Fcdn.jsdelivr.net%2Fgh%2Fcenterclassroom%2Fa21%40main%2Fgta-1.swf&title=Grand%20Theft%20Auto%20I",
+  "gtaa": "games/gba-player.html?rom=https%3A%2F%2Fcdn.jsdelivr.net%2Fgh%2Frammerhq%2Fsneaky-gba%40gh-pages%2FBinaries%2Fgta.gba&core=gba&title=Grand%20Theft%20Auto%20Advance",
+  "7zeb-gtaa": "games/gba-player.html?rom=https%3A%2F%2Fcdn.jsdelivr.net%2Fgh%2Frammerhq%2Fsneaky-gba%40gh-pages%2FBinaries%2Fgta.gba&core=gba&title=Grand%20Theft%20Auto%20Advance",
   "gta-for-browser": "games/gba-player.html?rom=https%3A%2F%2Fcdn.jsdelivr.net%2Fgh%2Frammerhq%2Fsneaky-gba%40gh-pages%2FBinaries%2Fgta.gba&core=gba&title=Grand%20Theft%20Auto%20Advance",
   "potatoes-gta-for-browser": "games/gba-player.html?rom=https%3A%2F%2Fcdn.jsdelivr.net%2Fgh%2Frammerhq%2Fsneaky-gba%40gh-pages%2FBinaries%2Fgta.gba&core=gba&title=Grand%20Theft%20Auto%20Advance",
   "room-clicker": "https://7zeb.github.io/homework/steal-a-brainrot/go/happy-room.html",
@@ -1724,6 +1837,14 @@ export function getCanonicalGameKey(g: { id?: string; title?: string }): string 
   if (cleanId === 'ducklife5' || cleanTitle === 'ducklife5' || cleanTitle === 'ducklife5treasurehunt') return 'ducklife5';
   if (cleanId === 'ducklifespace' || cleanTitle === 'ducklifespace') return 'ducklifespace';
   if (cleanId === 'ducklifebattle' || cleanTitle === 'ducklifebattle') return 'ducklifebattle';
+
+  // Grand Theft Auto canonical keys (distinct per title)
+  if (cleanId === 'gtasanandreas' || cleanTitle === 'grandtheftautosanandreas') return 'gtasanandreas';
+  if (cleanId === 'gtavicecity' || cleanTitle === 'grandtheftautovicecity') return 'gtavicecity';
+  if (cleanId === 'gta3' || cleanTitle === 'grandtheftautoiii' || cleanTitle === 'grandtheftauto3') return 'gta3';
+  if (cleanId === 'gta2' || cleanTitle === 'grandtheftauto2') return 'gta2';
+  if (cleanId === 'gta1' || cleanTitle === 'grandtheftautoi' || cleanTitle === 'grandtheftautoclassic') return 'gta1';
+  if (cleanId === 'gtaa' || cleanId === 'gtaforbrowser' || cleanId === 'gtaadvance' || cleanTitle === 'grandtheftautoadvance') return 'gtaadvance';
 
   // Spaceflight, Diep, Agar canonical keys
   if (cleanId.includes('spaceflightsimulator') || cleanTitle.includes('spaceflightsimulator')) return 'spaceflightsimulator';

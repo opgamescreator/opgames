@@ -128,12 +128,6 @@ export const InviteModal: React.FC<InviteModalProps> = ({
   useEffect(() => {
     if (!isOpen || !isFirebaseAuthenticated) return;
     void refreshDirectoryProfiles(false);
-    const interval = window.setInterval(() => {
-      if (document.visibilityState === 'visible') {
-        void refreshDirectoryProfiles(false);
-      }
-    }, 90_000);
-    return () => window.clearInterval(interval);
   }, [isOpen, isFirebaseAuthenticated, refreshDirectoryProfiles]);
 
   const allGameOptions = useMemo<InviteGameOption[]>(() => {

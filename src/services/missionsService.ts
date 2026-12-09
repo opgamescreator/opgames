@@ -1,5 +1,5 @@
 import { Game } from '../types/game';
-import { auth } from './firebase';
+import { auth, isFirestoreQuotaCooldownActive } from './firebase';
 import { GameSave, saveGameSlotWithStatus } from './cloudSaveService';
 
 export const MISSION_GAME_ID = 'opgames44';
@@ -274,9 +274,13 @@ export function extractMissionsFromSaves(saves: GameSave[], userId: string): Dai
   return local;
 }
 
+let missionsCloudSyncTimer: number | null = null;
+const lastCloudMissionSignatures = new Map<string, string>();
+
 export async function persistMissionsState(
   userId: string,
-  state: DailyMissionsState
+  state: DailyMissionsState,
+  options?: { immediate?: boolean }
 ): Promise<{ cloudSynced: boolean }> {
   const cleanState: DailyMissionsState = {
     ...state,
@@ -285,23 +289,66 @@ export async function persistMissionsState(
   };
   writeLocalMissionsState(userId, cleanState);
 
-  if (!auth.currentUser || auth.currentUser.uid !== userId) {
+  if (!auth.currentUser || auth.currentUser.uid !== userId || isFirestoreQuotaCooldownActive()) {
     return { cloudSynced: false };
   }
 
-  try {
-    const res = await saveGameSlotWithStatus(userId, MISSION_GAME_ID, MISSION_SLOT_ID, {
-      title: 'Daily Missions & Badges',
-      saveData: JSON.stringify(cleanState),
-      saveType: 'missions',
-      score: cleanState.coins,
-      level: `${cleanState.badges.length} badges`
-    });
-    return { cloudSynced: res.cloudSynced };
-  } catch (err) {
-    console.warn('Could not sync daily missions to cloud:', err);
-    return { cloudSynced: false };
+  const contentSig = JSON.stringify({
+    dateKey: cleanState.dateKey,
+    coins: cleanState.coins,
+    badges: cleanState.badges,
+    streakDays: cleanState.streakDays,
+    lastAllClearDate: cleanState.lastAllClearDate,
+    progress: cleanState.progress,
+    claimedMissionIds: cleanState.claimedMissionIds,
+    bonusClaimed: cleanState.bonusClaimed
+  });
+
+  if (lastCloudMissionSignatures.get(userId) === contentSig) {
+    return { cloudSynced: true };
   }
+
+  const pushToCloud = async (): Promise<boolean> => {
+    if (!auth.currentUser || auth.currentUser.uid !== userId || isFirestoreQuotaCooldownActive()) {
+      return false;
+    }
+    try {
+      const res = await saveGameSlotWithStatus(userId, MISSION_GAME_ID, MISSION_SLOT_ID, {
+        title: 'Daily Missions & Badges',
+        saveData: JSON.stringify(cleanState),
+        saveType: 'missions',
+        score: cleanState.coins,
+        level: `${cleanState.badges.length} badges`
+      });
+      if (res.cloudSynced) {
+        lastCloudMissionSignatures.set(userId, contentSig);
+      }
+      return res.cloudSynced;
+    } catch (err) {
+      console.warn('Could not sync daily missions to cloud:', err);
+      return false;
+    }
+  };
+
+  if (options?.immediate) {
+    if (missionsCloudSyncTimer !== null && typeof window !== 'undefined') {
+      window.clearTimeout(missionsCloudSyncTimer);
+      missionsCloudSyncTimer = null;
+    }
+    const cloudSynced = await pushToCloud();
+    return { cloudSynced };
+  }
+
+  if (typeof window !== 'undefined') {
+    if (missionsCloudSyncTimer !== null) {
+      window.clearTimeout(missionsCloudSyncTimer);
+    }
+    missionsCloudSyncTimer = window.setTimeout(() => {
+      missionsCloudSyncTimer = null;
+      void pushToCloud();
+    }, 10_000);
+  }
+  return { cloudSynced: false };
 }
 
 function doesActivityMatchMission(

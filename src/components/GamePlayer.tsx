@@ -284,14 +284,19 @@ export const GamePlayer: React.FC<GamePlayerProps> = ({
     };
   }, []);
 
+  const lastAutoSaveDataRef = useRef<string>('');
+
   // Real 3-minute automatic checkpoint loop when enabled
   useEffect(() => {
     if (!autoSaveEnabled || !game?.id || isApplyingRestore) return;
+    lastAutoSaveDataRef.current = '';
     const interval = window.setInterval(async () => {
       try {
         const contentWindow = iframeRef.current?.contentWindow || null;
         const capture = await captureUniversalGameStateDetailed(game.id, contentWindow);
         if (capture.crossOriginBlocked || capture.capturedKeysCount === 0) return;
+        if (capture.saveData === lastAutoSaveDataRef.current) return;
+        lastAutoSaveDataRef.current = capture.saveData;
 
         const nowStr = new Date().toLocaleTimeString([], {
           hour: 'numeric',

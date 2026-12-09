@@ -316,8 +316,7 @@ const EMPTY_REVIEW: GameReviewState = {
 type OnlineTransport = 'ws' | 'firestore';
 
 function shouldPreferLocalWs(): boolean {
-  if (!canUseSameOriginServer()) return false;
-  return !auth.currentUser || isFirestoreQuotaCooldownActive();
+  return canUseSameOriginServer();
 }
 
 function getChessWsUrl(): string {
@@ -1356,9 +1355,10 @@ export const ChessView: React.FC<ChessViewProps> = ({ activeTheme }) => {
     async (cleanCode: string) => {
       if (!cleanCode) return;
       if (canUseSameOriginServer()) {
-        if (shouldPreferLocalWs()) {
-          const supported = await checkSameOriginServerSupported(false);
-          if (supported) {
+        const supported = await checkSameOriginServerSupported(false);
+        if (supported) {
+          const serverProbe = await checkServerChessRoomExists(cleanCode);
+          if (serverProbe.exists || isFirestoreQuotaCooldownActive()) {
             connectAndSendWs(
               {
                 type: 'room:join',
@@ -1370,17 +1370,6 @@ export const ChessView: React.FC<ChessViewProps> = ({ activeTheme }) => {
                 void joinOnlineViaFirestore(cleanCode);
               }
             );
-            return;
-          }
-        } else {
-          const serverProbe = await checkServerChessRoomExists(cleanCode);
-          if (serverProbe.exists) {
-            connectAndSendWs({
-              type: 'room:join',
-              code: cleanCode,
-              playerId,
-              playerName: playerName.trim() || 'Player'
-            });
             return;
           }
         }
@@ -1470,12 +1459,6 @@ export const ChessView: React.FC<ChessViewProps> = ({ activeTheme }) => {
   useEffect(() => {
     if (mode !== 'online') return;
     void refreshDirectoryProfiles(false);
-    const interval = window.setInterval(() => {
-      if (document.visibilityState === 'visible') {
-        void refreshDirectoryProfiles(false);
-      }
-    }, 90_000);
-    return () => window.clearInterval(interval);
   }, [mode, refreshDirectoryProfiles]);
 
   const handleGoogleSignInForOnline = async () => {

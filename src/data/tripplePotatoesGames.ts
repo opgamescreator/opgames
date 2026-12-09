@@ -2735,12 +2735,10 @@ export const TRIPPLE_POTATOES_GAMES: Game[] = [
     "author": "TrippleThePotatoes Archive",
     "source": "unblocked",
     "featured": false,
-    "iframeSrc": "https://ubghyper.github.io/GameList.github.io/GTA-for-Browser/",
-    "iframeCode": "<iframe src=\"https://ubghyper.github.io/GameList.github.io/GTA-for-Browser/\" width=\"100%\" height=\"100%\" frameborder=\"0\" allow=\"autoplay; fullscreen; gamepad; pointer-lock\" allowfullscreen></iframe>",
+    "iframeSrc": "games/gba-player.html?rom=https%3A%2F%2Fcdn.jsdelivr.net%2Fgh%2Frammerhq%2Fsneaky-gba%40gh-pages%2FBinaries%2Fgta.gba&core=gba&title=Grand%20Theft%20Auto%20Advance",
+    "iframeCode": "<iframe src=\"games/gba-player.html?rom=https%3A%2F%2Fcdn.jsdelivr.net%2Fgh%2Frammerhq%2Fsneaky-gba%40gh-pages%2FBinaries%2Fgta.gba&core=gba&title=Grand%20Theft%20Auto%20Advance\" width=\"100%\" height=\"100%\" frameborder=\"0\" allow=\"autoplay; fullscreen; gamepad; pointer-lock\" allowfullscreen></iframe>",
     "mirrors": [
-      "https://ubghyper.github.io/GameList.github.io/GTA-for-Browser/",
-      "https://ubghyper.github.io/GameList.github.io/GTA-for-Browser/",
-      "https://ubghyper.github.io/GameList.github.io/GTA-for-Browser/"
+      "games/gba-player.html?rom=https%3A%2F%2Fcdn.jsdelivr.net%2Fgh%2Frammerhq%2Fsneaky-gba%40gh-pages%2FBinaries%2Fgta.gba&core=gba&title=Grand%20Theft%20Auto%20Advance"
     ],
     "controls": [
       {

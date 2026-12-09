@@ -216,6 +216,9 @@ export function isAdminUser(user: User | null | undefined): boolean {
   return (user.email || '').toLowerCase() === ADMIN_EMAIL && Boolean(user.emailVerified);
 }
 
+const BAN_CACHE_PREFIX = 'owen_ban_checked_v1_';
+const BAN_CACHE_TTL_MS = 30 * 60 * 1000;
+
 export function subscribeMyBanStatus(
   uid: string,
   onUpdate: (record: BannedUserRecord | null) => void
@@ -225,34 +228,70 @@ export function subscribeMyBanStatus(
     return () => {};
   }
 
+  let cancelled = false;
+  let liveUnsub: Unsubscribe | null = null;
+  const cacheKey = `${BAN_CACHE_PREFIX}${uid}`;
+
+  try {
+    const raw = sessionStorage.getItem(cacheKey);
+    if (raw) {
+      const cached = JSON.parse(raw) as { checkedAt?: number; record?: BannedUserRecord | null };
+      if (cached?.checkedAt && Date.now() - cached.checkedAt < BAN_CACHE_TTL_MS && !cached.record?.active) {
+        onUpdate(null);
+        return () => {};
+      }
+    }
+  } catch {}
+
   const path = `${BANNED_USERS_COLLECTION}/${uid}`;
   const ref = doc(db, BANNED_USERS_COLLECTION, uid);
 
-  return onSnapshot(
-    ref,
-    (snap) => {
+  void getDoc(ref)
+    .then((snap) => {
+      if (cancelled) return;
       if (!snap.exists()) {
+        try {
+          sessionStorage.setItem(cacheKey, JSON.stringify({ checkedAt: Date.now(), record: null }));
+        } catch {}
         onUpdate(null);
         return;
       }
       const data = snap.data() as BannedUserRecord;
       if (data?.active === true) {
         onUpdate(data);
+        // Only listen live if currently banned so unbans reflect in real time
+        liveUnsub = onSnapshot(
+          ref,
+          (liveSnap) => {
+            if (cancelled) return;
+            const liveData = liveSnap.exists() ? (liveSnap.data() as BannedUserRecord) : null;
+            onUpdate(liveData?.active === true ? liveData : null);
+          },
+          () => {}
+        );
       } else {
+        try {
+          sessionStorage.setItem(cacheKey, JSON.stringify({ checkedAt: Date.now(), record: null }));
+        } catch {}
         onUpdate(null);
       }
-    },
-    (err) => {
+    })
+    .catch((err) => {
+      if (cancelled) return;
       if (isPermissionDeniedError(err)) {
         try {
           handleFirestoreError(err, OperationType.GET, path);
         } catch (wrapped) {
-          console.warn('Ban status listener warning:', wrapped);
+          console.warn('Ban status check warning:', wrapped);
         }
       }
       onUpdate(null);
-    }
-  );
+    });
+
+  return () => {
+    cancelled = true;
+    liveUnsub?.();
+  };
 }
 
 export function subscribeAdminRoster(

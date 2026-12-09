@@ -91,6 +91,10 @@ export function useGamesStore() {
               key.includes('block-blast') ||
               key.includes('turbo-star') ||
               key.includes('hardest') ||
+              (key === 'krillion' && (!src.startsWith('/api/webproxy') || src.includes('playkrillion'))) ||
+              key.includes('gta') ||
+              src.includes('playkrillion') ||
+              src.includes('homework/gtaa.html') ||
               src.includes('diep.io') ||
               src.includes('.pages.dev') ||
               src.includes('gameinclassroom') ||

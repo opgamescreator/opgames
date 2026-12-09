@@ -288,22 +288,6 @@ export async function sendGameInviteWithRoom(params: {
         text: noticeText,
         clientMessageId: createChatMessageId()
       }).catch(() => {});
-      if (!isFirestoreQuotaCooldownActive()) {
-        void sendDirectMessage({
-          myProfile: {
-            userId: activeUid,
-            displayName: params.sender.displayName.trim() || 'Player',
-            avatarId: params.sender.avatarId || 'melon_classic'
-          },
-          targetProfile: {
-            userId: targetUid,
-            displayName: params.target.displayName.trim() || 'Friend',
-            avatarId: params.target.avatarId || 'melon_classic'
-          },
-          text: noticeText,
-          clientMessageId: createChatMessageId()
-        }).catch(() => {});
-      }
     }
 
     return {
@@ -336,7 +320,11 @@ export async function sendGameInviteWithRoom(params: {
     const safeName = clampUtf8Bytes(params.sender.displayName, 24, 'Player');
     const safePlayerId = clampUtf8Bytes(params.sender.playerId || activeUid, 64, activeUid);
 
-    if (params.preferServerTransport || isFirestoreQuotaCooldownActive()) {
+    const serverAvailable =
+      canUseSameOriginServer() &&
+      ((await checkSameOriginServerSupported(false)) || (await checkSameOriginServerSupported(true)));
+
+    if (params.preferServerTransport || serverAvailable || isFirestoreQuotaCooldownActive()) {
       return await trySendViaServerRelay(candidateCode, safePlayerId, safeName);
     }
 
@@ -597,7 +585,7 @@ export async function sendGroupGameInvite(params: {
       };
     };
 
-    if (serverSupported && (params.groupId.startsWith('grp_srv_') || isFirestoreQuotaCooldownActive())) {
+    if (serverSupported) {
       return await sendGroupViaServerRelay();
     }
 

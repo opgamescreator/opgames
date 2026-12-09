@@ -161,6 +161,78 @@ export function resolveGameSource(
   const safeMirrors = Array.isArray(mirrors) ? mirrors : [];
 
   // Specialized top-priority handlers for requested games
+  if (safeId === 'krillion' || safeTitle.toLowerCase() === 'krillion') {
+    return {
+      src: '/api/webproxy?s=arcade&t=v1_BwRARARVXxtfBQYcWF0YAV5dW1g',
+      mirrors: [
+        '/api/webproxy?s=arcade&t=v1_BwRARARVXxtfBQYcWF0YAV5dW1g',
+        'https://krillion.io/'
+      ]
+    };
+  }
+
+  if (safeId === 'gta-san-andreas' || safeTitle.toLowerCase().includes('san andreas')) {
+    return {
+      src: '/api/webproxy?s=arcade&t=v1_BwRARARVXxtHHh1dQFEYQRddQB8aEhpdGEAHUVZaCARVGw',
+      mirrors: [
+        '/api/webproxy?s=arcade&t=v1_BwRARARVXxtHHh1dQFEYQRddQB8aEhpdGEAHUVZaCARVGw',
+        'https://sir-teo.github.io/web-gta/'
+      ]
+    };
+  }
+
+  if (safeId === 'gta-vice-city' || safeTitle.toLowerCase().includes('vice city')) {
+    return {
+      src: '/api/webproxy?s=arcade&t=v1_BwRARARVXxtDFhwdVUYUDhRRGhgdFxtEGw4JUUYEQAZdVxJCE11ADkA',
+      mirrors: [
+        '/api/webproxy?s=arcade&t=v1_BwRARARVXxtDFhwdVUYUDhRRGhgdFxtEGw4JUUYEQAZdVxJCE11ADkA',
+        'https://wasmarcade.org/players/vice-city/'
+      ]
+    };
+  }
+
+  if (safeId === 'gta-3' || safeTitle.toLowerCase() === 'grand theft auto iii' || safeTitle.toLowerCase() === 'grand theft auto 3') {
+    return {
+      src: '/api/webproxy?s=arcade&t=v1_BwRARARVXxtDFhwdVUYUDhRRGhgdFxtEGw4JUUYEQBdAVURAH',
+      mirrors: [
+        '/api/webproxy?s=arcade&t=v1_BwRARARVXxtDFhwdVUYUDhRRGhgdFxtEGw4JUUYEQBdAVURAH',
+        'https://wasmarcade.org/players/gta3/',
+        'https://cdn.jsdelivr.net/gh/woahhcrackers/GTA3Web@main/index.html'
+      ]
+    };
+  }
+
+  if (safeId === 'gta-2' || safeTitle.toLowerCase() === 'grand theft auto 2') {
+    const gbaUrl = 'games/gba-player.html?rom=https%3A%2F%2Fcdn.jsdelivr.net%2Fgh%2Fvbaemulator%2FGBC-Roms%40main%2FGrand%2520Theft%2520Auto%25202%2520(USA).zip&core=gb&title=Grand%20Theft%20Auto%202';
+    return {
+      src: gbaUrl,
+      mirrors: [gbaUrl]
+    };
+  }
+
+  if (safeId === '7zeb-gta1' || safeId === 'gta1' || safeId === 'gta-1' || safeTitle.toLowerCase() === 'grand theft auto (classic)' || safeTitle.toLowerCase() === 'grand theft auto i') {
+    const swfUrl = 'games/flash-player.html?swf=https%3A%2F%2Fcdn.jsdelivr.net%2Fgh%2Fcenterclassroom%2Fa21%40main%2Fgta-1.swf&title=Grand%20Theft%20Auto%20I';
+    return {
+      src: swfUrl,
+      mirrors: [swfUrl]
+    };
+  }
+
+  if (
+    safeId === '7zeb-gtaa' ||
+    safeId === 'gtaa' ||
+    safeId === 'gta-advance' ||
+    safeId === 'gta-for-browser' ||
+    safeId === 'potatoes-gta-for-browser' ||
+    safeTitle.toLowerCase().includes('grand theft auto advance')
+  ) {
+    const gbaUrl = 'games/gba-player.html?rom=https%3A%2F%2Fcdn.jsdelivr.net%2Fgh%2Frammerhq%2Fsneaky-gba%40gh-pages%2FBinaries%2Fgta.gba&core=gba&title=Grand%20Theft%20Auto%20Advance';
+    return {
+      src: gbaUrl,
+      mirrors: [gbaUrl]
+    };
+  }
+
   if (safeId === 'retro-bowl' || safeId === 'potatoes-retro-bowl') {
     return {
       src: 'https://retro--bowl.pages.dev/',
@@ -960,10 +1032,11 @@ export function resolveGameSource(
     };
   }
 
-  // If preserved local game (or flash/WHG/webproxy player wrapper), keep as-is
+  // If preserved local game (or flash/GBA/WHG/webproxy player wrapper), keep as-is
   if (
     PRESERVED_LOCAL_GAMES.has(safeSrc) ||
     safeSrc.startsWith("games/flash-player.html") ||
+    safeSrc.startsWith("games/gba-player.html") ||
     safeSrc.startsWith("games/worlds-hardest-game.html") ||
     safeSrc.startsWith("/api/webproxy")
   ) {

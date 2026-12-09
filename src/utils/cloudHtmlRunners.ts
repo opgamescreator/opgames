@@ -88,7 +88,14 @@ export function injectCdnBaseHref(html: string, fallbackBaseUrl: string): string
   const cleanBase = fallbackBaseUrl.endsWith('/') ? fallbackBaseUrl : `${fallbackBaseUrl}/`;
 
   // Unity WebGL's loader calls `new URL(config.streamingAssetsUrl, document.URL)`, which throws
-  // TypeError inside about:srcdoc when streamingAssetsUrl is relative. Resolve it to cleanBase.
+  // TypeError inside about:srcdoc when streamingAssetsUrl/buildUrl is relative. Resolve it to cleanBase.
+  sourceHtml = sourceHtml.replace(
+    /(\b(?:var|let|const)\s+buildUrl\s*=\s*)(["'])(Build|TemplateData(?:\/[^"']*)?)\2(\s*;)(?![\s\S]{0,160}\bversionFolder\b)/g,
+    (_m, prefix: string, _q: string, folder: string, semi: string) => {
+      const resolved = `${cleanBase}${folder.replace(/^\/+/, '')}`;
+      return `${prefix}${JSON.stringify(resolved)}${semi}`;
+    }
+  );
   sourceHtml = sourceHtml.replace(
     /(\bvar\s+versionFolder\s*=\s*)(["'])([^"']+)\2\s*;/g,
     (_m, prefix: string, _q: string, folder: string) => {

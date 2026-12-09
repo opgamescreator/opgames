@@ -251,6 +251,10 @@ export function subscribeIncomingCalls(
   onUpdate: (sessions: CallSessionDoc[]) => void,
   onError?: (err: Error) => void
 ): () => void {
+  if (!auth.currentUser || auth.currentUser.uid !== myUid || isFirestoreQuotaCooldownActive()) {
+    onUpdate([]);
+    return () => {};
+  }
   const path = CALL_SESSIONS_COLLECTION;
   const q = query(
     collection(db, CALL_SESSIONS_COLLECTION),

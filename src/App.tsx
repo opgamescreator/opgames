@@ -210,7 +210,7 @@ export default function App() {
       setMissionsState((prev) => {
         const { nextState, claimed } = claimDailyMissionReward(prev, missionId);
         if (claimed) {
-          void persistMissionsState(activeMissionUid, nextState);
+          void persistMissionsState(activeMissionUid, nextState, { immediate: true });
         }
         return nextState;
       });
@@ -222,7 +222,7 @@ export default function App() {
     setMissionsState((prev) => {
       const { nextState, claimed } = claimAllClearBonus(prev);
       if (claimed) {
-        void persistMissionsState(activeMissionUid, nextState);
+        void persistMissionsState(activeMissionUid, nextState, { immediate: true });
       }
       return nextState;
     });

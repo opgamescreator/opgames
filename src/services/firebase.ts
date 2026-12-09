@@ -342,37 +342,64 @@ export function extractRawErrorMessage(err: unknown): string {
 
 const SESSION_QUOTA_COOLDOWN_KEY = 'owen_fb_quota_until_v1';
 
-let quotaCooldownUntilMs = (() => {
+function readStoredQuotaCooldownUntil(): number {
   if (typeof window === 'undefined') return 0;
+  const now = Date.now();
+  let best = 0;
   try {
-    const raw = window.sessionStorage.getItem(SESSION_QUOTA_COOLDOWN_KEY);
-    const parsed = raw ? Number(raw) : 0;
-    return Number.isFinite(parsed) && parsed > Date.now() ? parsed : 0;
-  } catch {
-    return 0;
-  }
-})();
+    const sess = Number(window.sessionStorage.getItem(SESSION_QUOTA_COOLDOWN_KEY) || 0);
+    if (Number.isFinite(sess) && sess > now) best = Math.max(best, sess);
+  } catch {}
+  try {
+    const loc = Number(window.localStorage.getItem(SESSION_QUOTA_COOLDOWN_KEY) || 0);
+    if (Number.isFinite(loc) && loc > now) best = Math.max(best, loc);
+  } catch {}
+  return best;
+}
 
-export function markFirestoreQuotaCooldown(durationMs = 5 * 60 * 1000): void {
+function getDefaultQuotaCooldownDurationMs(): number {
+  // Default backoff 45 minutes (capped if midnight PT is sooner, minimum 10 minutes)
+  try {
+    const now = new Date();
+    const pacificParts = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/Los_Angeles',
+      hour12: false,
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit'
+    }).formatToParts(now);
+    const hh = Number(pacificParts.find(p => p.type === 'hour')?.value || 0) % 24;
+    const mm = Number(pacificParts.find(p => p.type === 'minute')?.value || 0);
+    const ss = Number(pacificParts.find(p => p.type === 'second')?.value || 0);
+    const elapsedTodayMs = ((hh * 60 + mm) * 60 + ss) * 1000;
+    const msUntilMidnightPt = Math.max(10 * 60 * 1000, 24 * 60 * 60 * 1000 - elapsedTodayMs + 60_000);
+    return Math.min(45 * 60 * 1000, msUntilMidnightPt);
+  } catch {
+    return 45 * 60 * 1000;
+  }
+}
+
+let quotaCooldownUntilMs = readStoredQuotaCooldownUntil();
+
+export function markFirestoreQuotaCooldown(durationMs = getDefaultQuotaCooldownDurationMs()): void {
   quotaCooldownUntilMs = Math.max(quotaCooldownUntilMs, Date.now() + durationMs);
   if (typeof window !== 'undefined') {
+    const val = String(quotaCooldownUntilMs);
     try {
-      window.sessionStorage.setItem(SESSION_QUOTA_COOLDOWN_KEY, String(quotaCooldownUntilMs));
+      window.sessionStorage.setItem(SESSION_QUOTA_COOLDOWN_KEY, val);
+    } catch {}
+    try {
+      window.localStorage.setItem(SESSION_QUOTA_COOLDOWN_KEY, val);
     } catch {}
   }
 }
 
 export function isFirestoreQuotaCooldownActive(): boolean {
   if (Date.now() < quotaCooldownUntilMs) return true;
-  if (typeof window !== 'undefined') {
-    try {
-      const raw = window.sessionStorage.getItem(SESSION_QUOTA_COOLDOWN_KEY);
-      const parsed = raw ? Number(raw) : 0;
-      if (Number.isFinite(parsed) && parsed > Date.now()) {
-        quotaCooldownUntilMs = parsed;
-        return true;
-      }
-    } catch {}
+  const stored = readStoredQuotaCooldownUntil();
+  if (stored > Date.now()) {
+    quotaCooldownUntilMs = stored;
+    return true;
   }
   return false;
 }

@@ -471,5 +471,10 @@
   "the-worlds-hardest-game-3": "games/worlds-hardest-game.html?edition=3",
   "worldshardestgame3": "games/worlds-hardest-game.html?edition=3",
   "the-worlds-hardest-game-4": "games/worlds-hardest-game.html?edition=4",
-  "worldshardestgame4": "games/worlds-hardest-game.html?edition=4"
+  "worldshardestgame4": "games/worlds-hardest-game.html?edition=4",
+  "krillion": "/api/webproxy?s=arcade&t=v1_BwRARARVXxtfBQYcWF0YAV5dW1g",
+  "gta-san-andreas": "/api/webproxy?s=arcade&t=v1_BwRARARVXxtHHh1dQFEYQRddQB8aEhpdGEAHUVZaCARVGw",
+  "gta-vice-city": "/api/webproxy?s=arcade&t=v1_BwRARARVXxtDFhwdVUYUDhRRGhgdFxtEGw4JUUYEQAZdVxJCE11ADkA",
+  "gta-3": "/api/webproxy?s=arcade&t=v1_BwRARARVXxtDFhwdVUYUDhRRGhgdFxtEGw4JUUYEQBdAVURAH",
+  "gta-2": "games/gba-player.html?rom=https%3A%2F%2Fcdn.jsdelivr.net%2Fgh%2Fvbaemulator%2FGBC-Roms%40main%2FGrand%2520Theft%2520Auto%25202%2520(USA).zip&core=gb&title=Grand%20Theft%20Auto%202"
 }

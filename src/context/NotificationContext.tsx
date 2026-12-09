@@ -174,6 +174,24 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
 
   const [trackedChessRoom, setTrackedChessRoomState] = useState<TrackedChessRoom | null>(null);
   const [trackedArcadeRoom, setTrackedArcadeRoomState] = useState<TrackedArcadeRoom | null>(null);
+  const [isChatOpenState, setIsChatOpenState] = useState<boolean>(false);
+  const [serverSupported, setServerSupported] = useState<boolean | null>(() =>
+    canUseSameOriginServer() ? null : false
+  );
+
+  useEffect(() => {
+    if (!canUseSameOriginServer()) {
+      setServerSupported(false);
+      return;
+    }
+    let cancelled = false;
+    void checkSameOriginServerSupported(false).then((ok) => {
+      if (!cancelled) setServerSupported(ok);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const chatOpenRef = useRef<{ isOpen: boolean; partnerUid: string | null; groupId: string | null }>({
     isOpen: false,
@@ -422,10 +440,16 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
         return [];
       }
       const contactUids = contactsRef.current.map(c => c.contactUid);
+      const shouldQueryFirestore =
+        force ||
+        serverSupported === false ||
+        firestoreDirectoryRef.current.length === 0;
       const [fsList, srvSnapshot] = await Promise.all([
-        fetchDiscoverableProfilesCached(force, contactUids).catch(
-          () => firestoreDirectoryRef.current
-        ),
+        shouldQueryFirestore
+          ? fetchDiscoverableProfilesCached(force, contactUids).catch(
+              () => firestoreDirectoryRef.current
+            )
+          : Promise.resolve(firestoreDirectoryRef.current),
         canUseSameOriginServer()
           ? checkSameOriginServerSupported(false).then((ok) =>
               ok
@@ -448,10 +472,10 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
       }
       return fsList;
     },
-    [isFirebaseReady, myUid, myDisplayName, myAvatarId]
+    [isFirebaseReady, myUid, myDisplayName, myAvatarId, serverSupported]
   );
 
-  // Subscribe to contacts, shared chat threads, group chats, game invites, and fetch live directory on sign-in
+  // Subscribe to contacts and conditionally attach Firestore listeners only when needed (skip on Express host when Chat is closed)
   useEffect(() => {
     if (!isFirebaseReady || !myUid) {
       setContacts([]);
@@ -473,7 +497,6 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
       return;
     }
 
-    let cancelled = false;
     const handleSubError = (err: unknown) => {
       if (isFirestoreQuotaError(err)) {
         markFirestoreQuotaCooldown();
@@ -481,109 +504,64 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
     };
 
     const cached = getCachedDirectoryProfiles();
-    if (cached.length > 0) {
+    if (cached.length > 0 && firestoreDirectoryRef.current.length === 0) {
       setFirestoreDirectory(cached);
     }
-
-    const loadLiveDirectory = (forceFetch: boolean) =>
-      fetchDiscoverableProfilesCached(
-        forceFetch,
-        contactsRef.current.map(c => c.contactUid)
-      )
-        .then((list) => {
-          if (!cancelled) setFirestoreDirectory(list);
-        })
-        .catch((err) => {
-          handleSubError(err);
-          // Retry once shortly after boot in case Firestore was still initializing
-          if (!cancelled && forceFetch && !isFirestoreQuotaCooldownActive()) {
-            window.setTimeout(() => {
-              if (!cancelled && !isFirestoreQuotaCooldownActive()) {
-                void ensureFirestoreNetwork().then(() =>
-                  fetchDiscoverableProfilesCached(
-                    true,
-                    contactsRef.current.map(c => c.contactUid)
-                  )
-                    .then((list) => {
-                      if (!cancelled) setFirestoreDirectory(list);
-                    })
-                    .catch(handleSubError)
-                );
-              }
-            }, 2500);
-          }
-        });
-
-    void loadLiveDirectory(true);
-
-    const onFocus = () => {
-      if (!cancelled) {
-        void loadLiveDirectory(false);
-      }
-    };
-    const onOnline = () => {
-      if (!cancelled) {
-        void ensureFirestoreNetwork().then(() => {
-          if (!cancelled) void loadLiveDirectory(true);
-        });
-      }
-    };
-    window.addEventListener('focus', onFocus);
-    window.addEventListener('online', onOnline);
 
     const unsubContacts = subscribeMyContacts(
       myUid,
       (list) => {
         setContacts(list);
-        const dirUids = new Set(firestoreDirectoryRef.current.map(p => p.userId));
-        if (list.some(c => c.contactUid && !dirUids.has(c.contactUid))) {
-          void fetchDiscoverableProfilesCached(
-            false,
-            list.map(c => c.contactUid)
-          )
-            .then((updated) => {
-              if (!cancelled) setFirestoreDirectory(updated);
-            })
-            .catch(() => {});
-        }
       },
       handleSubError
     );
 
-    const unsubThreads = subscribeMyChatThreads(
-      myUid,
-      (threadList: ChatThread[]) => {
-        setFirestoreThreads(threadList);
-      },
-      handleSubError
-    );
+    // Wait until same-origin Express probe resolves before opening heavy Firestore collection listeners
+    if (serverSupported === null) {
+      return () => {
+        unsubContacts();
+      };
+    }
 
-    const unsubGroups = subscribeMyGroupChats(
-      myUid,
-      (groupsList: GroupChat[]) => {
-        setFirestoreGroups(groupsList);
-      },
-      handleSubError
-    );
+    const shouldSubscribeThreadsAndGroups = !serverSupported || isChatOpenState;
+    const unsubThreads = shouldSubscribeThreadsAndGroups
+      ? subscribeMyChatThreads(
+          myUid,
+          (threadList: ChatThread[]) => {
+            setFirestoreThreads(threadList);
+          },
+          handleSubError
+        )
+      : () => {};
 
-    const unsubInvites = subscribeMyGameInvites(
-      myUid,
-      (list: GameInvite[]) => {
-        setFirestoreInvites(list);
-      },
-      handleSubError
-    );
+    const unsubGroups = shouldSubscribeThreadsAndGroups
+      ? subscribeMyGroupChats(
+          myUid,
+          (groupsList: GroupChat[]) => {
+            setFirestoreGroups(groupsList);
+          },
+          handleSubError
+        )
+      : () => {};
+
+    // Game invites already route over /ws/invites when same-origin Express server is active
+    const unsubInvites = !serverSupported
+      ? subscribeMyGameInvites(
+          myUid,
+          (list: GameInvite[]) => {
+            setFirestoreInvites(list);
+          },
+          handleSubError
+        )
+      : () => {};
 
     return () => {
-      cancelled = true;
-      window.removeEventListener('focus', onFocus);
-      window.removeEventListener('online', onOnline);
       unsubContacts();
       unsubThreads();
       unsubGroups();
       unsubInvites();
     };
-  }, [isFirebaseReady, myUid]);
+  }, [isFirebaseReady, myUid, serverSupported, isChatOpenState]);
 
   // Parallel server-relay WebSocket + heartbeat sync (zero Firestore reads) so online presence, invites, threads & groups work even if daily quota runs out
   useEffect(() => {
@@ -615,7 +593,11 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
       onSync: applyServerSnapshot
     });
 
+    let lastServerBeatMs = 0;
     const syncServerHeartbeat = (forceProbe = false) => {
+      const now = Date.now();
+      if (!forceProbe && now - lastServerBeatMs < 20_000) return;
+      lastServerBeatMs = now;
       void checkSameOriginServerSupported(forceProbe).then((supported) => {
         if (!supported || cancelled) return;
         void sendServerHeartbeat({
@@ -635,29 +617,24 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
       if (!cancelled && document.visibilityState === 'visible') {
         syncServerHeartbeat(false);
       }
-    }, 45_000);
+    }, 60_000);
 
     const onVisible = () => {
       if (!cancelled && document.visibilityState === 'visible') {
         syncServerHeartbeat(false);
       }
     };
-    const onFocusServer = () => {
-      if (!cancelled) syncServerHeartbeat(false);
-    };
     const onOnlineServer = () => {
       if (!cancelled) syncServerHeartbeat(true);
     };
 
     document.addEventListener('visibilitychange', onVisible);
-    window.addEventListener('focus', onFocusServer);
     window.addEventListener('online', onOnlineServer);
 
     return () => {
       cancelled = true;
       window.clearInterval(heartbeatInterval);
       document.removeEventListener('visibilitychange', onVisible);
-      window.removeEventListener('focus', onFocusServer);
       window.removeEventListener('online', onOnlineServer);
       unsubWs();
     };
@@ -935,6 +912,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
   const setChatOpenState = useCallback(
     (open: boolean, activePartnerUid: string | null, activeGroupId: string | null = null) => {
       chatOpenRef.current = { isOpen: open, partnerUid: activePartnerUid, groupId: activeGroupId };
+      setIsChatOpenState(open);
     },
     []
   );

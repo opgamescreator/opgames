@@ -18,6 +18,7 @@ import {
   saveGameSlotWithStatus,
   deleteGameSlot,
   subscribeToUserGameSaves,
+  refreshUserGameSaves,
   getLocalBackups,
   getOrCreateLocalGuest,
   detectDeviceLabel,
@@ -34,6 +35,10 @@ import {
   syncMyChatProfile,
   setMyChatOffline
 } from '../services/chatService';
+import {
+  canUseSameOriginServer,
+  checkSameOriginServerSupported
+} from '../services/serverRelay';
 import {
   BannedUserRecord,
   isAdminUser,
@@ -189,7 +194,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           displayName: syncedProf.displayName || u.displayName,
           avatarId: syncedProf.avatarId || 'melon_classic',
           isOnline: true,
-          force: true
+          force: false
         }).catch(() => {});
         void backupFirebaseAuthSession();
       } catch (e) {
@@ -325,7 +330,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return () => unsub();
   }, [user?.uid]);
 
-  // Keep public /chatProfiles/{uid} presence reliably live across heartbeats, focus, and network recovery
+  // Sync /chatProfiles/{uid} presence conservatively (server relay handles live presence on same-origin hosts)
   useEffect(() => {
     if (!user?.uid || !auth.currentUser || auth.currentUser.uid !== user.uid) {
       return;
@@ -334,6 +339,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return;
     }
     let cancelled = false;
+    let intervalId: number | null = null;
     const uid = user.uid;
     const displayName = profile?.displayName || user.displayName || `Player_${uid.slice(0, 5)}`;
     const avatarId = profile?.avatarId || 'melon_classic';
@@ -345,56 +351,28 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         avatarId,
         isOnline: true,
         force
-      })
-        .then((res) => {
-          if (!res && !cancelled && force) {
-            window.setTimeout(() => {
-              if (!cancelled && auth.currentUser?.uid === uid) {
-                void syncMyChatProfile({
-                  uid,
-                  displayName,
-                  avatarId,
-                  isOnline: true,
-                  force: true
-                }).catch(() => {});
-              }
-            }, 6000);
-          }
-        })
-        .catch(() => {});
+      }).catch(() => null);
 
-    void pushPresence(true);
+    void pushPresence(false);
 
-    const interval = window.setInterval(() => {
-      if (document.visibilityState === 'visible') {
-        void pushPresence(false);
+    const setupPresenceTimer = async () => {
+      const serverActive =
+        canUseSameOriginServer() && (await checkSameOriginServerSupported(false).catch(() => false));
+      if (cancelled || serverActive) {
+        // Server /ws/invites handles live presence heartbeats with zero Firestore writes
+        return;
       }
-    }, 2 * 60_000);
-
-    const onVisibilityChange = () => {
-      if (document.visibilityState === 'visible') {
-        void pushPresence(false);
-      }
+      intervalId = window.setInterval(() => {
+        if (document.visibilityState === 'visible') {
+          void pushPresence(false);
+        }
+      }, 12 * 60_000);
     };
-    const onFocus = () => {
-      void pushPresence(false);
-    };
-    const onOnline = () => {
-      void ensureFirestoreNetwork().then(() => {
-        if (!cancelled) void pushPresence(true);
-      });
-    };
-
-    document.addEventListener('visibilitychange', onVisibilityChange);
-    window.addEventListener('focus', onFocus);
-    window.addEventListener('online', onOnline);
+    void setupPresenceTimer();
 
     return () => {
       cancelled = true;
-      window.clearInterval(interval);
-      document.removeEventListener('visibilitychange', onVisibilityChange);
-      window.removeEventListener('focus', onFocus);
-      window.removeEventListener('online', onOnline);
+      if (intervalId !== null) window.clearInterval(intervalId);
     };
   }, [user, user?.uid, user?.displayName, profile?.displayName, profile?.avatarId, banRecord?.active]);
 
@@ -407,6 +385,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         await migrateLocalGuestSavesToUser(guestBeforeLogin, appUser.uid);
       }
       const syncedProf = await syncInitialProfile(appUser);
+      void refreshUserGameSaves(appUser.uid);
       markRememberedLogin(appUser, syncedProf.avatarId);
       void backupFirebaseAuthSession();
       setRememberedState(getRememberedLogin());
@@ -419,7 +398,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         displayName: syncedProf.displayName || appUser.displayName,
         avatarId: syncedProf.avatarId || 'melon_classic',
         isOnline: true,
-        force: true
+        force: false
       }).catch(() => {});
     } catch (e) {
       const friendly = formatAuthErrorMessage(e);

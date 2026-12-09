@@ -366,9 +366,9 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return () => window.clearInterval(timer);
   }, [incomingRingSession]);
 
-  // Global listener for incoming 1v1 call sessions addressed to me
+  // Global listener for incoming 1v1 call sessions addressed to me (Google-signed-in users)
   useEffect(() => {
-    if (!isFirebaseReady || !myUid) {
+    if (!isFirebaseReady || !myUid || user?.isAnonymous) {
       setIncomingQueue([]);
       cleanupPeerResources();
       return;
@@ -382,7 +382,7 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
       () => {}
     );
     return () => unsub();
-  }, [isFirebaseReady, myUid, cleanupPeerResources]);
+  }, [isFirebaseReady, myUid, user?.isAnonymous, cleanupPeerResources]);
 
   const acquireUserMedia = useCallback(async (mode: CallMediaMode): Promise<{ stream: MediaStream; videoEnabled: boolean }> => {
     if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {

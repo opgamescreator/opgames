@@ -150,8 +150,7 @@ const DIFFICULTY_LABELS: Record<ArcadeBotDifficulty, string> = {
 };
 
 function shouldPreferArcadeWs(): boolean {
-  if (!canUseSameOriginServer()) return false;
-  return !auth.currentUser || isFirestoreQuotaCooldownActive();
+  return canUseSameOriginServer();
 }
 
 function getArcadeWsUrl(): string | null {
@@ -744,9 +743,10 @@ export const MultiplayerArcadeView: React.FC<MultiplayerArcadeViewProps> = ({ ac
     async (cleanCode: string) => {
       if (cleanCode.length < 4) return;
       if (canUseSameOriginServer()) {
-        if (shouldPreferArcadeWs()) {
-          const supported = await checkSameOriginServerSupported(false);
-          if (supported) {
+        const supported = await checkSameOriginServerSupported(false);
+        if (supported) {
+          const serverProbe = await checkServerArcadeRoomExists(cleanCode);
+          if (serverProbe.exists || isFirestoreQuotaCooldownActive()) {
             connectAndSendWs(
               {
                 type: 'room:join',
@@ -758,17 +758,6 @@ export const MultiplayerArcadeView: React.FC<MultiplayerArcadeViewProps> = ({ ac
                 void joinViaFirestore(cleanCode);
               }
             );
-            return;
-          }
-        } else {
-          const serverProbe = await checkServerArcadeRoomExists(cleanCode);
-          if (serverProbe.exists) {
-            connectAndSendWs({
-              type: 'room:join',
-              code: cleanCode,
-              playerId,
-              playerName: playerName.trim() || 'Player'
-            });
             return;
           }
         }
@@ -975,12 +964,6 @@ export const MultiplayerArcadeView: React.FC<MultiplayerArcadeViewProps> = ({ ac
   useEffect(() => {
     if (mode !== 'online') return;
     void refreshDirectoryProfiles(false);
-    const interval = window.setInterval(() => {
-      if (document.visibilityState === 'visible') {
-        void refreshDirectoryProfiles(false);
-      }
-    }, 90_000);
-    return () => window.clearInterval(interval);
   }, [mode, refreshDirectoryProfiles]);
 
   const invitableArcadePlayers = useMemo(() => {

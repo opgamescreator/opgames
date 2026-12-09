@@ -567,7 +567,41 @@ export function subscribeToAuth(callback: (user: AppUser | null) => void) {
 
 // ---------------- USER PROFILE METHODS ----------------
 
+const PROFILE_CACHE_TTL_MS = 30 * 60 * 1000;
+const PROFILE_SYNC_TS_PREFIX = 'owen_profile_synced_at_';
+const SAVES_SYNC_TS_PREFIX = 'owen_saves_synced_at_';
+const SAVES_CHANGED_EVENT = 'owen-cloud-saves-changed';
 const profileFetchCache = new Map<string, { profile: UserProfile; fetchedAt: number }>();
+
+function getPersistedSyncTimestamp(prefix: string, uid: string): number {
+  if (typeof window === 'undefined') return 0;
+  try {
+    const sess = Number(window.sessionStorage.getItem(`${prefix}${uid}`) || 0);
+    if (Number.isFinite(sess) && sess > 0) return sess;
+  } catch {}
+  try {
+    const loc = Number(window.localStorage.getItem(`${prefix}${uid}`) || 0);
+    if (Number.isFinite(loc) && loc > 0) return loc;
+  } catch {}
+  return 0;
+}
+
+function markPersistedSyncTimestamp(prefix: string, uid: string, ts = Date.now()): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.sessionStorage.setItem(`${prefix}${uid}`, String(ts));
+  } catch {}
+  try {
+    window.localStorage.setItem(`${prefix}${uid}`, String(ts));
+  } catch {}
+}
+
+function notifyCloudSavesChanged(userId: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.dispatchEvent(new CustomEvent(SAVES_CHANGED_EVENT, { detail: { userId } }));
+  } catch {}
+}
 
 export async function syncInitialProfile(user: AppUser, fallbackName?: string): Promise<UserProfile> {
   const localProfKey = `owen_profile_${user.uid}`;
@@ -623,8 +657,14 @@ export async function syncInitialProfile(user: AppUser, fallbackName?: string): 
   } catch (e) {}
 
   const cached = profileFetchCache.get(user.uid);
-  if (cached && Date.now() - cached.fetchedAt < 30_000) {
+  if (cached && Date.now() - cached.fetchedAt < PROFILE_CACHE_TTL_MS) {
     return cached.profile;
+  }
+
+  const lastPersistedTs = getPersistedSyncTimestamp(PROFILE_SYNC_TS_PREFIX, user.uid);
+  if (localProf && lastPersistedTs > 0 && Date.now() - lastPersistedTs < PROFILE_CACHE_TTL_MS) {
+    profileFetchCache.set(user.uid, { profile: localProf, fetchedAt: lastPersistedTs });
+    return localProf;
   }
 
   if (auth.currentUser && auth.currentUser.uid === user.uid && !isFirestoreQuotaCooldownActive()) {
@@ -633,14 +673,18 @@ export async function syncInitialProfile(user: AppUser, fallbackName?: string): 
       const snap = await getDoc(ref);
       if (snap.exists()) {
         const remote = snap.data() as UserProfile;
-        profileFetchCache.set(user.uid, { profile: remote, fetchedAt: Date.now() });
+        const nowTs = Date.now();
+        profileFetchCache.set(user.uid, { profile: remote, fetchedAt: nowTs });
+        markPersistedSyncTimestamp(PROFILE_SYNC_TS_PREFIX, user.uid, nowTs);
         try {
           localStorage.setItem(localProfKey, JSON.stringify(remote));
         } catch {}
         return remote;
       }
       await setDoc(ref, newProfile);
-      profileFetchCache.set(user.uid, { profile: newProfile, fetchedAt: Date.now() });
+      const nowTs = Date.now();
+      profileFetchCache.set(user.uid, { profile: newProfile, fetchedAt: nowTs });
+      markPersistedSyncTimestamp(PROFILE_SYNC_TS_PREFIX, user.uid, nowTs);
     } catch (e) {
       if (isFirestoreQuotaError(e)) {
         markFirestoreQuotaCooldown();
@@ -661,8 +705,14 @@ export async function getUserProfile(userId: string): Promise<UserProfile | null
   } catch (e) {}
 
   const cached = profileFetchCache.get(userId);
-  if (cached && Date.now() - cached.fetchedAt < 30_000) {
+  if (cached && Date.now() - cached.fetchedAt < PROFILE_CACHE_TTL_MS) {
     return cached.profile;
+  }
+
+  const lastPersistedTs = getPersistedSyncTimestamp(PROFILE_SYNC_TS_PREFIX, userId);
+  if (localProf && lastPersistedTs > 0 && Date.now() - lastPersistedTs < PROFILE_CACHE_TTL_MS) {
+    profileFetchCache.set(userId, { profile: localProf, fetchedAt: lastPersistedTs });
+    return localProf;
   }
 
   if (auth.currentUser && auth.currentUser.uid === userId && !isFirestoreQuotaCooldownActive()) {
@@ -671,7 +721,9 @@ export async function getUserProfile(userId: string): Promise<UserProfile | null
       const snap = await getDoc(ref);
       if (snap.exists()) {
         const remoteProf = snap.data() as UserProfile;
-        profileFetchCache.set(userId, { profile: remoteProf, fetchedAt: Date.now() });
+        const nowTs = Date.now();
+        profileFetchCache.set(userId, { profile: remoteProf, fetchedAt: nowTs });
+        markPersistedSyncTimestamp(PROFILE_SYNC_TS_PREFIX, userId, nowTs);
         try {
           localStorage.setItem(localProfKey, JSON.stringify(remoteProf));
         } catch (e) {}
@@ -740,79 +792,99 @@ export async function updateUserProfile(userId: string, updates: Partial<UserPro
 
 // ---------------- CLOUD GAME SAVES METHODS ----------------
 
-export async function getUserGameSaves(userId: string): Promise<GameSave[]> {
+const SAVES_FETCH_TTL_MS = 20 * 60 * 1000;
+const inflightSavesFetch = new Map<string, Promise<GameSave[]>>();
+
+export async function getUserGameSaves(userId: string, force = false): Promise<GameSave[]> {
   const idbLocal = await loadVaultBackupsFromIDB(userId);
   if (!auth.currentUser || auth.currentUser.uid !== userId || isFirestoreQuotaCooldownActive()) {
     return idbLocal;
   }
 
-  const path = `users/${userId}/saves`;
-  try {
-    const coll = query(collection(db, 'users', userId, 'saves'), limit(40));
-    const snap = await getDocs(coll);
-    const remoteSaves = snap.docs.map(d => d.data() as GameSave);
-    const merged = mergeSaves(idbLocal, remoteSaves);
-    await saveVaultBackupsToIDB(userId, merged);
-    return merged;
-  } catch (error) {
-    if (isFirestoreQuotaError(error)) {
-      markFirestoreQuotaCooldown();
+  if (!force) {
+    const lastSyncTs = getPersistedSyncTimestamp(SAVES_SYNC_TS_PREFIX, userId);
+    if (lastSyncTs > 0 && Date.now() - lastSyncTs < SAVES_FETCH_TTL_MS) {
+      return idbLocal;
     }
-    const msg = error instanceof Error ? error.message : String(error);
-    if (msg.toLowerCase().includes('permission') || msg.toLowerCase().includes('insufficient')) {
-      handleFirestoreError(error, OperationType.LIST, path);
-    }
-    console.warn("getUserGameSaves using local cache fallback:", error);
-    return idbLocal;
   }
+
+  const inflight = inflightSavesFetch.get(userId);
+  if (!force && inflight) {
+    return inflight;
+  }
+
+  const path = `users/${userId}/saves`;
+  const reqPromise = (async () => {
+    try {
+      const coll = query(collection(db, 'users', userId, 'saves'), limit(30));
+      const snap = await getDocs(coll);
+      const remoteSaves = snap.docs.map(d => d.data() as GameSave);
+      const merged = mergeSaves(idbLocal, remoteSaves);
+      await saveVaultBackupsToIDB(userId, merged);
+      markPersistedSyncTimestamp(SAVES_SYNC_TS_PREFIX, userId, Date.now());
+      notifyCloudSavesChanged(userId);
+      return merged;
+    } catch (error) {
+      if (isFirestoreQuotaError(error)) {
+        markFirestoreQuotaCooldown();
+      }
+      const msg = error instanceof Error ? error.message : String(error);
+      if (msg.toLowerCase().includes('permission') || msg.toLowerCase().includes('insufficient')) {
+        handleFirestoreError(error, OperationType.LIST, path);
+      }
+      console.warn("getUserGameSaves using local cache fallback:", error);
+      return idbLocal;
+    } finally {
+      inflightSavesFetch.delete(userId);
+    }
+  })();
+
+  inflightSavesFetch.set(userId, reqPromise);
+  return reqPromise;
+}
+
+export async function refreshUserGameSaves(userId: string): Promise<GameSave[]> {
+  return getUserGameSaves(userId, true);
 }
 
 export function subscribeToUserGameSaves(userId: string, callback: (saves: GameSave[]) => void) {
   let active = true;
 
-  // Immediately feed current in-memory/legacy saves
-  const initialLocal = getLocalBackups(userId);
-  callback(initialLocal);
+  const emitFromVault = () => {
+    void loadVaultBackupsFromIDB(userId).then((idbSaves) => {
+      if (!active) return;
+      const latestCached = getLocalBackups(userId);
+      callback(mergeSaves(latestCached, idbSaves));
+    });
+  };
 
-  // Hydrate full IndexedDB vault asynchronously
-  void loadVaultBackupsFromIDB(userId).then((idbSaves) => {
-    if (!active) return;
-    const latestCached = getLocalBackups(userId);
-    callback(mergeSaves(latestCached, idbSaves));
-  });
+  // Immediately feed current in-memory/legacy saves + IDB vault (0 Firestore reads)
+  callback(getLocalBackups(userId));
+  emitFromVault();
 
-  if (!auth.currentUser || auth.currentUser.uid !== userId || isFirestoreQuotaCooldownActive()) {
-    return () => {
-      active = false;
-    };
+  // Sync from Firestore at most once per 20 minutes / session instead of holding a permanent multi-MB onSnapshot
+  if (auth.currentUser && auth.currentUser.uid === userId && !isFirestoreQuotaCooldownActive()) {
+    void getUserGameSaves(userId, false).then((merged) => {
+      if (active) callback(merged);
+    });
   }
 
-  const path = `users/${userId}/saves`;
-  const coll = query(collection(db, 'users', userId, 'saves'), limit(40));
-
-  const unsubSnapshot = onSnapshot(
-    coll,
-    (snapshot) => {
-      if (!active) return;
-      const remoteSaves = snapshot.docs.map(d => d.data() as GameSave);
-      const currentLocal = getLocalBackups(userId);
-      const merged = mergeSaves(currentLocal, remoteSaves);
-      syncLocalBackups(userId, merged);
-      callback(merged);
-    },
-    (error) => {
-      if (!active) return;
-      if (isFirestoreQuotaError(error)) {
-        markFirestoreQuotaCooldown();
-      }
-      console.warn("subscribeToUserGameSaves snapshot warning, using local mirror:", path, error);
-      callback(getLocalBackups(userId));
+  const onSavesChanged = (ev: Event) => {
+    const detail = (ev as CustomEvent<{ userId?: string }>).detail;
+    if (!detail?.userId || detail.userId === userId) {
+      emitFromVault();
     }
-  );
+  };
+
+  if (typeof window !== 'undefined') {
+    window.addEventListener(SAVES_CHANGED_EVENT, onSavesChanged);
+  }
 
   return () => {
     active = false;
-    unsubSnapshot();
+    if (typeof window !== 'undefined') {
+      window.removeEventListener(SAVES_CHANGED_EVENT, onSavesChanged);
+    }
   };
 }
 
@@ -1018,9 +1090,23 @@ export async function saveGameSlotWithStatus(
   const now = new Date().toISOString();
   const exactTimeStr = formatExactTimestamp(now);
 
-  // Find if previous version existed to preserve initial createdAt
+  // Find if previous version existed to preserve initial createdAt and avoid duplicate writes
   const existingBackups = await loadVaultBackupsFromIDB(userId);
   const existing = existingBackups.find(s => s.id === saveId);
+
+  const isLowPriorityAutoSave = cleanSlot === 'auto' || payload.saveType === 'missions';
+  if (
+    isLowPriorityAutoSave &&
+    existing &&
+    existing.saveData === fullLocalData &&
+    existing.score === (typeof payload.score === 'number' && Number.isFinite(payload.score) ? payload.score : existing.score) &&
+    existing.level === (typeof payload.level === 'string' && payload.level.trim().length > 0 ? payload.level.trim().slice(0, 60) : existing.level)
+  ) {
+    return {
+      save: existing,
+      cloudSynced: Boolean(auth.currentUser && auth.currentUser.uid === userId && !isFirestoreQuotaCooldownActive())
+    };
+  }
 
   const finalTitle =
     payload.title && payload.title.trim().length > 0 && payload.title !== safeGameId
@@ -1058,6 +1144,7 @@ export async function saveGameSlotWithStatus(
   // 1. Save to IndexedDB Vault immediately so progress persists on this device
   const updatedList = [localDoc, ...existingBackups.filter(s => s.id !== localDoc.id)];
   await saveVaultBackupsToIDB(userId, updatedList);
+  notifyCloudSavesChanged(userId);
 
   // 2. Synchronize to Firestore database ONLY when authenticated with matching Firebase UID
   const isFirebaseSignedIn = Boolean(auth.currentUser && auth.currentUser.uid === userId);
@@ -1066,6 +1153,14 @@ export async function saveGameSlotWithStatus(
       save: localDoc,
       cloudSynced: false,
       cloudError: 'Saved locally on this device. Sign in with Google to sync across devices.'
+    };
+  }
+
+  if (isFirestoreQuotaCooldownActive()) {
+    return {
+      save: localDoc,
+      cloudSynced: false,
+      cloudError: 'Saved to Device Vault while daily cloud quota cools down.'
     };
   }
 
@@ -1094,6 +1189,9 @@ export async function saveGameSlotWithStatus(
       cloudSynced: true
     };
   } catch (error) {
+    if (isFirestoreQuotaError(error)) {
+      markFirestoreQuotaCooldown();
+    }
     const msg = error instanceof Error ? error.message : String(error);
     if (msg.toLowerCase().includes('permission') || msg.toLowerCase().includes('insufficient')) {
       handleFirestoreError(error, OperationType.WRITE, path);
@@ -1135,13 +1233,17 @@ export async function deleteGameSlot(userId: string, gameId: string, slot: strin
   // 1. Delete from IndexedDB + local mirror immediately
   const existing = await loadVaultBackupsFromIDB(userId);
   await saveVaultBackupsToIDB(userId, existing.filter(s => s.id !== saveId));
+  notifyCloudSavesChanged(userId);
 
   // 2. Delete from Firestore if signed in
-  if (auth.currentUser && auth.currentUser.uid === userId) {
+  if (auth.currentUser && auth.currentUser.uid === userId && !isFirestoreQuotaCooldownActive()) {
     try {
       const ref = doc(db, 'users', userId, 'saves', saveId);
       await deleteDoc(ref);
     } catch (error) {
+      if (isFirestoreQuotaError(error)) {
+        markFirestoreQuotaCooldown();
+      }
       const msg = error instanceof Error ? error.message : String(error);
       if (msg.toLowerCase().includes('permission') || msg.toLowerCase().includes('insufficient')) {
         handleFirestoreError(error, OperationType.DELETE, path);

@@ -1,5 +1,20 @@
 [
   {
+    "id": "real-gta-san-andreas",
+    "slug": "gta-san-andreas",
+    "title": "Grand Theft Auto: San Andreas",
+    "description": "Full 3D San Andreas open-world engine in your browser with drivable vehicles, missions, Rapier 3D physics, and instant zero-import play.",
+    "categories": ["featured", "open-world", "gta", "action", "racing", "shooter"],
+    "year": 2004,
+    "rating": 5.0,
+    "controls": "WASD move/drive, F/Enter car, Mouse aim/look, Space jump/handbrake",
+    "engine": "Proxied WebGL Three.js",
+    "featured": true,
+    "runnerKind": "iframe",
+    "runnerUrl": "https://sir-teo.github.io/web-gta/",
+    "staticPlayable": false
+  },
+  {
     "id": "real-gta-3",
     "slug": "gta-3",
     "title": "Grand Theft Auto III",
@@ -114,20 +129,20 @@
     "staticPlayable": true
   },
   {
-    "id": "real-gta-arcade-3d",
-    "slug": "gta-arcade-3d",
-    "title": "Grand Theft Auto: Arcade 3D",
-    "description": "3D Unity WebGL open-city crime driving and shootout sandbox running directly from fast CDN asset chunks.",
-    "categories": ["featured", "open-world", "gta", "action", "racing"],
-    "year": 2023,
-    "rating": 4.8,
-    "controls": "WASD move/drive, Mouse shoot, Space jump/handbrake",
-    "engine": "CDN Unity WebGL",
+    "id": "real-hotline-miami",
+    "slug": "hotline-miami",
+    "title": "Hotline Miami",
+    "description": "Neon-soaked top-down crime thriller with fast melee/gun takedowns, synthwave action, and retro city streets.",
+    "categories": ["featured", "open-world", "gta", "action", "shooter"],
+    "year": 2012,
+    "rating": 4.9,
+    "controls": "WASD move, Mouse aim/shoot, Right Click throw weapon, Space execute",
+    "engine": "CDN HTML5 Canvas",
     "featured": true,
     "runnerKind": "cdn-html",
-    "cdnHtmlUrl": "https://cdn.jsdelivr.net/gh/centerclassroom/mc55@main/gtaoo.xml",
-    "cdnBaseUrl": "https://cdn.jsdelivr.net/gh/centerclassroom/mc55@main/",
-    "runnerUrl": "https://cdn.jsdelivr.net/gh/centerclassroom/mc55@main/gtaoo.xml",
+    "cdnHtmlUrl": "https://cdn.jsdelivr.net/gh/freeonlinewebtools/gamelist8.github.io@main/Hotline-Miami/index.html",
+    "cdnBaseUrl": "https://cdn.jsdelivr.net/gh/freeonlinewebtools/gamelist8.github.io@main/Hotline-Miami/",
+    "runnerUrl": "https://cdn.jsdelivr.net/gh/freeonlinewebtools/gamelist8.github.io@main/Hotline-Miami/index.html",
     "staticPlayable": true
   },
   {

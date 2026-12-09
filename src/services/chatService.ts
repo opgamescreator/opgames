@@ -49,11 +49,15 @@ const GROUP_CHATS_COLLECTION = 'groupChats';
 const FRIEND_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const DISCOVERABLE_PREF_KEY = 'owen_chat_discoverable';
 const ONLINE_FRESHNESS_MS = 15 * 60 * 1000;
-const PRESENCE_SYNC_COOLDOWN_MS = 4 * 60 * 1000;
-const DIRECTORY_CACHE_TTL_MS = 90 * 1000;
-const MISSING_CONTACT_LOOKUP_TTL_MS = 3 * 60 * 1000;
+const PRESENCE_SYNC_COOLDOWN_MS = 25 * 60 * 1000;
+const DIRECTORY_CACHE_TTL_MS = 15 * 60 * 1000;
+const MISSING_CONTACT_LOOKUP_TTL_MS = 20 * 60 * 1000;
+const CONTACTS_CACHE_TTL_MS = 20 * 60 * 1000;
+const CONTACTS_CHANGED_EVENT = 'owen-contacts-changed';
+const PRESENCE_SESSION_KEY = 'owen_presence_sync_v1';
 const DIRECTORY_STORAGE_KEY = 'owen_dir_cache_v1';
 const CONTACTS_STORAGE_PREFIX = 'owen_contacts_cache_v1_';
+const CONTACTS_FETCH_TS_PREFIX = 'owen_contacts_ts_v1_';
 const THREADS_STORAGE_PREFIX = 'owen_threads_cache_v1_';
 const GROUPS_STORAGE_PREFIX = 'owen_groups_cache_v1_';
 const GROUP_MSGS_STORAGE_PREFIX = 'owen_grp_msgs_v1_';
@@ -81,8 +85,31 @@ function writeLocalCache(key: string, value: unknown): void {
 const knownExistingThreads = new Set<string>();
 const knownExistingGroups = new Set<string>();
 const knownChatProfileExists = new Set<string>();
-let lastPresenceSyncMs = 0;
-let lastPresenceSignature = '';
+
+const initialPresenceState = (() => {
+  if (typeof window === 'undefined' || !window.sessionStorage) {
+    return { ts: 0, sig: '', uid: '' };
+  }
+  try {
+    const raw = window.sessionStorage.getItem(PRESENCE_SESSION_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as { ts?: number; sig?: string; uid?: string };
+      return {
+        ts: Number(parsed?.ts) || 0,
+        sig: typeof parsed?.sig === 'string' ? parsed.sig : '',
+        uid: typeof parsed?.uid === 'string' ? parsed.uid : ''
+      };
+    }
+  } catch {}
+  return { ts: 0, sig: '', uid: '' };
+})();
+
+if (initialPresenceState.uid) {
+  knownChatProfileExists.add(initialPresenceState.uid);
+}
+
+let lastPresenceSyncMs = initialPresenceState.ts;
+let lastPresenceSignature = initialPresenceState.sig;
 
 export function hasKnownChatProfile(uid: string): boolean {
   return knownChatProfileExists.has(uid);
@@ -95,8 +122,10 @@ const initialDirCache = readLocalCache<{ fetchedAt?: number; list?: ChatProfile[
 let cachedDirectoryProfiles: ChatProfile[] = Array.isArray(initialDirCache?.list)
   ? initialDirCache!.list!
   : [];
-// Start at 0 on fresh boot so first directory load always queries live online statuses
-let cachedDirectoryFetchedAt = 0;
+let cachedDirectoryFetchedAt =
+  typeof initialDirCache?.fetchedAt === 'number' && Number.isFinite(initialDirCache.fetchedAt)
+    ? initialDirCache.fetchedAt
+    : 0;
 let inflightDirectoryFetch: Promise<ChatProfile[]> | null = null;
 let lastMissingContactsLookupAt = 0;
 
@@ -355,10 +384,9 @@ export async function syncMyChatProfile(params: {
   const now = Date.now();
 
   if (
-    !params.force &&
     knownChatProfileExists.has(uid) &&
     sig === lastPresenceSignature &&
-    now - lastPresenceSyncMs < PRESENCE_SYNC_COOLDOWN_MS
+    now - lastPresenceSyncMs < (params.force ? 2 * 60 * 1000 : PRESENCE_SYNC_COOLDOWN_MS)
   ) {
     return null;
   }
@@ -420,6 +448,14 @@ export async function syncMyChatProfile(params: {
 
     lastPresenceSignature = sig;
     lastPresenceSyncMs = Date.now();
+    if (typeof window !== 'undefined' && window.sessionStorage) {
+      try {
+        window.sessionStorage.setItem(
+          PRESENCE_SESSION_KEY,
+          JSON.stringify({ ts: lastPresenceSyncMs, sig, uid })
+        );
+      } catch {}
+    }
 
     return {
       ...payload,
@@ -595,8 +631,11 @@ export function subscribeMyContacts(
     return () => {};
   }
 
+  let active = true;
   const cacheKey = `${CONTACTS_STORAGE_PREFIX}${myUid}`;
   const localExtraKey = `${CONTACTS_STORAGE_PREFIX}local_${myUid}`;
+  const tsKey = `${CONTACTS_FETCH_TS_PREFIX}${myUid}`;
+
   const mergeWithLocal = (fsList: UserContact[]): UserContact[] => {
     const localExtra = readLocalCache<UserContact[]>(localExtraKey, []);
     const map = new Map<string, UserContact>();
@@ -613,42 +652,73 @@ export function subscribeMyContacts(
     return merged;
   };
 
-  const cachedContacts = mergeWithLocal(readLocalCache<UserContact[]>(cacheKey, []));
-  if (cachedContacts.length > 0) {
-    onUpdate(cachedContacts);
-  }
-  if (isFirestoreQuotaCooldownActive()) {
-    onError?.(new Error('Daily cloud database quota reached — showing cached friends.'));
-    return () => {};
-  }
+  const emitCached = () => {
+    if (!active) return;
+    onUpdate(mergeWithLocal(readLocalCache<UserContact[]>(cacheKey, [])));
+  };
 
-  const path = `users/${myUid}/contacts`;
-  const coll = query(collection(db, 'users', myUid, 'contacts'), limit(50));
+  emitCached();
 
-  return onSnapshot(
-    coll,
-    (snapshot) => {
-      const list = snapshot.docs.map((d) => d.data() as UserContact);
-      writeLocalCache(cacheKey, list);
-      onUpdate(mergeWithLocal(list));
-    },
-    (err) => {
-      if (isFirestoreQuotaError(err)) {
-        markFirestoreQuotaCooldown();
-        onError?.(new Error(formatFriendlyFirestoreError(err)));
-        return;
-      }
-      if (isPermissionDeniedError(err)) {
-        try {
-          handleFirestoreError(err, OperationType.LIST, path);
-        } catch (wrapped) {
-          onError?.(wrapped as Error);
-        }
-      } else {
-        onError?.(err instanceof Error ? err : new Error(String(err)));
-      }
+  const lastFetchedAt = (() => {
+    if (typeof window === 'undefined' || !window.sessionStorage) return 0;
+    try {
+      return Number(window.sessionStorage.getItem(tsKey) || 0) || 0;
+    } catch {
+      return 0;
     }
-  );
+  })();
+
+  if (
+    !isFirestoreQuotaCooldownActive() &&
+    Date.now() - lastFetchedAt >= CONTACTS_CACHE_TTL_MS
+  ) {
+    const path = `users/${myUid}/contacts`;
+    const coll = query(collection(db, 'users', myUid, 'contacts'), limit(50));
+    void withFirestoreNetworkRecovery(() => getDocs(coll))
+      .then((snapshot) => {
+        if (!active) return;
+        const list = snapshot.docs.map((d) => d.data() as UserContact);
+        writeLocalCache(cacheKey, list);
+        if (typeof window !== 'undefined' && window.sessionStorage) {
+          try {
+            window.sessionStorage.setItem(tsKey, String(Date.now()));
+          } catch {}
+        }
+        onUpdate(mergeWithLocal(list));
+      })
+      .catch((err) => {
+        if (!active) return;
+        if (isFirestoreQuotaError(err)) {
+          markFirestoreQuotaCooldown();
+          onError?.(new Error(formatFriendlyFirestoreError(err)));
+          return;
+        }
+        if (isPermissionDeniedError(err)) {
+          try {
+            handleFirestoreError(err, OperationType.LIST, path);
+          } catch (wrapped) {
+            onError?.(wrapped as Error);
+          }
+        }
+      });
+  }
+
+  const onContactsChanged = (ev: Event) => {
+    const detail = (ev as CustomEvent<{ uid?: string }>).detail;
+    if (!detail?.uid || detail.uid === myUid) {
+      emitCached();
+    }
+  };
+  if (typeof window !== 'undefined') {
+    window.addEventListener(CONTACTS_CHANGED_EVENT, onContactsChanged);
+  }
+
+  return () => {
+    active = false;
+    if (typeof window !== 'undefined') {
+      window.removeEventListener(CONTACTS_CHANGED_EVENT, onContactsChanged);
+    }
+  };
 }
 
 export async function addFriendContact(
@@ -661,6 +731,14 @@ export async function addFriendContact(
   if (!target.userId || target.userId === myUid) {
     throw new Error('You cannot add yourself as a friend.');
   }
+
+  const notifyContactsUpdated = () => {
+    if (typeof window !== 'undefined') {
+      try {
+        window.dispatchEvent(new CustomEvent(CONTACTS_CHANGED_EVENT, { detail: { uid: myUid } }));
+      } catch {}
+    }
+  };
 
   const saveLocalContact = () => {
     const localExtraKey = `${CONTACTS_STORAGE_PREFIX}local_${myUid}`;
@@ -677,6 +755,7 @@ export async function addFriendContact(
       ...existingLocal.filter((c) => c.contactUid !== target.userId)
     ].slice(0, 50);
     writeLocalCache(localExtraKey, nextList);
+    notifyContactsUpdated();
   };
 
   if (isFirestoreQuotaCooldownActive()) {
@@ -722,12 +801,21 @@ export async function addFriendContact(
 
 export async function removeFriendContact(myUid: string, contactUid: string): Promise<void> {
   if (!auth.currentUser || auth.currentUser.uid !== myUid) return;
+  const cacheKey = `${CONTACTS_STORAGE_PREFIX}${myUid}`;
   const localExtraKey = `${CONTACTS_STORAGE_PREFIX}local_${myUid}`;
-  const existingLocal = readLocalCache<UserContact[]>(localExtraKey, []);
+  writeLocalCache(
+    cacheKey,
+    readLocalCache<UserContact[]>(cacheKey, []).filter((c) => c.contactUid !== contactUid)
+  );
   writeLocalCache(
     localExtraKey,
-    existingLocal.filter((c) => c.contactUid !== contactUid)
+    readLocalCache<UserContact[]>(localExtraKey, []).filter((c) => c.contactUid !== contactUid)
   );
+  if (typeof window !== 'undefined') {
+    try {
+      window.dispatchEvent(new CustomEvent(CONTACTS_CHANGED_EVENT, { detail: { uid: myUid } }));
+    } catch {}
+  }
   if (isFirestoreQuotaCooldownActive()) return;
   const path = `users/${myUid}/contacts/${contactUid}`;
   const ref = doc(db, 'users', myUid, 'contacts', contactUid);
@@ -918,7 +1006,7 @@ export function subscribeThreadMessages(
           emitMerged();
         })
         .catch(() => {});
-    }, 10_000);
+    }, 30_000);
   };
 
   if (isFirestoreQuotaCooldownActive()) {
@@ -933,7 +1021,7 @@ export function subscribeThreadMessages(
   const q = query(
     collection(db, CHAT_THREADS_COLLECTION, threadId, 'messages'),
     where('participantUids', 'array-contains', myUid),
-    limit(60)
+    limit(40)
   );
 
   const unsubFs = onSnapshot(
@@ -1410,7 +1498,7 @@ export function subscribeGroupMessages(
           emitMerged();
         })
         .catch(() => {});
-    }, 10_000);
+    }, 30_000);
   };
 
   if (groupId.startsWith('grp_srv_') || isFirestoreQuotaCooldownActive()) {
@@ -1425,7 +1513,7 @@ export function subscribeGroupMessages(
   const q = query(
     collection(db, GROUP_CHATS_COLLECTION, groupId, 'messages'),
     where('memberUids', 'array-contains', myUid),
-    limit(60)
+    limit(40)
   );
 
   const unsubFs = onSnapshot(
