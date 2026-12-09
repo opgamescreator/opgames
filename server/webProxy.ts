@@ -39,7 +39,8 @@ function getRequestTimeoutMs(
   if (
     Boolean(reqHeaders.range) ||
     cleanPath.includes('/play/') ||
-    /\.(wasm|data(?:\.\d+)?|bin|pak|zip|rar|7z|iso|rom|swf|mp4|webm|m4a|mp3|ogg|br|unityweb|img|dir|txd|dff|col|ifp|raw|sdt|wav|dat)$/i.test(cleanPath)
+    cleanPath.includes('/players/') ||
+    /\.(wasm|data(?:\.\d+)?|bin|pak|zip|rar|7z|iso|rom|swf|mp4|webm|m4a|mp3|ogg|br|unityweb|img|dir|txd|dff|col|ifp|raw|sdt|wav|dat|part[a-z0-9]+)$/i.test(cleanPath)
   ) {
     return LARGE_ASSET_TIMEOUT_MS;
   }
@@ -1442,7 +1443,7 @@ async function handleProxiedTargetRequest(
   }
 
   const timeoutMs = getRequestTimeoutMs(targetUrl, req.headers, isLikelyDocumentNav);
-  const maxUaAttempts = isLikelyDocumentNav ? 2 : 1;
+  const maxUaAttempts = isLikelyDocumentNav ? 3 : 1;
 
   let lastRes: Response | null = null;
   let lastFinalUrl = targetUrl;
@@ -1462,11 +1463,18 @@ async function handleProxiedTargetRequest(
       lastRes = attempt.res;
       lastFinalUrl = attempt.finalUrl;
 
-      if (lastRes.status < 400 || lastRes.status === 404) {
+      const shouldRetryDesktopFromMobile404 = isLikelyDocumentNav && i === 0 && lastRes.status === 404;
+      if (lastRes.status < 400 || (lastRes.status === 404 && !shouldRetryDesktopFromMobile404)) {
         break;
       }
-      // Only retry alternate User-Agents on 403/406/429/503 for document navigations
-      if (lastRes.status !== 403 && lastRes.status !== 406 && lastRes.status !== 429 && lastRes.status !== 503) {
+      // Retry alternate User-Agents on 403/406/429/503 (and mobile-UA 404 -> desktop UA) for document navigations
+      if (
+        lastRes.status !== 403 &&
+        lastRes.status !== 406 &&
+        lastRes.status !== 429 &&
+        lastRes.status !== 503 &&
+        !shouldRetryDesktopFromMobile404
+      ) {
         break;
       }
       if (i < maxUaAttempts - 1) {
@@ -1732,18 +1740,17 @@ export function attachWebProxyRoutes(app: express.Express) {
     const p = req.path || '/';
     const referer = String(req.headers.referer || '');
 
-    // Direct origin fallback for known WebAssembly GTA assets if Safari Web Workers strip Referer query strings
+    // Direct origin fallback for known WebAssembly assets if Safari Web Workers strip Referer query strings
     const gtaOriginFallback =
       p.startsWith('/web-gta/')
         ? 'https://sir-teo.github.io'
         : p.startsWith('/gta3-assets/') ||
             p.startsWith('/gta3sky/') ||
             p.startsWith('/games/gta3/') ||
-            p.startsWith('/players/gta3/') ||
             p.startsWith('/vcsky/') ||
             p.startsWith('/vc-assets/') ||
             p.startsWith('/games/vice-city/') ||
-            p.startsWith('/players/vice-city/')
+            p.startsWith('/players/')
           ? 'https://wasmarcade.org'
           : null;
 

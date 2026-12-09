@@ -9,8 +9,8 @@ const CURATED_GAMES: Game[] = [
     description: "Dive into the daily open-ended trivia challenge — find rare yet valid answers to sink as deep as possible toward One in a Krillion!",
     category: "Puzzle",
     secondaryCategory: "Trending",
-    thumbnail: "",
-    banner: "",
+    thumbnail: "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 250'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23020c1b'/%3E%3Cstop offset='100%25' stop-color='%23064e3b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='400' height='250' fill='url(%23g)'/%3E%3Ccircle cx='200' cy='105' r='54' fill='none' stroke='%2334d399' stroke-width='4' opacity='0.6'/%3E%3Ccircle cx='200' cy='105' r='34' fill='none' stroke='%2322d3ee' stroke-width='2.5' opacity='0.8'/%3E%3Ctext x='200' y='118' text-anchor='middle' font-family='system-ui,sans-serif' font-size='34' font-weight='900' fill='%23ffffff'%3EK%3C/text%3E%3Ctext x='200' y='198' text-anchor='middle' font-family='system-ui,sans-serif' font-size='26' font-weight='800' fill='%23a7f3d0'%3EKRILLION%3C/text%3E%3C/svg%3E",
+    banner: "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 250'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23020c1b'/%3E%3Cstop offset='100%25' stop-color='%23064e3b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='400' height='250' fill='url(%23g)'/%3E%3Ccircle cx='200' cy='105' r='54' fill='none' stroke='%2334d399' stroke-width='4' opacity='0.6'/%3E%3Ccircle cx='200' cy='105' r='34' fill='none' stroke='%2322d3ee' stroke-width='2.5' opacity='0.8'/%3E%3Ctext x='200' y='118' text-anchor='middle' font-family='system-ui,sans-serif' font-size='34' font-weight='900' fill='%23ffffff'%3EK%3C/text%3E%3Ctext x='200' y='198' text-anchor='middle' font-family='system-ui,sans-serif' font-size='26' font-weight='800' fill='%23a7f3d0'%3EKRILLION%3C/text%3E%3C/svg%3E",
     mirrors: [
       "/api/webproxy?s=arcade&t=v1_BwRARARVXxtfBQYcWF0YAV5dW1g",
       "https://krillion.io/"

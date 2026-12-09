@@ -354,7 +354,7 @@ export const MusicView: React.FC<MusicViewProps> = ({ activeTheme }) => {
           {/* Album Cover with Vinyl Spin Effect */}
           <div className="relative w-48 h-48 md:w-56 md:h-56 rounded-3xl overflow-hidden shadow-2xl shrink-0 border border-white/10 group">
             <img
-              src={resolveAssetUrl(currentTrack.cover)}
+              src={resolveAssetUrl(currentTrack.cover) || DEFAULT_COVER_FALLBACK}
               alt={currentTrack.title}
               onError={(e) => { (e.target as HTMLImageElement).src = DEFAULT_COVER_FALLBACK; }}
               className={`w-full h-full object-cover transition-transform duration-700 ${isPlaying ? 'scale-105' : ''}`}
@@ -678,7 +678,7 @@ export const MusicView: React.FC<MusicViewProps> = ({ activeTheme }) => {
                   >
                     <div className="relative aspect-square w-full rounded-2xl overflow-hidden shadow-lg bg-black border border-white/5">
                       <img
-                        src={resolveAssetUrl(album.cover)}
+                        src={resolveAssetUrl(album.cover) || DEFAULT_COVER_FALLBACK}
                         alt={album.title}
                         onError={(e) => { (e.target as HTMLImageElement).src = DEFAULT_COVER_FALLBACK; }}
                         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -759,7 +759,7 @@ export const MusicView: React.FC<MusicViewProps> = ({ activeTheme }) => {
               >
                 <div className="relative w-40 h-40 md:w-48 md:h-48 rounded-2xl overflow-hidden shadow-2xl shrink-0 border border-white/10 group">
                   <img
-                    src={resolveAssetUrl(selectedAlbum.cover)}
+                    src={resolveAssetUrl(selectedAlbum.cover) || DEFAULT_COVER_FALLBACK}
                     alt={selectedAlbum.title}
                     onError={(e) => { (e.target as HTMLImageElement).src = DEFAULT_COVER_FALLBACK; }}
                     className="w-full h-full object-cover"
@@ -887,7 +887,7 @@ export const MusicView: React.FC<MusicViewProps> = ({ activeTheme }) => {
                       }}
                     >
                       <img
-                        src={resolveAssetUrl(album.cover)}
+                        src={resolveAssetUrl(album.cover) || DEFAULT_COVER_FALLBACK}
                         alt={album.title}
                         onError={(e) => { (e.target as HTMLImageElement).src = DEFAULT_COVER_FALLBACK; }}
                         className="w-12 h-12 rounded-xl object-cover shrink-0 shadow-md border border-white/5"
@@ -1028,7 +1028,7 @@ export const MusicView: React.FC<MusicViewProps> = ({ activeTheme }) => {
                         <div className="flex items-center gap-3 truncate">
                           <div className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 bg-slate-900 border border-white/5">
                             <img 
-                              src={resolveAssetUrl(track.cover)} 
+                              src={resolveAssetUrl(track.cover) || DEFAULT_COVER_FALLBACK} 
                               alt={track.title} 
                               onError={(e) => { (e.target as HTMLImageElement).src = DEFAULT_COVER_FALLBACK; }}
                               className="w-full h-full object-cover" 

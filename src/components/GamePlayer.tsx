@@ -384,11 +384,11 @@ export const GamePlayer: React.FC<GamePlayerProps> = ({
   );
 
   const resolvedIframeSrc = (() => {
-    if (activeCustomHtml) return undefined;
+    if (activeCustomHtml || !activeIframeSrc) return undefined;
     if (isLocalGame) {
-      return resolveAssetUrl(activeIframeSrc);
+      return resolveAssetUrl(activeIframeSrc) || undefined;
     }
-    return activeIframeSrc;
+    return activeIframeSrc || undefined;
   })();
 
   // Sync state whenever the selected game changes
@@ -875,7 +875,7 @@ export const GamePlayer: React.FC<GamePlayerProps> = ({
               <RotateCcw className="w-6 h-6 animate-spin text-sky-400" />
               <span>Applying saved checkpoint...</span>
             </div>
-          ) : (
+          ) : activeCustomHtml || resolvedIframeSrc ? (
             <iframe
               key={`${game.id}-${keyCounter}`}
               ref={iframeRef}
@@ -888,11 +888,15 @@ export const GamePlayer: React.FC<GamePlayerProps> = ({
                   : 'w-full h-full'
               }`}
               title={game.title}
-              src={resolvedIframeSrc}
+              src={activeCustomHtml ? undefined : resolvedIframeSrc}
               srcDoc={activeCustomHtml || undefined}
               allow="autoplay; fullscreen; focus-without-user-activation *; gamepad; keyboard-map *; accelerometer; gyroscope"
               allowFullScreen
             />
+          ) : (
+            <div className="flex flex-col items-center justify-center gap-2 text-slate-400 text-xs font-semibold">
+              <span>Select a server mirror below to load {game.title}.</span>
+            </div>
           )}
         </div>
       </div>
@@ -1142,13 +1146,19 @@ export const GamePlayer: React.FC<GamePlayerProps> = ({
                   borderColor: activeTheme.border
                 }}
               >
-                <img
-                  src={rel.thumbnail}
-                  alt={rel.title}
-                  className="w-14 h-14 rounded-lg object-cover shrink-0 bg-black/40"
-                  referrerPolicy="no-referrer"
-                  loading="lazy"
-                />
+                {rel.thumbnail ? (
+                  <img
+                    src={resolveAssetUrl(rel.thumbnail)}
+                    alt={rel.title}
+                    className="w-14 h-14 rounded-lg object-cover shrink-0 bg-black/40"
+                    referrerPolicy="no-referrer"
+                    loading="lazy"
+                  />
+                ) : (
+                  <div className="w-14 h-14 rounded-lg bg-slate-900 border border-white/10 flex items-center justify-center text-xl shrink-0">
+                    🎮
+                  </div>
+                )}
                 <div className="flex flex-col overflow-hidden">
                   <span 
                     className="text-xs font-bold text-white transition-colors truncate"

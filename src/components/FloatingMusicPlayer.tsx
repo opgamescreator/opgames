@@ -138,7 +138,7 @@ export const FloatingMusicPlayer: React.FC<FloatingMusicPlayerProps> = ({
           {/* Spinning Vinyl Album Art */}
           <div className="relative w-8 h-8 rounded-full overflow-hidden border border-white/20 shrink-0 shadow-md">
             <img 
-              src={resolveAssetUrl(currentTrack.cover)} 
+              src={resolveAssetUrl(currentTrack.cover) || 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=500&auto=format&fit=crop&q=60'} 
               alt={currentTrack.title}
               className={`w-full h-full object-cover ${isPlaying ? 'animate-spin' : ''}`}
               style={{ animationDuration: '6s' }}
@@ -259,7 +259,7 @@ export const FloatingMusicPlayer: React.FC<FloatingMusicPlayerProps> = ({
           <div className="flex items-center gap-3.5">
             <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden shadow-lg border border-white/10 shrink-0 group">
               <img 
-                src={resolveAssetUrl(currentTrack.cover)} 
+                src={resolveAssetUrl(currentTrack.cover) || 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=500&auto=format&fit=crop&q=60'} 
                 alt={currentTrack.title}
                 className={`w-full h-full object-cover transition-transform duration-500 ${isPlaying ? 'scale-105' : ''}`}
                 onError={(e) => {

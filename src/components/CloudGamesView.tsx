@@ -445,7 +445,7 @@ export const CloudGamesView: React.FC<CloudGamesViewProps> = ({ activeTheme }) =
                 allowFullScreen
                 className="w-full h-full flex-1 border-0"
               />
-            ) : (
+            ) : resolvedPlayer.mode === 'src' && resolvedPlayer.src ? (
               <iframe
                 key={`${selectedGame.id}-${reloadNonce}-src`}
                 src={resolvedPlayer.src}
@@ -455,7 +455,7 @@ export const CloudGamesView: React.FC<CloudGamesViewProps> = ({ activeTheme }) =
                 allowFullScreen
                 className="w-full h-full flex-1 border-0"
               />
-            )}
+            ) : null}
           </div>
         </div>
       </div>
