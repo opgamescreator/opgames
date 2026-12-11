@@ -47,8 +47,7 @@ import {
 import {
   GroupCallDoc,
   GroupCallParticipantDoc,
-  subscribeGroupCallParticipants,
-  subscribeGroupCallRoom
+  fetchGroupCallStatusOnce
 } from '../services/callService';
 import {
   ChatMessage,
@@ -310,8 +309,8 @@ export const ChatBoxWidget: React.FC<ChatBoxWidgetProps> = ({
         const confirmedIds = new Set(msgs.map((m) => m.id));
         setOptimisticMessages((prev) => prev.filter((m) => !confirmedIds.has(m.id)));
       },
-      (err) => {
-        setChatError(formatFriendlyFirestoreError(err, 'Unable to sync messages right now.'));
+      () => {
+        // Relay & local cache keep texting available seamlessly; avoid interrupting chat with quota/sync errors
       },
       activePartner?.userId
     );
@@ -319,7 +318,7 @@ export const ChatBoxWidget: React.FC<ChatBoxWidgetProps> = ({
     return () => unsubMsgs();
   }, [isFirebaseConnected, myUid, activeThreadId, activePartner?.userId]);
 
-  // Subscribe to active group messages & live group call banner
+  // Subscribe to active group messages & perform a single cached check for live group call banner
   useEffect(() => {
     if (!isFirebaseConnected || !myUid || !activeGroupId) {
       setGroupMessages([]);
@@ -328,6 +327,7 @@ export const ChatBoxWidget: React.FC<ChatBoxWidgetProps> = ({
       return;
     }
 
+    let cancelled = false;
     const unsubGroupMsgs = subscribeGroupMessages(
       activeGroupId,
       myUid,
@@ -337,21 +337,18 @@ export const ChatBoxWidget: React.FC<ChatBoxWidgetProps> = ({
         const confirmedIds = new Set(msgs.map((m) => m.id));
         setOptimisticGroupMessages((prev) => prev.filter((m) => !confirmedIds.has(m.id)));
       },
-      (err) => setChatError(formatFriendlyFirestoreError(err, 'Unable to sync group messages right now.'))
+      () => {}
     );
 
-    const unsubRoom = subscribeGroupCallRoom(activeGroupId, (room) => {
+    void fetchGroupCallStatusOnce(activeGroupId, myUid).then(({ room, participants }) => {
+      if (cancelled) return;
       setGroupCallRoomStatus(room);
-    });
-
-    const unsubParts = subscribeGroupCallParticipants(activeGroupId, myUid, (parts) => {
-      setGroupCallRoomParts(parts);
+      setGroupCallRoomParts(participants);
     });
 
     return () => {
+      cancelled = true;
       unsubGroupMsgs();
-      unsubRoom();
-      unsubParts();
     };
   }, [isFirebaseConnected, myUid, activeGroupId]);
 
@@ -505,12 +502,6 @@ export const ChatBoxWidget: React.FC<ChatBoxWidgetProps> = ({
     setActiveTab('chats');
 
     try {
-      await syncMyChatProfile({
-        uid: myUid,
-        displayName: myDisplayName,
-        avatarId: myAvatarId,
-        isOnline: true
-      });
       await openOrCreateDirectThread({
         myProfile: {
           userId: myUid,
@@ -519,8 +510,8 @@ export const ChatBoxWidget: React.FC<ChatBoxWidgetProps> = ({
         },
         targetProfile: target
       });
-    } catch (err) {
-      setChatError(formatFriendlyFirestoreError(err, 'Could not open conversation.'));
+    } catch {
+      // Non-fatal: thread is created automatically when sending the first message
     }
   };
 

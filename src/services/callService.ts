@@ -646,6 +646,57 @@ export function subscribeGroupCallParticipants(
   );
 }
 
+const groupCallCheckCache = new Map<
+  string,
+  { fetchedAt: number; room: GroupCallDoc | null; parts: GroupCallParticipantDoc[] }
+>();
+
+export async function fetchGroupCallStatusOnce(
+  groupId: string,
+  myUid: string
+): Promise<{ room: GroupCallDoc | null; participants: GroupCallParticipantDoc[] }> {
+  if (
+    !auth.currentUser ||
+    auth.currentUser.uid !== myUid ||
+    !groupId ||
+    groupId.startsWith('grp_srv_') ||
+    isFirestoreQuotaCooldownActive()
+  ) {
+    return { room: null, participants: [] };
+  }
+
+  const cached = groupCallCheckCache.get(groupId);
+  if (cached && Date.now() - cached.fetchedAt < 45_000) {
+    return { room: cached.room, participants: cached.parts };
+  }
+
+  try {
+    const roomSnap = await getDoc(doc(db, GROUP_CALLS_COLLECTION, groupId));
+    const room = roomSnap.exists() ? (roomSnap.data() as GroupCallDoc) : null;
+    let parts: GroupCallParticipantDoc[] = [];
+    if (room && room.status === 'active') {
+      const partSnap = await getDocs(
+        query(
+          collection(db, GROUP_CALLS_COLLECTION, groupId, 'participants'),
+          where('groupMemberUids', 'array-contains', myUid),
+          limit(20)
+        )
+      );
+      partSnap.forEach((d) => {
+        const p = d.data() as GroupCallParticipantDoc;
+        if (p && p.uid && p.active) parts.push(p);
+      });
+    }
+    groupCallCheckCache.set(groupId, { fetchedAt: Date.now(), room, parts });
+    return { room, participants: parts };
+  } catch (err) {
+    if (isFirestoreQuotaError(err)) {
+      markFirestoreQuotaCooldown();
+    }
+    return { room: null, participants: [] };
+  }
+}
+
 export function subscribeIncomingGroupSignals(
   groupId: string,
   myUid: string,

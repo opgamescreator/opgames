@@ -339,15 +339,7 @@ export async function persistMissionsState(
     return { cloudSynced };
   }
 
-  if (typeof window !== 'undefined') {
-    if (missionsCloudSyncTimer !== null) {
-      window.clearTimeout(missionsCloudSyncTimer);
-    }
-    missionsCloudSyncTimer = window.setTimeout(() => {
-      missionsCloudSyncTimer = null;
-      void pushToCloud();
-    }, 10_000);
-  }
+  // Save routine click-level progress locally only so launching games never burns daily Firestore write quota.
   return { cloudSynced: false };
 }
 

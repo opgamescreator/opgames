@@ -773,12 +773,15 @@ export async function updateUserProfile(userId: string, updates: Partial<UserPro
     localStorage.setItem(localProfKey, JSON.stringify(finalProfile));
   } catch (e) {}
 
-  if (auth.currentUser && auth.currentUser.uid === userId) {
+  if (auth.currentUser && auth.currentUser.uid === userId && !isFirestoreQuotaCooldownActive()) {
     const path = `users/${userId}`;
     try {
       const ref = doc(db, 'users', userId);
       await setDoc(ref, finalProfile);
     } catch (error) {
+      if (isFirestoreQuotaError(error)) {
+        markFirestoreQuotaCooldown();
+      }
       const msg = error instanceof Error ? error.message : String(error);
       if (msg.toLowerCase().includes('permission') || msg.toLowerCase().includes('insufficient')) {
         handleFirestoreError(error, OperationType.WRITE, path);
@@ -792,7 +795,8 @@ export async function updateUserProfile(userId: string, updates: Partial<UserPro
 
 // ---------------- CLOUD GAME SAVES METHODS ----------------
 
-const SAVES_FETCH_TTL_MS = 20 * 60 * 1000;
+const SAVES_FETCH_TTL_MS = 6 * 60 * 60 * 1000;
+const SAVES_EMPTY_FETCH_TTL_MS = 20 * 60 * 1000;
 const inflightSavesFetch = new Map<string, Promise<GameSave[]>>();
 
 export async function getUserGameSaves(userId: string, force = false): Promise<GameSave[]> {
@@ -803,7 +807,8 @@ export async function getUserGameSaves(userId: string, force = false): Promise<G
 
   if (!force) {
     const lastSyncTs = getPersistedSyncTimestamp(SAVES_SYNC_TS_PREFIX, userId);
-    if (lastSyncTs > 0 && Date.now() - lastSyncTs < SAVES_FETCH_TTL_MS) {
+    const effectiveTtl = idbLocal.length > 0 ? SAVES_FETCH_TTL_MS : SAVES_EMPTY_FETCH_TTL_MS;
+    if (lastSyncTs > 0 && Date.now() - lastSyncTs < effectiveTtl) {
       return idbLocal;
     }
   }

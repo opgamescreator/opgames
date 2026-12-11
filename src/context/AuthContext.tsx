@@ -189,13 +189,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         try {
           localStorage.setItem('owen_gamer_profile', JSON.stringify(syncedProf));
         } catch {}
-        void syncMyChatProfile({
-          uid: u.uid,
-          displayName: syncedProf.displayName || u.displayName,
-          avatarId: syncedProf.avatarId || 'melon_classic',
-          isOnline: true,
-          force: false
-        }).catch(() => {});
+        const relayActive =
+          canUseSameOriginServer() &&
+          (await checkSameOriginServerSupported(false).catch(() => false));
+        if (!relayActive) {
+          void syncMyChatProfile({
+            uid: u.uid,
+            displayName: syncedProf.displayName || u.displayName,
+            avatarId: syncedProf.avatarId || 'melon_classic',
+            isOnline: true,
+            force: false
+          }).catch(() => {});
+        }
         void backupFirebaseAuthSession();
       } catch (e) {
         console.warn('Auth profile sync warning:', e);
@@ -353,8 +358,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         force
       }).catch(() => null);
 
-    void pushPresence(false);
-
     const setupPresenceTimer = async () => {
       const serverActive =
         canUseSameOriginServer() && (await checkSameOriginServerSupported(false).catch(() => false));
@@ -362,11 +365,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         // Server /ws/invites handles live presence heartbeats with zero Firestore writes
         return;
       }
+      void pushPresence(false);
       intervalId = window.setInterval(() => {
         if (document.visibilityState === 'visible') {
           void pushPresence(false);
         }
-      }, 12 * 60_000);
+      }, 25 * 60_000);
     };
     void setupPresenceTimer();
 

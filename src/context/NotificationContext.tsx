@@ -22,6 +22,8 @@ import {
   UserContact,
   deriveFriendCode,
   fetchDiscoverableProfilesCached,
+  fetchMyChatThreadsOnce,
+  fetchMyGroupChatsOnce,
   getCachedDirectoryProfiles,
   getDiscoverablePreference,
   isProfileOnlineNow,
@@ -523,45 +525,55 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
       };
     }
 
-    const shouldSubscribeThreadsAndGroups = !serverSupported || isChatOpenState;
-    const unsubThreads = shouldSubscribeThreadsAndGroups
-      ? subscribeMyChatThreads(
-          myUid,
-          (threadList: ChatThread[]) => {
-            setFirestoreThreads(threadList);
-          },
-          handleSubError
-        )
-      : () => {};
+    let cancelled = false;
 
-    const unsubGroups = shouldSubscribeThreadsAndGroups
-      ? subscribeMyGroupChats(
-          myUid,
-          (groupsList: GroupChat[]) => {
-            setFirestoreGroups(groupsList);
-          },
-          handleSubError
-        )
-      : () => {};
+    // On Express hosts, /ws/invites handles all live DM threads, groups & invites with zero ongoing Firestore listeners;
+    // do at most a 1x session-cached fetch of historical Firestore threads & groups so past chats still show up.
+    if (serverSupported) {
+      void fetchMyChatThreadsOnce(myUid).then((list) => {
+        if (!cancelled) setFirestoreThreads(list);
+      });
+      void fetchMyGroupChatsOnce(myUid).then((list) => {
+        if (!cancelled) setFirestoreGroups(list);
+      });
+      return () => {
+        cancelled = true;
+        unsubContacts();
+      };
+    }
 
-    // Game invites already route over /ws/invites when same-origin Express server is active
-    const unsubInvites = !serverSupported
-      ? subscribeMyGameInvites(
-          myUid,
-          (list: GameInvite[]) => {
-            setFirestoreInvites(list);
-          },
-          handleSubError
-        )
-      : () => {};
+    const unsubThreads = subscribeMyChatThreads(
+      myUid,
+      (threadList: ChatThread[]) => {
+        setFirestoreThreads(threadList);
+      },
+      handleSubError
+    );
+
+    const unsubGroups = subscribeMyGroupChats(
+      myUid,
+      (groupsList: GroupChat[]) => {
+        setFirestoreGroups(groupsList);
+      },
+      handleSubError
+    );
+
+    const unsubInvites = subscribeMyGameInvites(
+      myUid,
+      (list: GameInvite[]) => {
+        setFirestoreInvites(list);
+      },
+      handleSubError
+    );
 
     return () => {
+      cancelled = true;
       unsubContacts();
       unsubThreads();
       unsubGroups();
       unsubInvites();
     };
-  }, [isFirebaseReady, myUid, serverSupported, isChatOpenState]);
+  }, [isFirebaseReady, myUid, serverSupported]);
 
   // Parallel server-relay WebSocket + heartbeat sync (zero Firestore reads) so online presence, invites, threads & groups work even if daily quota runs out
   useEffect(() => {

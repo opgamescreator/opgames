@@ -1,4 +1,7 @@
 import crypto from 'crypto';
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
 import type http from 'http';
 import type express from 'express';
 import { WebSocketServer, WebSocket } from 'ws';
@@ -102,7 +105,8 @@ export interface ServerChatMessage {
 const FRIEND_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const PLAYER_TTL_MS = 15 * 60 * 1000;
 const INVITE_TTL_MS = 30 * 60 * 1000;
-const CHAT_TTL_MS = 24 * 60 * 60 * 1000;
+const CHAT_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const RELAY_PERSIST_PATH = path.join(os.tmpdir(), 'opgames44-chat-relay.json');
 
 function deriveFriendCode(uid: string): string {
   const clean = String(uid || 'USER').trim();
@@ -214,6 +218,69 @@ export function attachInviteServer(httpServer: http.Server, app: express.Express
   const wsByUid = new Map<string, Set<WebSocket>>();
   const wsUidMap = new WeakMap<WebSocket, string>();
 
+  // Hydrate persisted groups & direct chats from disk so server restarts never drop messages
+  try {
+    if (fs.existsSync(RELAY_PERSIST_PATH)) {
+      const raw = fs.readFileSync(RELAY_PERSIST_PATH, 'utf8');
+      const parsed = JSON.parse(raw) as {
+        groups?: ServerGroupChat[];
+        groupMessages?: Array<[string, ServerGroupMessage[]]>;
+        directThreads?: ServerChatThread[];
+        directMessages?: Array<[string, ServerChatMessage[]]>;
+      };
+      const nowBoot = Date.now();
+      if (Array.isArray(parsed.groups)) {
+        for (const g of parsed.groups) {
+          if (g?.id && nowBoot - (g.updatedAt || 0) <= CHAT_TTL_MS) {
+            groups.set(g.id, g);
+          }
+        }
+      }
+      if (Array.isArray(parsed.groupMessages)) {
+        for (const [gid, msgs] of parsed.groupMessages) {
+          if (gid && groups.has(gid) && Array.isArray(msgs)) {
+            groupMessages.set(gid, msgs.slice(-100));
+          }
+        }
+      }
+      if (Array.isArray(parsed.directThreads)) {
+        for (const t of parsed.directThreads) {
+          if (t?.threadId && nowBoot - (t.updatedAt || 0) <= CHAT_TTL_MS) {
+            directThreads.set(t.threadId, t);
+          }
+        }
+      }
+      if (Array.isArray(parsed.directMessages)) {
+        for (const [tid, msgs] of parsed.directMessages) {
+          if (tid && directThreads.has(tid) && Array.isArray(msgs)) {
+            directMessages.set(tid, msgs.slice(-100));
+          }
+        }
+      }
+    }
+  } catch {}
+
+  let persistTimer: ReturnType<typeof setTimeout> | null = null;
+  const flushRelayToDisk = () => {
+    persistTimer = null;
+    try {
+      const payload = JSON.stringify({
+        groups: Array.from(groups.values()),
+        groupMessages: Array.from(groupMessages.entries()),
+        directThreads: Array.from(directThreads.values()),
+        directMessages: Array.from(directMessages.entries())
+      });
+      const tmpPath = `${RELAY_PERSIST_PATH}.tmp`;
+      fs.writeFileSync(tmpPath, payload, 'utf8');
+      fs.renameSync(tmpPath, RELAY_PERSIST_PATH);
+    } catch {}
+  };
+  const schedulePersist = () => {
+    if (persistTimer) return;
+    persistTimer = setTimeout(flushRelayToDisk, 1000);
+    persistTimer.unref?.();
+  };
+
   const wss = new WebSocketServer({ noServer: true });
 
   const sendJson = (ws: WebSocket | null | undefined, payload: unknown) => {
@@ -226,6 +293,7 @@ export function attachInviteServer(httpServer: http.Server, app: express.Express
 
   const cleanupExpired = () => {
     const now = Date.now();
+    let evictedChat = false;
     for (const [uid, player] of onlinePlayers.entries()) {
       if (now - player.lastSeenAt > PLAYER_TTL_MS && !wsByUid.has(uid)) {
         onlinePlayers.delete(uid);
@@ -240,14 +308,17 @@ export function attachInviteServer(httpServer: http.Server, app: express.Express
       if (now - grp.updatedAt > CHAT_TTL_MS) {
         groups.delete(gid);
         groupMessages.delete(gid);
+        evictedChat = true;
       }
     }
     for (const [tid, thread] of directThreads.entries()) {
       if (now - thread.updatedAt > CHAT_TTL_MS) {
         directThreads.delete(tid);
         directMessages.delete(tid);
+        evictedChat = true;
       }
     }
+    if (evictedChat) schedulePersist();
   };
 
   setInterval(cleanupExpired, 60 * 1000).unref();
@@ -564,6 +635,7 @@ export function attachInviteServer(httpServer: http.Server, app: express.Express
     if (!groupMessages.has(groupId)) {
       groupMessages.set(groupId, []);
     }
+    schedulePersist();
 
     for (const uid of memberUids) {
       pushSyncToUid(uid);
@@ -685,6 +757,7 @@ export function attachInviteServer(httpServer: http.Server, app: express.Express
     grp.lastMessageSenderUid = verified.uid;
     grp.lastMessageSenderName = senderName;
     grp.updatedAt = now;
+    schedulePersist();
 
     for (const uid of grp.memberUids) {
       pushEventToUid(uid, {
@@ -727,6 +800,7 @@ export function attachInviteServer(httpServer: http.Server, app: express.Express
       if (nextMembers.length === 0) {
         groups.delete(groupId);
         groupMessages.delete(groupId);
+        schedulePersist();
         for (const uid of prevMemberUids) {
           pushSyncToUid(uid);
         }
@@ -735,6 +809,7 @@ export function attachInviteServer(httpServer: http.Server, app: express.Express
       grp.members = nextMembers;
       grp.memberUids = nextMembers.map((m) => m.uid);
       grp.updatedAt = Date.now();
+      schedulePersist();
       for (const uid of new Set([...prevMemberUids, ...grp.memberUids])) {
         pushSyncToUid(uid);
       }
@@ -756,6 +831,7 @@ export function attachInviteServer(httpServer: http.Server, app: express.Express
       grp.lastMessageSenderName = actorName;
     }
     grp.updatedAt = Date.now();
+    schedulePersist();
 
     for (const uid of grp.memberUids) {
       pushSyncToUid(uid);
@@ -788,6 +864,7 @@ export function attachInviteServer(httpServer: http.Server, app: express.Express
     grp.name = cleanName;
     grp.avatarEmoji = cleanEmoji;
     grp.updatedAt = Date.now();
+    schedulePersist();
 
     for (const uid of grp.memberUids) {
       pushSyncToUid(uid);
@@ -876,6 +953,7 @@ export function attachInviteServer(httpServer: http.Server, app: express.Express
       if (list.length > 100) list.splice(0, list.length - 100);
       directMessages.set(meta.threadId, list);
     }
+    schedulePersist();
 
     for (const uid of meta.participantUids) {
       pushEventToUid(uid, {

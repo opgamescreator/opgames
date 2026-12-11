@@ -606,6 +606,106 @@ function buildInjectedRuntime(realUrl: string, sid: string, turbopackSuffix = ''
     }
   } catch(e) {}
 
+  var INITIAL_REAL_URL = REAL_URL;
+
+  function toProxySrcset(val) {
+    if (!val || typeof val !== 'string') return val;
+    return val
+      .split(',')
+      .map(function(part) {
+        var trimmed = part.trim();
+        if (!trimmed) return trimmed;
+        var wsIdx = trimmed.search(/\\s/);
+        var urlPart = wsIdx === -1 ? trimmed : trimmed.slice(0, wsIdx);
+        var descPart = wsIdx === -1 ? '' : trimmed.slice(wsIdx);
+        return toProxyUrl(urlPart) + descPart;
+      })
+      .join(', ');
+  }
+
+  function getRealUrlObj() {
+    try { return new URL(REAL_URL); } catch(e) { return new URL('https://example.com/'); }
+  }
+
+  function navigateProxied(nextUrl, replaceMode) {
+    try {
+      var str = String(nextUrl || '');
+      if (!str) return;
+      var dest = str.indexOf('/api/webproxy') !== -1 ? str : toProxyUrl(new URL(str, REAL_URL).href);
+      if (replaceMode) {
+        window.location.replace(dest);
+      } else {
+        window.location.href = dest;
+      }
+    } catch(e) {}
+  }
+
+  var owpLoc = {};
+  ['href', 'origin', 'protocol', 'host', 'hostname', 'port', 'pathname', 'search', 'hash'].forEach(function(prop) {
+    Object.defineProperty(owpLoc, prop, {
+      configurable: true,
+      enumerable: true,
+      get: function() {
+        return getRealUrlObj()[prop];
+      },
+      set: function(v) {
+        try {
+          if (prop === 'href') {
+            navigateProxied(v, false);
+            return;
+          }
+          var u = getRealUrlObj();
+          u[prop] = String(v);
+          navigateProxied(u.href, false);
+        } catch(e) {}
+      }
+    });
+  });
+  Object.defineProperties(owpLoc, {
+    ancestorOrigins: {
+      configurable: true,
+      enumerable: true,
+      get: function() {
+        try { return window.location.ancestorOrigins; } catch(e) { return []; }
+      }
+    },
+    assign: {
+      configurable: true,
+      value: function(u) { navigateProxied(u, false); }
+    },
+    replace: {
+      configurable: true,
+      value: function(u) { navigateProxied(u, true); }
+    },
+    reload: {
+      configurable: true,
+      value: function() {
+        if (REAL_URL !== INITIAL_REAL_URL) {
+          navigateProxied(REAL_URL, true);
+        } else {
+          window.location.reload();
+        }
+      }
+    },
+    toString: {
+      configurable: true,
+      value: function() { return REAL_URL; }
+    },
+    valueOf: {
+      configurable: true,
+      value: function() { return REAL_URL; }
+    }
+  });
+  if (typeof Symbol !== 'undefined' && Symbol.toPrimitive) {
+    try {
+      Object.defineProperty(owpLoc, Symbol.toPrimitive, {
+        configurable: true,
+        value: function() { return REAL_URL; }
+      });
+    } catch(e) {}
+  }
+  window.__owpLoc = owpLoc;
+
   // Wrap history pushState / replaceState so SPAs never throw SecurityError, leak top URL, or corrupt REAL_URL with /api/webproxy
   if (window.history) {
     var origPush = window.history.pushState.bind(window.history);
@@ -651,12 +751,14 @@ function buildInjectedRuntime(realUrl: string, sid: string, turbopackSuffix = ''
     };
   };
 
-  // Rewrite dynamic setAttribute('src'|'href'|'action'|'poster')
+  // Rewrite dynamic setAttribute('src'|'href'|'action'|'poster'|'srcset')
   var origSetAttr = Element.prototype.setAttribute;
   Element.prototype.setAttribute = function(name, value) {
     try {
       var lname = String(name || '').toLowerCase();
-      if ((lname === 'src' || lname === 'href' || lname === 'action' || lname === 'poster' || lname === 'data-src') && typeof value === 'string') {
+      if ((lname === 'srcset' || lname === 'data-srcset') && typeof value === 'string') {
+        value = toProxySrcset(value);
+      } else if ((lname === 'src' || lname === 'href' || lname === 'action' || lname === 'poster' || lname === 'data-src') && typeof value === 'string') {
         if (lname === 'href' && (this.tagName === 'A' || this.tagName === 'AREA')) {
           if (value.charAt(0) !== '#') {
             value = toProxyUrl(value);
@@ -678,8 +780,12 @@ function buildInjectedRuntime(realUrl: string, sid: string, turbopackSuffix = ''
         enumerable: desc.enumerable,
         get: desc.get,
         set: function(v) {
-          if (typeof v === 'string' && (prop !== 'href' || this.tagName === 'LINK' || v.charAt(0) !== '#')) {
-            v = toProxyUrl(v);
+          if (typeof v === 'string') {
+            if (prop === 'srcset') {
+              v = toProxySrcset(v);
+            } else if (prop !== 'href' || this.tagName === 'LINK' || v.charAt(0) !== '#') {
+              v = toProxyUrl(v);
+            }
           }
           return desc.set.call(this, v);
         }
@@ -689,9 +795,11 @@ function buildInjectedRuntime(realUrl: string, sid: string, turbopackSuffix = ''
 
   wrapProp(HTMLScriptElement.prototype, 'src');
   wrapProp(HTMLImageElement.prototype, 'src');
+  wrapProp(HTMLImageElement.prototype, 'srcset');
   wrapProp(HTMLIFrameElement.prototype, 'src');
   wrapProp(HTMLMediaElement.prototype, 'src');
   wrapProp(HTMLSourceElement.prototype, 'src');
+  wrapProp(HTMLSourceElement.prototype, 'srcset');
   wrapProp(HTMLLinkElement.prototype, 'href');
   wrapProp(HTMLAnchorElement.prototype, 'href');
   wrapProp(HTMLFormElement.prototype, 'action');
@@ -828,6 +936,20 @@ function rewriteHtmlDocument(html: string, finalUrl: string, sid: string): strin
   // Rewrite <style>...</style> blocks
   out = out.replace(/(<style\b[^>]*>)([\s\S]*?)(<\/style>)/gi, (_m, open, css, close) => {
     return open + rewriteCssText(css, baseUrl, sid) + close;
+  });
+
+  // Rewrite inline non-data <script>...</script> location references before injecting runtime
+  out = out.replace(/(<script\b([^>]*)>)([\s\S]*?)(<\/script>)/gi, (full, open, attrs, body, close) => {
+    if (/\bsrc\s*=/i.test(attrs)) return full;
+    const typeMatch = attrs.match(/\btype\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+    if (typeMatch) {
+      const tVal = (typeMatch[1] || typeMatch[2] || typeMatch[3] || '').trim().toLowerCase();
+      if (tVal && tVal !== 'text/javascript' && tVal !== 'application/javascript' && tVal !== 'module') {
+        return full;
+      }
+    }
+    if (!body || body.includes('self.__next_f')) return full;
+    return open + rewriteJsLocations(body) + close;
   });
 
   // Rewrite URL-bearing attributes inside HTML tags
@@ -1343,6 +1465,338 @@ function setPermissiveProxyHeaders(res: express.Response) {
   res.removeHeader('Content-Security-Policy');
 }
 
+const GLOBAL_LOC_RE = /\b(window|document|globalThis|self)\.location\b(?!\s*:)/g;
+const STANDALONE_LOC_RE = /\blocation\.(href|pathname|search|hash|origin|host|hostname|port|protocol|assign|replace|reload|toString|ancestorOrigins)\b/g;
+
+const REGEX_PRECEDING_KEYWORDS = new Set([
+  'return',
+  'typeof',
+  'void',
+  'delete',
+  'throw',
+  'await',
+  'yield',
+  'case',
+  'in',
+  'instanceof',
+  'new',
+  'of',
+  'else',
+  'do',
+  'export',
+  'default'
+]);
+
+const REGEX_ALLOW_CHARS = new Set([
+  40, // (
+  91, // [
+  123, // {
+  125, // }
+  59, // ;
+  44, // ,
+  61, // =
+  58, // :
+  63, // ?
+  33, // !
+  126, // ~
+  38, // &
+  124, // |
+  94, // ^
+  43, // +
+  45, // -
+  42, // *
+  37, // %
+  60, // <
+  62, // >
+  47 // /
+]);
+
+function rewriteJsLocations(jsText: string): string {
+  if (!jsText.includes('location')) return jsText;
+
+  const isIdentStart = (code: number) =>
+    (code >= 65 && code <= 90) ||
+    (code >= 97 && code <= 122) ||
+    code === 95 ||
+    code === 36;
+
+  const isIdentChar = (code: number) =>
+    isIdentStart(code) || (code >= 48 && code <= 57);
+
+  const rewriteCodeSegment = (seg: string): string => {
+    if (!seg.includes('location')) return seg;
+    let res = seg.replace(GLOBAL_LOC_RE, (m, _prefix, offset, str) => {
+      if (offset > 0 && isIdentChar(str.charCodeAt(offset - 1))) return m;
+      let k = offset - 1;
+      while (k >= 0 && (str[k] === ' ' || str[k] === '\t' || str[k] === '\n' || str[k] === '\r')) k--;
+      if (k >= 0 && str[k] === '.') return m;
+      return 'window.__owpLoc';
+    });
+    res = res.replace(STANDALONE_LOC_RE, (m, prop, offset, str) => {
+      if (offset > 0 && isIdentChar(str.charCodeAt(offset - 1))) return m;
+      let k = offset - 1;
+      while (k >= 0 && (str[k] === ' ' || str[k] === '\t' || str[k] === '\n' || str[k] === '\r')) k--;
+      if (k >= 0 && str[k] === '.') return m;
+      return `window.__owpLoc.${prop}`;
+    });
+    return res;
+  };
+
+  // Single-pass tokenizer skipping strings, regex literals, template strings (except ${...}), and comments
+  const out: string[] = [];
+  const len = jsText.length;
+  let codeStart = 0;
+  let i = 0;
+  let canStartRegex = true;
+  let prevWasDot = false;
+  const tplBraceStack: number[] = [];
+
+  const flushCode = (endIdx: number) => {
+    if (endIdx > codeStart) {
+      out.push(rewriteCodeSegment(jsText.slice(codeStart, endIdx)));
+    }
+  };
+
+  while (i < len) {
+    const ch = jsText.charCodeAt(i);
+
+    // Whitespace
+    if (ch === 32 || ch === 9 || ch === 10 || ch === 13 || ch === 160) {
+      i++;
+      continue;
+    }
+
+    // Line comment //
+    if (ch === 47 && i + 1 < len && jsText.charCodeAt(i + 1) === 47) {
+      flushCode(i);
+      const nl = jsText.indexOf('\n', i + 2);
+      const end = nl === -1 ? len : nl + 1;
+      out.push(jsText.slice(i, end));
+      i = end;
+      codeStart = i;
+      continue;
+    }
+
+    // Block comment /* ... */
+    if (ch === 47 && i + 1 < len && jsText.charCodeAt(i + 1) === 42) {
+      flushCode(i);
+      const close = jsText.indexOf('*/', i + 2);
+      const end = close === -1 ? len : close + 2;
+      out.push(jsText.slice(i, end));
+      i = end;
+      codeStart = i;
+      continue;
+    }
+
+    // Regex literal /.../flags
+    if (ch === 47 && canStartRegex) {
+      let j = i + 1;
+      let inClass = false;
+      let closedRegex = false;
+      while (j < len) {
+        const c = jsText.charCodeAt(j);
+        if (c === 10 || c === 13) break;
+        if (c === 92) {
+          j += 2;
+          continue;
+        }
+        if (c === 91) {
+          inClass = true;
+        } else if (c === 93 && inClass) {
+          inClass = false;
+        } else if (c === 47 && !inClass) {
+          j++;
+          while (j < len) {
+            const fc = jsText.charCodeAt(j);
+            if ((fc >= 97 && fc <= 122) || (fc >= 65 && fc <= 90)) j++;
+            else break;
+          }
+          closedRegex = true;
+          break;
+        }
+        j++;
+      }
+      if (closedRegex) {
+        flushCode(i);
+        out.push(jsText.slice(i, j));
+        i = j;
+        codeStart = i;
+        canStartRegex = false;
+        prevWasDot = false;
+        continue;
+      }
+    }
+
+    // Single or double quoted string
+    if (ch === 39 || ch === 34) {
+      flushCode(i);
+      const quote = ch;
+      let j = i + 1;
+      while (j < len) {
+        const c = jsText.charCodeAt(j);
+        if (c === 92) {
+          j += 2;
+          continue;
+        }
+        if (c === quote) {
+          j++;
+          break;
+        }
+        if (c === 10 || c === 13) break;
+        j++;
+      }
+      out.push(jsText.slice(i, j));
+      i = j;
+      codeStart = i;
+      canStartRegex = false;
+      prevWasDot = false;
+      continue;
+    }
+
+    // Backtick template literal
+    if (ch === 96) {
+      flushCode(i);
+      let j = i + 1;
+      let closedCleanly = false;
+      while (j < len) {
+        const c = jsText.charCodeAt(j);
+        if (c === 92) {
+          j += 2;
+          continue;
+        }
+        if (c === 36 && j + 1 < len && jsText.charCodeAt(j + 1) === 123) {
+          out.push(jsText.slice(i, j + 2));
+          tplBraceStack.push(1);
+          i = j + 2;
+          codeStart = i;
+          canStartRegex = true;
+          prevWasDot = false;
+          closedCleanly = true;
+          break;
+        }
+        if (c === 96) {
+          j++;
+          out.push(jsText.slice(i, j));
+          i = j;
+          codeStart = i;
+          canStartRegex = false;
+          prevWasDot = false;
+          closedCleanly = true;
+          break;
+        }
+        j++;
+      }
+      if (!closedCleanly) {
+        out.push(jsText.slice(i));
+        i = len;
+        codeStart = len;
+      }
+      continue;
+    }
+
+    // Track braces when inside a template ${...} expression
+    if (tplBraceStack.length > 0) {
+      if (ch === 123) {
+        tplBraceStack[tplBraceStack.length - 1]++;
+      } else if (ch === 125) {
+        tplBraceStack[tplBraceStack.length - 1]--;
+        if (tplBraceStack[tplBraceStack.length - 1] === 0) {
+          tplBraceStack.pop();
+          flushCode(i);
+          out.push('}');
+          let j = i + 1;
+          let closedTpl = false;
+          while (j < len) {
+            const c = jsText.charCodeAt(j);
+            if (c === 92) {
+              j += 2;
+              continue;
+            }
+            if (c === 36 && j + 1 < len && jsText.charCodeAt(j + 1) === 123) {
+              out.push(jsText.slice(i + 1, j + 2));
+              tplBraceStack.push(1);
+              i = j + 2;
+              codeStart = i;
+              canStartRegex = true;
+              prevWasDot = false;
+              closedTpl = true;
+              break;
+            }
+            if (c === 96) {
+              j++;
+              out.push(jsText.slice(i + 1, j));
+              i = j;
+              codeStart = i;
+              canStartRegex = false;
+              prevWasDot = false;
+              closedTpl = true;
+              break;
+            }
+            j++;
+          }
+          if (!closedTpl) {
+            out.push(jsText.slice(i + 1));
+            i = len;
+            codeStart = len;
+          }
+          continue;
+        }
+      }
+    }
+
+    // Identifier / keyword
+    if (isIdentStart(ch)) {
+      let j = i + 1;
+      while (j < len && isIdentChar(jsText.charCodeAt(j))) j++;
+      const word = jsText.slice(i, j);
+      canStartRegex = !prevWasDot && REGEX_PRECEDING_KEYWORDS.has(word);
+      prevWasDot = false;
+      i = j;
+      continue;
+    }
+
+    // Number literal
+    if (ch >= 48 && ch <= 57) {
+      let j = i + 1;
+      while (j < len && (isIdentChar(jsText.charCodeAt(j)) || jsText.charCodeAt(j) === 46)) j++;
+      canStartRegex = false;
+      prevWasDot = false;
+      i = j;
+      continue;
+    }
+
+    // Postfix ++ / --
+    if ((ch === 43 && jsText.charCodeAt(i + 1) === 43) || (ch === 45 && jsText.charCodeAt(i + 1) === 45)) {
+      canStartRegex = false;
+      prevWasDot = false;
+      i += 2;
+      continue;
+    }
+
+    if (ch === 46) {
+      // Spread '...' sets canStartRegex = true, property '.' sets false
+      const isSpread = jsText.charCodeAt(i + 1) === 46 && jsText.charCodeAt(i + 2) === 46;
+      if (isSpread) {
+        canStartRegex = true;
+        prevWasDot = false;
+        i += 3;
+        continue;
+      }
+      canStartRegex = false;
+      prevWasDot = true;
+      i++;
+      continue;
+    }
+
+    prevWasDot = false;
+    canStartRegex = REGEX_ALLOW_CHARS.has(ch);
+    i++;
+  }
+
+  flushCode(len);
+  return out.join('');
+}
+
 function rewriteEsModuleImports(jsText: string, finalUrl: string, sid: string): string {
   const rewriteSpec = (spec: string): string => {
     const trimmed = spec.trim();
@@ -1384,7 +1838,7 @@ function rewriteEsModuleImports(jsText: string, finalUrl: string, sid: string): 
     /(\bimport\s*\(\s*)(['"])([^'"]+)\2(\s*\))/g,
     (_m, prefix, quote, spec, suffix) => `${prefix}${quote}${rewriteSpec(spec)}${quote}${suffix}`
   );
-  return out;
+  return rewriteJsLocations(out);
 }
 
 async function handleProxiedTargetRequest(
