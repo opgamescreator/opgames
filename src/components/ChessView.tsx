@@ -610,7 +610,7 @@ export const ChessView: React.FC<ChessViewProps> = ({ activeTheme }) => {
     anchoredAt: Date.now()
   });
 
-  // Optional Analysis & Move Explorer State (OFF by default)
+  // Optional Analysis & Move Explorer State (OFF by default; disabled in online 1v1s)
   const [analysisEnabled, setAnalysisEnabled] = useState<boolean>(false);
   const [showBestArrow, setShowBestArrow] = useState<boolean>(true);
   const [viewPly, setViewPly] = useState<number | null>(null);
@@ -624,6 +624,19 @@ export const ChessView: React.FC<ChessViewProps> = ({ activeTheme }) => {
   const [pendingPromotion, setPendingPromotion] = useState<{ from: Square; to: Square } | null>(null);
   const [hintMove, setHintMove] = useState<ChessMove | null>(null);
   const [isAIThinking, setIsAIThinking] = useState(false);
+
+  const allowAnalyticsAndHints = mode !== 'online';
+
+  useEffect(() => {
+    if (mode === 'online') {
+      setAnalysisEnabled(false);
+      setHintMove(null);
+      setPositionAnalysis(null);
+      setIsAnalyzingPos(false);
+      reviewTokenRef.current += 1;
+      setGameReview(EMPTY_REVIEW);
+    }
+  }, [mode]);
   const [dragOverlay, setDragOverlay] = useState<DragSession | null>(null);
   const boardGridRef = useRef<HTMLDivElement | null>(null);
   const dragSessionRef = useRef<DragSession | null>(null);
@@ -2676,9 +2689,9 @@ export const ChessView: React.FC<ChessViewProps> = ({ activeTheme }) => {
     [displayedHistory]
   );
 
-  // Optional live position analysis (runs only when analysisEnabled === true)
+  // Optional live position analysis (runs only when analysisEnabled === true and not online)
   useEffect(() => {
-    if (!analysisEnabled) {
+    if (!allowAnalyticsAndHints || !analysisEnabled) {
       setPositionAnalysis(null);
       setIsAnalyzingPos(false);
       return;
@@ -2699,10 +2712,10 @@ export const ChessView: React.FC<ChessViewProps> = ({ activeTheme }) => {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [analysisEnabled, displayedState]);
+  }, [allowAnalyticsAndHints, analysisEnabled, displayedState]);
 
   const runFullGameReview = useCallback(() => {
-    if (moveHistory.length === 0) return;
+    if (!allowAnalyticsAndHints || moveHistory.length === 0) return;
     if (!analysisEnabled) setAnalysisEnabled(true);
 
     const token = reviewTokenRef.current + 1;
@@ -2787,7 +2800,7 @@ export const ChessView: React.FC<ChessViewProps> = ({ activeTheme }) => {
     };
 
     window.setTimeout(step, 10);
-  }, [moveHistory, timelineStates, analysisEnabled]);
+  }, [allowAnalyticsAndHints, moveHistory, timelineStates, analysisEnabled]);
 
   const material = useMemo(
     () => computeMaterialAndCaptures(displayedHistory, displayedState.board),
@@ -3345,8 +3358,8 @@ export const ChessView: React.FC<ChessViewProps> = ({ activeTheme }) => {
           className="flex flex-col items-center gap-1.5 mx-auto lg:mx-0 shrink-0"
           style={{
             width: isFullscreen
-              ? `min(100%, ${analysisEnabled ? 726 : 700}px, calc(100vh - 150px))`
-              : `min(100%, ${analysisEnabled ? 536 : 510}px, calc(100vh - 224px))`
+              ? `min(100%, ${allowAnalyticsAndHints && analysisEnabled ? 726 : 700}px, calc(100vh - 150px))`
+              : `min(100%, ${allowAnalyticsAndHints && analysisEnabled ? 536 : 510}px, calc(100vh - 224px))`
           }}
         >
           {/* Slim Top Utility Strip + Explicit Inviter/Opponent Info */}
@@ -3439,21 +3452,23 @@ export const ChessView: React.FC<ChessViewProps> = ({ activeTheme }) => {
                 <Trophy className="w-3 h-3" />
                 <span className="hidden sm:inline">Ranks</span>
               </button>
-              <button
-                type="button"
-                onClick={() => setAnalysisEnabled(a => !a)}
-                className={`px-2 py-1 rounded-md border text-[10px] font-bold cursor-pointer flex items-center gap-1 transition-colors ${
-                  analysisEnabled ? 'text-black' : 'text-slate-300 hover:text-white hover:bg-white/5'
-                }`}
-                style={{
-                  backgroundColor: analysisEnabled ? activeTheme.accent : activeTheme.bgSecondary,
-                  borderColor: analysisEnabled ? activeTheme.accent : activeTheme.border
-                }}
-                title="Toggle Optional Engine Analysis"
-              >
-                <BarChart3 className="w-3 h-3" />
-                <span>{analysisEnabled ? 'Eval On' : 'Analyze'}</span>
-              </button>
+              {allowAnalyticsAndHints && (
+                <button
+                  type="button"
+                  onClick={() => setAnalysisEnabled(a => !a)}
+                  className={`px-2 py-1 rounded-md border text-[10px] font-bold cursor-pointer flex items-center gap-1 transition-colors ${
+                    analysisEnabled ? 'text-black' : 'text-slate-300 hover:text-white hover:bg-white/5'
+                  }`}
+                  style={{
+                    backgroundColor: analysisEnabled ? activeTheme.accent : activeTheme.bgSecondary,
+                    borderColor: analysisEnabled ? activeTheme.accent : activeTheme.border
+                  }}
+                  title="Toggle Optional Engine Analysis"
+                >
+                  <BarChart3 className="w-3 h-3" />
+                  <span>{analysisEnabled ? 'Eval On' : 'Analyze'}</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setIsFlipped(f => !f)}
@@ -3496,7 +3511,7 @@ export const ChessView: React.FC<ChessViewProps> = ({ activeTheme }) => {
 
           {/* Board Row (+ Optional Evaluation Bar) */}
           <div className="w-full flex items-stretch gap-1.5">
-            {analysisEnabled && (
+            {allowAnalyticsAndHints && analysisEnabled && (
               <div
                 className="w-5 rounded-lg border overflow-hidden shrink-0 flex flex-col justify-between relative select-none"
                 style={{
@@ -3590,6 +3605,7 @@ export const ChessView: React.FC<ChessViewProps> = ({ activeTheme }) => {
                       displayedState.lastMove?.to.r === r &&
                       displayedState.lastMove?.to.c === c;
                     const isHintSquare =
+                      allowAnalyticsAndHints &&
                       isViewingLive &&
                       hintMove &&
                       ((hintMove.from.r === r && hintMove.from.c === c) ||
@@ -3766,7 +3782,8 @@ export const ChessView: React.FC<ChessViewProps> = ({ activeTheme }) => {
               </div>
 
               {/* Optional Analysis Best-Move SVG Arrow Overlay */}
-              {analysisEnabled &&
+              {allowAnalyticsAndHints &&
+                analysisEnabled &&
                 showBestArrow &&
                 positionAnalysis?.bestMove &&
                 !isAnalyzingPos && (() => {
@@ -3976,7 +3993,7 @@ export const ChessView: React.FC<ChessViewProps> = ({ activeTheme }) => {
           {renderPlayerStrip(bottomColor)}
 
           {/* Compact Action Strip Directly Under Board */}
-          <div className="w-full grid grid-cols-5 gap-1">
+          <div className={`w-full grid ${allowAnalyticsAndHints ? 'grid-cols-5' : 'grid-cols-4'} gap-1`}>
             <button
               type="button"
               onClick={handleUndo}
@@ -3992,20 +4009,22 @@ export const ChessView: React.FC<ChessViewProps> = ({ activeTheme }) => {
               <span>Undo</span>
             </button>
 
-            <button
-              type="button"
-              onClick={handleHint}
-              disabled={mode === 'online' || !isHumanTurn || isGameOver}
-              className="py-1.5 px-2 rounded-lg border text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed hover:bg-white/5"
-              style={{
-                backgroundColor: activeTheme.bgSecondary,
-                borderColor: activeTheme.border
-              }}
-              title={mode === 'online' ? 'Hint unavailable online' : 'Suggest Strong Move'}
-            >
-              <Lightbulb className="w-3.5 h-3.5 text-amber-400" />
-              <span>Hint</span>
-            </button>
+            {allowAnalyticsAndHints && (
+              <button
+                type="button"
+                onClick={handleHint}
+                disabled={!isHumanTurn || isGameOver}
+                className="py-1.5 px-2 rounded-lg border text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed hover:bg-white/5"
+                style={{
+                  backgroundColor: activeTheme.bgSecondary,
+                  borderColor: activeTheme.border
+                }}
+                title="Suggest Strong Move"
+              >
+                <Lightbulb className="w-3.5 h-3.5 text-amber-400" />
+                <span>Hint</span>
+              </button>
+            )}
 
             <button
               type="button"
@@ -4792,7 +4811,7 @@ export const ChessView: React.FC<ChessViewProps> = ({ activeTheme }) => {
           )}
 
           {/* Optional Analysis Panel (only visible when Analysis toggle is On) */}
-          {analysisEnabled && (
+          {allowAnalyticsAndHints && analysisEnabled && (
             <div
               className="p-2 rounded-lg border flex flex-col gap-1.5"
               style={{
@@ -4946,7 +4965,7 @@ export const ChessView: React.FC<ChessViewProps> = ({ activeTheme }) => {
             <div
               ref={moveListRef}
               className={`${
-                analysisEnabled ? 'h-24' : 'h-28'
+                allowAnalyticsAndHints && analysisEnabled ? 'h-24' : 'h-28'
               } overflow-y-auto rounded-lg border p-1.5 font-mono text-[11px] tabular-nums`}
               style={{
                 backgroundColor: activeTheme.bgSecondary,
@@ -4962,8 +4981,8 @@ export const ChessView: React.FC<ChessViewProps> = ({ activeTheme }) => {
                   {pairedMoves.map(pair => {
                     const whitePly = (pair.moveNumber - 1) * 2 + 1;
                     const blackPly = whitePly + 1;
-                    const whiteQual = gameReview.qualities[whitePly - 1];
-                    const blackQual = gameReview.qualities[blackPly - 1];
+                    const whiteQual = allowAnalyticsAndHints ? gameReview.qualities[whitePly - 1] : undefined;
+                    const blackQual = allowAnalyticsAndHints ? gameReview.qualities[blackPly - 1] : undefined;
                     const isWhiteSelected = displayedPly === whitePly;
                     const isBlackSelected = displayedPly === blackPly;
                     return (
