@@ -25,6 +25,7 @@ import {
   isSafeHttpUrl,
   resolveCloudIframeUrl
 } from '../utils/cloudHtmlRunners';
+import { KrillionGame } from './KrillionGame';
 
 export interface CloudGameEntry {
   id: string;
@@ -427,10 +428,14 @@ export const CloudGamesView: React.FC<CloudGamesViewProps> = ({ activeTheme }) =
           {/* Cloud Game Viewport */}
           <div
             ref={playerContainerRef}
-            className="flex-1 min-h-[500px] sm:min-h-[580px] rounded-2xl border overflow-hidden relative flex flex-col bg-[#040a14]"
+            className="flex-1 min-h-[540px] sm:min-h-[620px] rounded-2xl border overflow-hidden relative flex flex-col bg-[#040a14]"
             style={{ borderColor: border }}
           >
-            {isPreparingGame || resolvedPlayer.mode === 'loading' ? (
+            {selectedGame.id === 'real-krillion' || selectedGame.slug === 'krillion' ? (
+              <div className="w-full flex-1 min-h-[540px] relative flex flex-col">
+                <KrillionGame key={`cloud-krillion-${reloadNonce}`} />
+              </div>
+            ) : isPreparingGame || resolvedPlayer.mode === 'loading' ? (
               <div className="flex-1 flex flex-col items-center justify-center gap-3 p-6 text-slate-300">
                 <Loader2 className="w-8 h-8 animate-spin" style={{ color: accent }} />
                 <span className="text-sm font-bold text-white">Loading {selectedGame.title}...</span>

@@ -44,6 +44,7 @@ import {
   GameSave 
 } from '../services/cloudSaveService';
 import { SyncedLyricsView } from './SyncedLyricsView';
+import { KrillionGame } from './KrillionGame';
 
 interface GamePlayerProps {
   game: Game;
@@ -875,6 +876,10 @@ export const GamePlayer: React.FC<GamePlayerProps> = ({
               <RotateCcw className="w-6 h-6 animate-spin text-sky-400" />
               <span>Applying saved checkpoint...</span>
             </div>
+          ) : game?.id === 'krillion' && currentMirrorIndex === 0 && !activeCustomHtml ? (
+            <div className="w-full h-full relative">
+              <KrillionGame key={`${game.id}-${keyCounter}`} />
+            </div>
           ) : activeCustomHtml || resolvedIframeSrc ? (
             <iframe
               key={`${game.id}-${keyCounter}`}
@@ -911,7 +916,19 @@ export const GamePlayer: React.FC<GamePlayerProps> = ({
         }}
       >
         <div className="flex items-center gap-2">
-          {isLocalGame ? (
+          {game?.id === 'krillion' && currentMirrorIndex === 0 && !activeCustomHtml ? (
+            <span 
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-bold text-xs border"
+              style={{
+                backgroundColor: activeTheme.accentBadge,
+                borderColor: activeTheme.border,
+                color: activeTheme.kicker
+              }}
+            >
+              <ShieldCheck className="w-3.5 h-3.5" style={{ color: activeTheme.accent }} />
+              <span>🦐 Built-In Krillion (All Prompts &amp; Answers Included)</span>
+            </span>
+          ) : isLocalGame ? (
             <span 
               className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-bold text-xs border"
               style={{

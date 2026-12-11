@@ -1856,11 +1856,11 @@
     "year": 2026,
     "rating": 4.9,
     "controls": "Type trivia answers & submit",
-    "engine": "Krillion Official Web",
+    "engine": "Built-In Krillion Replica",
     "featured": true,
-    "runnerKind": "iframe",
-    "runnerUrl": "https://krillion.io/",
-    "staticPlayable": false
+    "runnerKind": "html5",
+    "runnerUrl": "",
+    "staticPlayable": true
   },
   {
     "id": "wasm-gta-sa-mp",
