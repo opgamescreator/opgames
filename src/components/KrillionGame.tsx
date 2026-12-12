@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import '../styles/krillion.css';
 import {
+  MEGA_MODE_MAP,
   PACK_META,
   PREVIEW_MS,
   ROUNDS_PER_DIVE,
@@ -11,6 +12,7 @@ import {
   TIERS,
   MASCOT_CHARACTERS,
   KrillionGameSet,
+  KrillionMegaBank,
   KrillionModeId,
   KrillionOfficialBank,
   KrillionPromptRound,
@@ -18,6 +20,8 @@ import {
   KrillionTierId,
   bandForScore,
   buildKrillionShareText,
+  countPackedAnswers,
+  decodePackedAnswers,
   matchKrillionAnswer
 } from '../data/krillionTypes';
 import {
@@ -91,6 +95,7 @@ export const KrillionGame: React.FC = () => {
   const inputRef = useRef<HTMLInputElement>(null);
 
   const [bank, setBank] = useState<KrillionOfficialBank | null>(null);
+  const [megaBank, setMegaBank] = useState<KrillionMegaBank | null>(null);
   const [bankLoading, setBankLoading] = useState(true);
   const [prefs, setPrefs] = useState<KrillionPrefs>(loadPrefs);
   const [stats, setStats] = useState<KrillionStats>(loadStats);
@@ -121,6 +126,9 @@ export const KrillionGame: React.FC = () => {
   const [libraryFilter, setLibraryFilter] = useState<'all' | KrillionModeId>('all');
   const [libraryQuery, setLibraryQuery] = useState('');
   const [expandedLibKey, setExpandedLibKey] = useState<string | null>(null);
+  const [archiveShowLimit, setArchiveShowLimit] = useState(24);
+  const [unlimitedShowLimit, setUnlimitedShowLimit] = useState(24);
+  const [packShowLimit, setPackShowLimit] = useState<Record<string, number>>({});
 
   const roundResolvedRef = useRef(false);
   const roundIdxRef = useRef(0);
@@ -133,7 +141,7 @@ export const KrillionGame: React.FC = () => {
   scoreRef.current = totalScore;
   inputValRef.current = inputVal;
 
-  // Load official Krillion bank JSON cleanly from public/krillion/official-bank.json
+  // Load official + 20,000+ mega Krillion banks cleanly
   useEffect(() => {
     let cancelled = false;
     fetch('/krillion/official-bank.json')
@@ -146,6 +154,16 @@ export const KrillionGame: React.FC = () => {
       .catch(() => {
         if (!cancelled) setBankLoading(false);
       });
+
+    fetch('/krillion/mega-bank.json')
+      .then(r => (r.ok ? r.json() : null))
+      .then((data: KrillionMegaBank | null) => {
+        if (!cancelled && data && Array.isArray(data.prompts)) {
+          setMegaBank(data);
+        }
+      })
+      .catch(() => {});
+
     return () => {
       cancelled = true;
     };
@@ -227,10 +245,51 @@ export const KrillionGame: React.FC = () => {
         })
       );
     }
-    return list;
-  }, [bank]);
 
-  // Flat Q&A Compendium across all questions
+    // Group 21,900+ mega-bank prompts cleanly into playable 7-prompt volumes (lazy answer decoding)
+    if (megaBank?.prompts) {
+      const buckets = new Map<string, { mode: KrillionModeId; num: number; rounds: KrillionPromptRound[] }>();
+      for (let i = 0; i < megaBank.prompts.length; i++) {
+        const [code, num, text, packed] = megaBank.prompts[i];
+        const mode = MEGA_MODE_MAP[code];
+        const key = `${mode}-${num}`;
+        let b = buckets.get(key);
+        if (!b) {
+          b = { mode, num, rounds: [] };
+          buckets.set(key, b);
+        }
+        b.rounds.push({
+          id: `m${i}`,
+          text,
+          a: [],
+          packed
+        });
+      }
+      const modeTitlePrefix: Record<KrillionModeId, string> = {
+        daily: 'Dive',
+        unlimited: 'Unlimited',
+        archive: 'Dive',
+        movies: 'At the Movies',
+        sports: 'Sports',
+        geography: 'Geography',
+        lexicon: 'Lexicon Chapter'
+      };
+      buckets.forEach((b, key) => {
+        if (b.rounds.length >= ROUNDS_PER_DIVE) {
+          list.push({
+            id: `mega-${key}`,
+            mode: b.mode,
+            gameNumber: b.num,
+            title: `${modeTitlePrefix[b.mode]} #${b.num}`,
+            rounds: b.rounds.slice(0, ROUNDS_PER_DIVE)
+          });
+        }
+      });
+    }
+    return list;
+  }, [bank, megaBank]);
+
+  // Flat Q&A Compendium across all questions (official + mega bank)
   const allPromptsFlat = useMemo(() => {
     const out: Array<{ key: string; mode: KrillionModeId; gameTitle: string; round: KrillionPromptRound }> = [];
     for (const g of allGames) {
@@ -245,6 +304,68 @@ export const KrillionGame: React.FC = () => {
     }
     return out;
   }, [allGames]);
+
+  const promptsByMode = useMemo(() => {
+    const map: Record<KrillionModeId, Array<{ key: string; mode: KrillionModeId; gameTitle: string; round: KrillionPromptRound }>> = {
+      daily: [],
+      unlimited: [],
+      archive: [],
+      movies: [],
+      sports: [],
+      geography: [],
+      lexicon: []
+    };
+    for (const item of allPromptsFlat) {
+      map[item.mode].push(item);
+    }
+    return map;
+  }, [allPromptsFlat]);
+
+  const megaPoolHits = useMemo(() => {
+    const q = libraryQuery.trim().toLowerCase();
+    if (!q || q.length < 2 || !megaBank?.pool) return null;
+    const hits = new Set<string>();
+    const pool = megaBank.pool;
+    for (let i = 0; i < pool.length; i++) {
+      if (pool[i].toLowerCase().includes(q)) hits.add(String(i));
+    }
+    return hits;
+  }, [libraryQuery, megaBank]);
+
+  const filteredLibraryPrompts = useMemo(() => {
+    if (modal !== 'library') return [];
+    const base = libraryFilter === 'all' ? allPromptsFlat : promptsByMode[libraryFilter];
+    const q = libraryQuery.trim().toLowerCase();
+    if (!q) return base.slice(0, 60);
+
+    const matched: typeof base = [];
+    for (let i = 0; i < base.length && matched.length < 80; i++) {
+      const item = base[i];
+      if (item.round.text.toLowerCase().includes(q)) {
+        matched.push(item);
+        continue;
+      }
+      if (item.round.a.length > 0) {
+        if (item.round.a.some(ans => ans[0].toLowerCase().includes(q))) {
+          matched.push(item);
+        }
+        continue;
+      }
+      if (item.round.packed && megaPoolHits && megaPoolHits.size > 0) {
+        const segs = item.round.packed.split(',');
+        let hit = false;
+        for (let s = 0; s < segs.length; s++) {
+          const colon = segs[s].indexOf(':');
+          if (colon > 0 && megaPoolHits.has(segs[s].slice(0, colon))) {
+            hit = true;
+            break;
+          }
+        }
+        if (hit) matched.push(item);
+      }
+    }
+    return matched;
+  }, [modal, libraryFilter, libraryQuery, allPromptsFlat, promptsByMode, megaPoolHits]);
 
   // Select Daily Dive once loaded
   useEffect(() => {
@@ -289,38 +410,62 @@ export const KrillionGame: React.FC = () => {
     engineRef.current.setModeBanner(meta.tagline, sub);
   }, [activeGame]);
 
-  const startGameObject = useCallback((game: KrillionGameSet) => {
-    setActiveGame(game);
-    setModal('none');
-    setPhase('intro');
-    setRoundIdx(0);
-    setResults([]);
-    setTotalScore(0);
-    setInputVal('');
-    setCorrection(null);
-    setRejectMsg(null);
-    setPlungeSettled(false);
-    setExpandedCatchId(null);
-    engineRef.current?.intro();
-  }, []);
+  const hydrateRound = useCallback(
+    (r: KrillionPromptRound): KrillionPromptRound => {
+      if (r.a.length > 0 || !r.packed || !megaBank?.pool) return r;
+      return { ...r, a: decodePackedAnswers(r.packed, megaBank.pool) };
+    },
+    [megaBank]
+  );
 
-  const launchShuffleDive = useCallback(() => {
-    if (allPromptsFlat.length < ROUNDS_PER_DIVE) return;
-    const pool = [...allPromptsFlat];
-    for (let i = pool.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [pool[i], pool[j]] = [pool[j], pool[i]];
-    }
-    const picked = pool.slice(0, ROUNDS_PER_DIVE);
-    const num = Math.floor(100 + Math.random() * 899);
-    startGameObject({
-      id: `shuffle-${Date.now()}`,
-      mode: 'unlimited',
-      gameNumber: num,
-      title: `Shuffle #${num}`,
-      rounds: picked.map((p, idx) => ({ ...p.round, id: `s${idx + 1}` }))
-    });
-  }, [allPromptsFlat, startGameObject]);
+  const startGameObject = useCallback(
+    (game: KrillionGameSet) => {
+      const hydrated: KrillionGameSet = {
+        ...game,
+        rounds: game.rounds.map(hydrateRound)
+      };
+      setActiveGame(hydrated);
+      setModal('none');
+      setPhase('intro');
+      setRoundIdx(0);
+      setResults([]);
+      setTotalScore(0);
+      setInputVal('');
+      setCorrection(null);
+      setRejectMsg(null);
+      setPlungeSettled(false);
+      setExpandedCatchId(null);
+      engineRef.current?.intro();
+    },
+    [hydrateRound]
+  );
+
+  const launchModeShuffle = useCallback(
+    (modeId: KrillionModeId | 'all' = 'all') => {
+      const source = modeId === 'all' ? allPromptsFlat : promptsByMode[modeId];
+      if (source.length < ROUNDS_PER_DIVE) return;
+      const pickedIdx = new Set<number>();
+      while (pickedIdx.size < ROUNDS_PER_DIVE) {
+        pickedIdx.add(Math.floor(Math.random() * source.length));
+      }
+      const picked = Array.from(pickedIdx).map((idx, rIdx) => ({
+        ...hydrateRound(source[idx].round),
+        id: `s${rIdx + 1}`
+      }));
+      const num = Math.floor(100 + Math.random() * 899);
+      const targetMode: KrillionModeId = modeId === 'all' ? 'unlimited' : modeId;
+      startGameObject({
+        id: `shuffle-${targetMode}-${Date.now()}`,
+        mode: targetMode,
+        gameNumber: num,
+        title: modeId === 'all' ? `Shuffle #${num}` : `${PACK_META[targetMode].name} Shuffle #${num}`,
+        rounds: picked
+      });
+    },
+    [allPromptsFlat, promptsByMode, hydrateRound, startGameObject]
+  );
+
+  const launchShuffleDive = useCallback(() => launchModeShuffle('all'), [launchModeShuffle]);
 
   const launchRound = useCallback((idx: number, game: KrillionGameSet) => {
     const prompt = game.rounds[idx];
@@ -652,7 +797,7 @@ export const KrillionGame: React.FC = () => {
               padding: '6px 12px 4px'
             }}
           >
-            Q&amp;A ANSWERS ({allPromptsFlat.length})
+            Q&amp;A ANSWERS ({allPromptsFlat.length.toLocaleString()})
           </button>
         )}
 
@@ -1105,7 +1250,7 @@ export const KrillionGame: React.FC = () => {
 
                     <button type="button" className="kr-menu-tile" onClick={() => setModal('library')}>
                       <span className="text-[22px]">📖</span>
-                      <span>All Q&amp;As ({allPromptsFlat.length})</span>
+                      <span>All Q&amp;As ({allPromptsFlat.length.toLocaleString()})</span>
                     </button>
 
                     <button type="button" className="kr-menu-tile" onClick={() => setModal('buddies')}>
@@ -1125,54 +1270,85 @@ export const KrillionGame: React.FC = () => {
                   </nav>
 
                   <footer className="border-t border-dashed border-[#7d93b8]/30 pt-3 text-[15px] text-[#7d93b8]">
-                    one in a krillion · {allPromptsFlat.length} prompts &amp; all answers unlocked.
+                    one in a krillion · {allPromptsFlat.length.toLocaleString()} prompts &amp; all answers unlocked.
                   </footer>
                 </div>
               )}
 
               {/* ARCHIVE & UNLIMITED PICKER */}
-              {modal === 'archive' && (
-                <div className="flex flex-col gap-4">
-                  <div className="flex flex-col gap-2">
-                    <p className="fathom"><span>Daily Archive</span><span className="fathom-depth">past daily dives</span></p>
-                    <div className="grid grid-cols-2 gap-2">
-                      {allGames.filter(g => g.mode === 'archive' || g.mode === 'daily').map(g => (
+              {modal === 'archive' && (() => {
+                const archiveGames = allGames.filter(g => g.mode === 'archive' || g.mode === 'daily');
+                const unlimitedGames = allGames.filter(g => g.mode === 'unlimited');
+                return (
+                  <div className="flex flex-col gap-4">
+                    <div className="flex flex-col gap-2">
+                      <p className="fathom">
+                        <span>Daily Archive</span>
+                        <span className="fathom-depth">{archiveGames.length} dives</span>
+                      </p>
+                      <button type="button" onClick={() => launchModeShuffle('archive')} className="btn-quiet w-full text-[16px]">
+                        🎲 RANDOM ARCHIVE 7-PROMPT DIVE
+                      </button>
+                      <div className="grid grid-cols-2 gap-2">
+                        {archiveGames.slice(0, archiveShowLimit).map(g => (
+                          <button
+                            key={g.id}
+                            type="button"
+                            onClick={() => startGameObject(g)}
+                            className="p-2.5 bg-[#0d1830] border border-[#1b3050] hover:border-[#4de3ff] text-left cursor-pointer"
+                          >
+                            <div className="text-[18px] text-[#e8f1ff]">{g.title}</div>
+                            <div className="text-[14px] text-[#7d93b8]">
+                              {g.date || 'Archive'} {stats.completedIds[g.id] ? `· ★ ${stats.completedIds[g.id].score}` : ''}
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                      {archiveGames.length > archiveShowLimit && (
                         <button
-                          key={g.id}
                           type="button"
-                          onClick={() => startGameObject(g)}
-                          className="p-2.5 bg-[#0d1830] border border-[#1b3050] hover:border-[#4de3ff] text-left cursor-pointer"
+                          onClick={() => setArchiveShowLimit(n => n + 40)}
+                          className="btn-quiet text-[15px]"
                         >
-                          <div className="text-[18px] text-[#e8f1ff]">{g.title}</div>
-                          <div className="text-[14px] text-[#7d93b8]">
-                            {g.date || 'Archive'} {stats.completedIds[g.id] ? `· ★ ${stats.completedIds[g.id].score}` : ''}
-                          </div>
+                          SHOW MORE ARCHIVE DIVES ({archiveGames.length - archiveShowLimit} MORE)
                         </button>
-                      ))}
+                      )}
                     </div>
-                  </div>
 
-                  <div className="flex flex-col gap-2">
-                    <p className="fathom"><span>Unlimited &amp; Shuffle</span><span className="fathom-depth">endless</span></p>
-                    <button type="button" onClick={launchShuffleDive} className="btn-descend w-full">
-                      🎲 LAUNCH RANDOM 7-PROMPT SHUFFLE ∞
-                    </button>
-                    <div className="grid grid-cols-2 gap-2 mt-1">
-                      {allGames.filter(g => g.mode === 'unlimited').map(g => (
+                    <div className="flex flex-col gap-2">
+                      <p className="fathom">
+                        <span>Unlimited &amp; Shuffle</span>
+                        <span className="fathom-depth">{allPromptsFlat.length.toLocaleString()} prompts</span>
+                      </p>
+                      <button type="button" onClick={launchShuffleDive} className="btn-descend w-full">
+                        🎲 RANDOM 7-PROMPT SHUFFLE ∞ ({allPromptsFlat.length.toLocaleString()})
+                      </button>
+                      <div className="grid grid-cols-2 gap-2 mt-1">
+                        {unlimitedGames.slice(0, unlimitedShowLimit).map(g => (
+                          <button
+                            key={g.id}
+                            type="button"
+                            onClick={() => startGameObject(g)}
+                            className="p-2.5 bg-[#0d1830] border border-[#1b3050] hover:border-[#4de3ff] text-left cursor-pointer"
+                          >
+                            <div className="text-[18px] text-[#e8f1ff]">{g.title}</div>
+                            <div className="text-[14px] text-[#7d93b8]">7 prompts</div>
+                          </button>
+                        ))}
+                      </div>
+                      {unlimitedGames.length > unlimitedShowLimit && (
                         <button
-                          key={g.id}
                           type="button"
-                          onClick={() => startGameObject(g)}
-                          className="p-2.5 bg-[#0d1830] border border-[#1b3050] hover:border-[#4de3ff] text-left cursor-pointer"
+                          onClick={() => setUnlimitedShowLimit(n => n + 40)}
+                          className="btn-quiet text-[15px]"
                         >
-                          <div className="text-[18px] text-[#e8f1ff]">{g.title}</div>
-                          <div className="text-[14px] text-[#7d93b8]">7 prompts</div>
+                          SHOW MORE UNLIMITED ({unlimitedGames.length - unlimitedShowLimit} MORE)
                         </button>
-                      ))}
+                      )}
                     </div>
                   </div>
-                </div>
-              )}
+                );
+              })()}
 
               {/* THEMED PACKS */}
               {modal === 'packs' && (
@@ -1180,6 +1356,8 @@ export const KrillionGame: React.FC = () => {
                   {(['movies', 'sports', 'geography', 'lexicon'] as KrillionModeId[]).map(packId => {
                     const meta = PACK_META[packId];
                     const packGames = allGames.filter(g => g.mode === packId);
+                    const limit = packShowLimit[packId] || 24;
+                    const promptCount = promptsByMode[packId].length;
                     return (
                       <div key={packId} className="p-3 bg-[#0b1526] border-2" style={{ borderColor: meta.accent }}>
                         <div className="flex items-center justify-between gap-3 mb-2">
@@ -1194,15 +1372,20 @@ export const KrillionGame: React.FC = () => {
                             )}
                             <div className="min-w-0">
                               <div className="text-[22px] text-[#e8f1ff] truncate">{meta.badge} {meta.name}</div>
-                              <div className="text-[15px] text-[#7d93b8] leading-tight">{meta.subline}</div>
+                              <div className="text-[15px] text-[#7d93b8] leading-tight">{promptCount.toLocaleString()} prompts · {packGames.length.toLocaleString()} {meta.diveLabel}s</div>
                             </div>
                           </div>
-                          <span className="text-[14px] px-2 py-0.5 bg-[#050a14] border shrink-0" style={{ borderColor: meta.accent, color: meta.accent }}>
-                            {packGames.length} {meta.diveLabel}s
-                          </span>
+                          <button
+                            type="button"
+                            onClick={() => launchModeShuffle(packId)}
+                            className="text-[14px] px-2.5 py-1 bg-[#050a14] border shrink-0 cursor-pointer hover:brightness-125"
+                            style={{ borderColor: meta.accent, color: meta.accent }}
+                          >
+                            🎲 RANDOM
+                          </button>
                         </div>
                         <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto">
-                          {packGames.map(g => (
+                          {packGames.slice(0, limit).map(g => (
                             <button
                               key={g.id}
                               type="button"
@@ -1212,6 +1395,15 @@ export const KrillionGame: React.FC = () => {
                               #{g.gameNumber}{stats.completedIds[g.id] ? ` ✓` : ''}
                             </button>
                           ))}
+                          {packGames.length > limit && (
+                            <button
+                              type="button"
+                              onClick={() => setPackShowLimit(p => ({ ...p, [packId]: limit + 60 }))}
+                              className="px-2.5 py-1 bg-[#050a14] border border-[#4de3ff]/50 text-[15px] text-[#4de3ff] cursor-pointer"
+                            >
+                              +{Math.min(60, packGames.length - limit)} more ({(packGames.length - limit).toLocaleString()} left)
+                            </button>
+                          )}
                         </div>
                       </div>
                     );
@@ -1235,7 +1427,7 @@ export const KrillionGame: React.FC = () => {
                           borderColor: libraryFilter === f ? '#4de3ff' : '#1b3050'
                         }}
                       >
-                        {f}
+                        {f} ({f === 'all' ? allPromptsFlat.length.toLocaleString() : promptsByMode[f].length.toLocaleString()})
                       </button>
                     ))}
                   </div>
@@ -1244,67 +1436,62 @@ export const KrillionGame: React.FC = () => {
                     type="text"
                     value={libraryQuery}
                     onChange={e => setLibraryQuery(e.target.value)}
-                    placeholder="Search any question or answer…"
+                    placeholder={`Search ${(libraryFilter === 'all' ? allPromptsFlat.length : promptsByMode[libraryFilter].length).toLocaleString()} questions or answers…`}
                     className="w-full px-3 py-2 bg-[#050a14] border border-[#1b3050] text-[18px] text-[#e8f1ff] outline-none"
                   />
 
                   <div className="flex flex-col gap-2 max-h-[340px] overflow-y-auto pr-1">
-                    {allPromptsFlat
-                      .filter(item => libraryFilter === 'all' || item.mode === libraryFilter)
-                      .filter(item => {
-                        const q = libraryQuery.trim().toLowerCase();
-                        if (!q) return true;
-                        if (item.round.text.toLowerCase().includes(q)) return true;
-                        return item.round.a.some(ans => ans[0].toLowerCase().includes(q));
-                      })
-                      .slice(0, 60)
-                      .map(item => {
-                        const open = expandedLibKey === item.key;
-                        const q = libraryQuery.trim().toLowerCase();
-                        const sorted = [...item.round.a].sort((a, b) => {
-                          const order = { k: 0, d: 1, r: 2, s: 3, t: 4, p: 5 };
-                          return order[a[1]] - order[b[1]];
-                        });
-                        const shown = q
-                          ? sorted.filter(a => a[0].toLowerCase().includes(q) || item.round.text.toLowerCase().includes(q)).slice(0, 120)
-                          : sorted.slice(0, 80);
-                        return (
-                          <div key={item.key} className="bg-[#0b1526] border border-[#1b3050] p-2.5">
-                            <button
-                              type="button"
-                              onClick={() => setExpandedLibKey(open ? null : item.key)}
-                              className="w-full text-left flex items-center justify-between gap-2 cursor-pointer"
-                            >
-                              <div className="min-w-0">
-                                <div className="text-[13px] text-[#ff5d8f] uppercase">{item.gameTitle}</div>
-                                <div className="text-[19px] text-[#e8f1ff] leading-tight">{item.round.text}</div>
-                              </div>
-                              <span className="text-[15px] text-[#4de3ff] shrink-0">
-                                {item.round.a.length} ans {open ? '−' : '+'}
-                              </span>
-                            </button>
+                    {filteredLibraryPrompts.map(item => {
+                      const open = expandedLibKey === item.key;
+                      const ansCount = countPackedAnswers(item.round);
+                      const q = libraryQuery.trim().toLowerCase();
+                      const answers = open ? hydrateRound(item.round).a : [];
+                      const sorted = open
+                        ? [...answers].sort((a, b) => {
+                            const order = { k: 0, d: 1, r: 2, s: 3, t: 4, p: 5 };
+                            return order[a[1]] - order[b[1]];
+                          })
+                        : [];
+                      const shown = q
+                        ? sorted.filter(a => a[0].toLowerCase().includes(q) || item.round.text.toLowerCase().includes(q)).slice(0, 120)
+                        : sorted.slice(0, 80);
+                      return (
+                        <div key={item.key} className="bg-[#0b1526] border border-[#1b3050] p-2.5">
+                          <button
+                            type="button"
+                            onClick={() => setExpandedLibKey(open ? null : item.key)}
+                            className="w-full text-left flex items-center justify-between gap-2 cursor-pointer"
+                          >
+                            <div className="min-w-0">
+                              <div className="text-[13px] text-[#ff5d8f] uppercase">{item.gameTitle}</div>
+                              <div className="text-[19px] text-[#e8f1ff] leading-tight">{item.round.text}</div>
+                            </div>
+                            <span className="text-[15px] text-[#4de3ff] shrink-0">
+                              {ansCount} ans {open ? '−' : '+'}
+                            </span>
+                          </button>
 
-                            {open && (
-                              <div className="mt-2 pt-2 border-t border-dashed border-[#7d93b8]/25 flex flex-wrap gap-1.5 max-h-48 overflow-y-auto">
-                                {shown.map(([ans, code, quip], ai) => {
-                                  const tid = TIER_CODE_MAP[code];
-                                  const t = TIERS[tid];
-                                  return (
-                                    <span
-                                      key={`${ans}-${ai}`}
-                                      title={quip || `${t.name} (+${t.score})`}
-                                      className="px-2 py-0.5 text-[15px] border bg-[#101d33]"
-                                      style={{ borderColor: t.color, color: t.color }}
-                                    >
-                                      {t.emoji} {ans}
-                                    </span>
-                                  );
-                                })}
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })}
+                          {open && (
+                            <div className="mt-2 pt-2 border-t border-dashed border-[#7d93b8]/25 flex flex-wrap gap-1.5 max-h-48 overflow-y-auto">
+                              {shown.map(([ans, code, quip], ai) => {
+                                const tid = TIER_CODE_MAP[code];
+                                const t = TIERS[tid];
+                                return (
+                                  <span
+                                    key={`${ans}-${ai}`}
+                                    title={quip || `${t.name} (+${t.score})`}
+                                    className="px-2 py-0.5 text-[15px] border bg-[#101d33]"
+                                    style={{ borderColor: t.color, color: t.color }}
+                                  >
+                                    {t.emoji} {ans}
+                                  </span>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               )}

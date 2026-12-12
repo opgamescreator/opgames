@@ -180,6 +180,7 @@ export interface KrillionPromptRound {
   text: string;
   note?: string;
   a: CompactAnswerTuple[];
+  packed?: string;
 }
 
 export interface KrillionGameSet {
@@ -192,6 +193,50 @@ export interface KrillionGameSet {
 }
 
 export type KrillionModeId = 'daily' | 'unlimited' | 'archive' | 'movies' | 'sports' | 'geography' | 'lexicon';
+
+export type KrillionMegaModeCode = 'u' | 'a' | 'm' | 's' | 'g' | 'l';
+
+export const MEGA_MODE_MAP: Record<KrillionMegaModeCode, KrillionModeId> = {
+  u: 'unlimited',
+  a: 'archive',
+  m: 'movies',
+  s: 'sports',
+  g: 'geography',
+  l: 'lexicon'
+};
+
+export interface KrillionMegaBank {
+  pool: string[];
+  prompts: Array<[KrillionMegaModeCode, number, string, string]>;
+}
+
+export function decodePackedAnswers(packed: string | undefined, pool: string[]): CompactAnswerTuple[] {
+  if (!packed || pool.length === 0) return [];
+  const parts = packed.split(',');
+  const out: CompactAnswerTuple[] = [];
+  for (let i = 0; i < parts.length; i++) {
+    const seg = parts[i];
+    const colon = seg.indexOf(':');
+    if (colon <= 0) continue;
+    const idx = Number(seg.slice(0, colon));
+    const code = seg.slice(colon + 1) as KrillionTierCode;
+    const word = pool[idx];
+    if (word && TIER_CODE_MAP[code]) {
+      out.push([word, code]);
+    }
+  }
+  return out;
+}
+
+export function countPackedAnswers(round: KrillionPromptRound): number {
+  if (round.a.length > 0) return round.a.length;
+  if (!round.packed) return 0;
+  let count = 1;
+  for (let i = 0; i < round.packed.length; i++) {
+    if (round.packed.charCodeAt(i) === 44) count++;
+  }
+  return count;
+}
 
 export interface KrillionRoundResult {
   promptId: string;
@@ -286,7 +331,7 @@ export const PACK_META: Record<
   lexicon: {
     name: 'Words & Language',
     tagline: 'THE LEXICON',
-    subline: '30 chapters · complete official wordplay & answers',
+    subline: '3,000+ chapters · complete wordplay & answers',
     badge: '✒️',
     accent: '#7d9cff',
     diveLabel: 'chapter',
