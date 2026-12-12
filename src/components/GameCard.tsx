@@ -1,11 +1,8 @@
 import React, { useState } from 'react';
 import { Play, Heart, Star, Lock } from 'lucide-react';
 import { Game } from '../types/game';
-import { resolveAssetUrl } from '../services/gamesStore';
 import { ThemeConfig, THEMES } from '../services/themeStore';
-
-// In-memory session cache so loaded images render instantly with 0ms transition on filter/tab switch
-const LOADED_IMAGE_CACHE = new Set<string>();
+import { GameThumbImg } from './GameThumbImg';
 
 const CATEGORY_META: Record<string, { gradient: string; emoji: string }> = {
   'sports': { gradient: 'from-emerald-950 via-teal-950 to-slate-950', emoji: '⚽' },
@@ -47,11 +44,8 @@ export const GameCard: React.FC<GameCardProps> = ({
   priority = false,
   requiresAuth = false
 }) => {
-  const resolvedThumb = game.thumbnail ? resolveAssetUrl(game.thumbnail) : '';
-  const isPrecached = Boolean(resolvedThumb && LOADED_IMAGE_CACHE.has(resolvedThumb));
-
-  const [imgError, setImgError] = useState(false);
-  const [isLoaded, setIsLoaded] = useState(isPrecached);
+  const [imgError, setImgError] = useState(!game.thumbnail);
+  const [isLoaded, setIsLoaded] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
 
   const placeholder = getGamePlaceholder(game.category);
@@ -93,28 +87,20 @@ export const GameCard: React.FC<GameCardProps> = ({
           )}
         </div>
 
-        {/* Real Thumbnail Image with high-priority streaming & instant cache */}
-        {!imgError && resolvedThumb && (
-          <img
-            src={resolvedThumb}
-            alt={game.title}
-            onLoad={() => {
-              LOADED_IMAGE_CACHE.add(resolvedThumb);
-              setIsLoaded(true);
-            }}
-            onError={() => {
-              setImgError(true);
-              setIsLoaded(false);
-            }}
-            referrerPolicy="no-referrer"
-            loading={priority ? 'eager' : 'lazy'}
-            decoding="async"
-            fetchPriority={priority ? 'high' : 'auto'}
-            className={`w-full h-full object-cover transition-all duration-300 group-hover:scale-105 ${
-              isLoaded ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
-            }`}
-          />
-        )}
+        {/* Real Thumbnail Image with automatic jsDelivr -> raw/proxy fallback */}
+        <GameThumbImg
+          src={game.thumbnail}
+          alt={game.title}
+          loading={priority ? 'eager' : 'lazy'}
+          fetchPriority={priority ? 'high' : 'auto'}
+          onStatusChange={({ loaded, error }) => {
+            setIsLoaded(loaded);
+            setImgError(error);
+          }}
+          className={`w-full h-full object-cover transition-all duration-300 group-hover:scale-105 ${
+            isLoaded && !imgError ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
+          }`}
+        />
 
         {/* Favorite Toggle Button */}
         <button

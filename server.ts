@@ -216,6 +216,9 @@ async function startServer() {
             // Already decompressed or uncompressed; return as-is
           }
         }
+        if (contentType.startsWith('image/')) {
+          res.setHeader('Cache-Control', 'public, max-age=86400');
+        }
         return res.status(upstreamRes.status).send(buf);
       }
     } catch (err: any) {

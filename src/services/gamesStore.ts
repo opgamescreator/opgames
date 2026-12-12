@@ -2,6 +2,8 @@ import { useState, useEffect, useRef } from 'react';
 import { Game } from '../types/game';
 import { CURATED_STARTER_GAMES, loadAllDefaultGames, formatGameIframe, URL_OVERRIDES, getCanonicalGameKey } from '../data/defaultGames';
 
+import { isStaticHostEnv } from '../utils/proxyUrl';
+
 const OVERRIDES_STORAGE_KEY = 'owen_game_overrides_v2';
 const FAVORITES_KEY = 'owen_watermelon_v3_favorites';
 
@@ -25,6 +27,25 @@ export function resolveAssetUrl(url: string): string {
     return `${base}${clean}`;
   }
   return `${base}/${clean}`;
+}
+
+export function getFallbackThumbnailUrl(failedSrc: string): string | null {
+  if (!failedSrc || failedSrc.startsWith('data:') || failedSrc.startsWith('blob:')) return null;
+  const isStatic = isStaticHostEnv();
+
+  // If cdn.jsdelivr.net returned 403/404 (e.g. >50MB repo limit), fallback to raw.githubusercontent.com (via local proxy when available)
+  const jsdMatch = failedSrc.match(/^https?:\/\/cdn\.jsdelivr\.net\/gh\/([^/]+)\/([^@]+)@([^/]+)\/(.+)$/i);
+  if (jsdMatch) {
+    const rawUrl = `https://raw.githubusercontent.com/${jsdMatch[1]}/${jsdMatch[2]}/${jsdMatch[3]}/${jsdMatch[4]}`;
+    return isStatic ? rawUrl : `/api/proxy/game?url=${encodeURIComponent(rawUrl)}`;
+  }
+
+  // If external https URL (e.g. raw.githubusercontent.com) was blocked directly, try backend proxy on non-static hosts
+  if (/^https?:\/\//i.test(failedSrc) && !isStatic) {
+    return `/api/proxy/game?url=${encodeURIComponent(failedSrc)}`;
+  }
+
+  return null;
 }
 
 export function deduplicateGames(list: Game[]): Game[] {

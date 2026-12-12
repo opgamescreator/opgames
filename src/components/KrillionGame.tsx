@@ -31,6 +31,7 @@ import {
 } from '../data/krillionExtraGames';
 import { KrillionDescentEngine } from '../utils/krillionEngine';
 import { krillionAudio } from '../utils/krillionAudio';
+import { resolveAssetUrl } from '../services/gamesStore';
 
 interface KrillionStats {
   gamesPlayed: number;
@@ -144,7 +145,7 @@ export const KrillionGame: React.FC = () => {
   // Load official + 20,000+ mega Krillion banks cleanly
   useEffect(() => {
     let cancelled = false;
-    fetch('/krillion/official-bank.json')
+    fetch(resolveAssetUrl('krillion/official-bank.json'))
       .then(r => r.json())
       .then((data: KrillionOfficialBank) => {
         if (cancelled) return;
@@ -155,7 +156,7 @@ export const KrillionGame: React.FC = () => {
         if (!cancelled) setBankLoading(false);
       });
 
-    fetch('/krillion/mega-bank.json')
+    fetch(resolveAssetUrl('krillion/mega-bank.json'))
       .then(r => (r.ok ? r.json() : null))
       .then((data: KrillionMegaBank | null) => {
         if (!cancelled && data && Array.isArray(data.prompts)) {
@@ -386,6 +387,23 @@ export const KrillionGame: React.FC = () => {
   useEffect(() => {
     return krillionAudio.subscribeMute(() => setMuted(krillionAudio.isMuted()));
   }, []);
+
+  // Ensure VT323 font loads cleanly even under relative base paths
+  useEffect(() => {
+    const id = 'kr-vt323-font-override';
+    if (typeof document === 'undefined' || document.getElementById(id)) return;
+    const style = document.createElement('style');
+    style.id = id;
+    style.textContent = `@font-face{font-family:'VT323Krillion';src:url('${resolveAssetUrl('krillion/fonts/vt323.woff2')}') format('woff2');font-weight:400;font-style:normal;font-display:swap;}`;
+    document.head.appendChild(style);
+  }, []);
+
+  // Guarantee plunge always settles so feedback screen can never freeze
+  useEffect(() => {
+    if (phase !== 'feedback' || plungeSettled) return;
+    const id = window.setTimeout(() => setPlungeSettled(true), 5600);
+    return () => clearTimeout(id);
+  }, [phase, plungeSettled]);
 
   // Mount Canvas Descent Engine once
   useEffect(() => {
@@ -995,7 +1013,14 @@ export const KrillionGame: React.FC = () => {
                             title={`Round ${i + 1}: ${r.answer ?? r.rawAnswer ?? 'miss'} (+${r.score})`}
                           >
                             {tier ? (
-                              <img src={tier.sprite} alt={tier.name} style={{ width: 22, height: 22 }} />
+                              <img
+                                src={tier.sprite}
+                                alt={tier.name}
+                                style={{ width: 22, height: 22 }}
+                                onError={e => {
+                                  e.currentTarget.style.display = 'none';
+                                }}
+                              />
                             ) : (
                               <span className="inline-block w-3.5 h-3.5 bg-[#3d4f6e]" />
                             )}
@@ -1023,7 +1048,14 @@ export const KrillionGame: React.FC = () => {
                         className="flex items-center gap-3 px-1.5 py-1.5 border-b last:border-b-0"
                         style={{ borderColor: 'var(--hairline)' }}
                       >
-                        <img src={TIERS[b.tier].sprite} alt={b.tier} style={{ width: 18, height: 18 }} />
+                        <img
+                          src={TIERS[b.tier].sprite}
+                          alt={b.tier}
+                          style={{ width: 18, height: 18 }}
+                          onError={e => {
+                            e.currentTarget.style.display = 'none';
+                          }}
+                        />
                         <span className="text-[16px] w-16 shrink-0 tabular-nums" style={{ color: TIERS[b.tier].color }}>
                           {b.range}
                         </span>
@@ -1082,7 +1114,14 @@ export const KrillionGame: React.FC = () => {
                         >
                           <span className="text-[15px] text-[#7d93b8]/70 w-4 shrink-0">{idx + 1}</span>
                           {res?.tier ? (
-                            <img src={TIERS[res.tier].sprite} alt="" style={{ width: 20, height: 20 }} />
+                            <img
+                              src={TIERS[res.tier].sprite}
+                              alt=""
+                              style={{ width: 20, height: 20 }}
+                              onError={e => {
+                                e.currentTarget.style.display = 'none';
+                              }}
+                            />
                           ) : (
                             <span className="w-5 h-5 inline-block bg-[#3d4f6e]" />
                           )}
@@ -1368,6 +1407,9 @@ export const KrillionGame: React.FC = () => {
                                 alt={meta.name}
                                 className="w-12 h-12 object-cover shrink-0 border"
                                 style={{ borderColor: meta.accent }}
+                                onError={e => {
+                                  e.currentTarget.style.display = 'none';
+                                }}
                               />
                             )}
                             <div className="min-w-0">
@@ -1513,7 +1555,14 @@ export const KrillionGame: React.FC = () => {
                           className="p-2.5 flex flex-col items-center gap-1 bg-[#0d1830] border-2 cursor-pointer"
                           style={{ borderColor: active ? b.color : '#1b3050' }}
                         >
-                          <img src={b.sprite} alt={b.name} style={{ width: 42, height: 42 }} />
+                          <img
+                            src={b.sprite}
+                            alt={b.name}
+                            style={{ width: 42, height: 42 }}
+                            onError={e => {
+                              e.currentTarget.style.display = 'none';
+                            }}
+                          />
                           <span className="text-[15px] text-[#e8f1ff]">{b.name}</span>
                           <span className="text-[13px]" style={{ color: b.color }}>“{b.blub}”</span>
                         </button>

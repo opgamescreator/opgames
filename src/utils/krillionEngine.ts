@@ -7,6 +7,7 @@ import {
   TIER_IDS,
   KrillionTierId
 } from '../data/krillionTypes';
+import { resolveAssetUrl } from '../services/gamesStore';
 import { krillionAudio } from './krillionAudio';
 
 export interface PlungePayload {
@@ -221,13 +222,15 @@ export class KrillionDescentEngine {
 
   constructor(host: HTMLElement, tagline = 'THE DAILY DIVE', subline = '7 prompts · 25 seconds each · rarer answers sink deeper') {
     this.host = host;
-    this.imgSky.src = '/krillion/bg-sky.webp';
-    this.imgBgTop.src = '/krillion/bg-top.webp';
-    this.imgBgMid.src = '/krillion/bg-mid.webp';
-    this.imgBgTrench.src = '/krillion/bg-trench.webp';
-    this.imgFloor.src = '/krillion/water-bg.webp';
-    this.imgKrill.src = '/krillion/tiers/krillion.png';
-    this.imgSchooler.src = '/krillion/tiers/schooler.png';
+    const floorSrc = resolveAssetUrl('krillion/water-bg.webp');
+    const krillSrc = resolveAssetUrl('krillion/tiers/krillion.png');
+    this.imgSky.src = resolveAssetUrl('krillion/bg-sky.webp');
+    this.imgBgTop.src = resolveAssetUrl('krillion/bg-top.webp');
+    this.imgBgMid.src = resolveAssetUrl('krillion/bg-mid.webp');
+    this.imgBgTrench.src = resolveAssetUrl('krillion/bg-trench.webp');
+    this.imgFloor.src = floorSrc;
+    this.imgKrill.src = krillSrc;
+    this.imgSchooler.src = resolveAssetUrl('krillion/tiers/schooler.png');
 
     host.innerHTML = `
       <div class="ds-stage">
@@ -238,7 +241,7 @@ export class KrillionDescentEngine {
             <div class="ds-tagline"></div>
             <div class="ds-subline"></div>
           </div>
-          <img class="ds-floor" src="/krillion/water-bg.webp" alt="" />
+          <img class="ds-floor" src="${floorSrc}" alt="" onerror="this.style.display='none'" />
         </div>
         <canvas class="ds-fore"></canvas>
         <div class="ds-dim"></div>
@@ -252,7 +255,7 @@ export class KrillionDescentEngine {
         </div>
         <div class="ds-mascot" title="poke your krill!">
           <span class="ds-mascot-sprite">
-            <img src="/krillion/tiers/krillion.png" alt="krill" />
+            <img src="${krillSrc}" alt="krill" onerror="this.style.opacity='0'" />
           </span>
           <span class="ds-blub">blub!</span>
         </div>
@@ -330,10 +333,14 @@ export class KrillionDescentEngine {
     let prevTs = performance.now();
     const tick = (now: number) => {
       if (this.destroyed) return;
-      const dt = Math.min(0.08, (now - prevTs) / 1000);
-      prevTs = now;
-      this.update(now, dt, now / 1000);
       this.rafId = requestAnimationFrame(tick);
+      const dt = Math.min(0.08, Math.max(0.001, (now - prevTs) / 1000));
+      prevTs = now;
+      try {
+        this.update(now, dt, now / 1000);
+      } catch (err) {
+        console.warn('Krillion frame recovery:', err);
+      }
     };
     this.rafId = requestAnimationFrame(tick);
   }
@@ -627,7 +634,7 @@ export class KrillionDescentEngine {
     el.style.setProperty('--tc', tc);
     const tierInfo = payload.tier ? TIERS[payload.tier] : null;
     el.innerHTML =
-      (tierInfo ? `<img class="icon" src="${tierInfo.sprite}" alt="" />` : '') +
+      (tierInfo ? `<img class="icon" src="${tierInfo.sprite}" alt="" onerror="this.style.display='none'" />` : '') +
       `<div class="tname">${tierInfo ? tierInfo.name.toUpperCase() : 'NOTHING LANDED'}</div>` +
       `<div class="tans"></div>` +
       `<div class="tpts"><b>+${payload.points} PTS</b>${payload.points > 0 ? ` &middot; sink ${(payload.points * 10).toLocaleString()}m` : ''}</div>` +
@@ -709,7 +716,7 @@ export class KrillionDescentEngine {
         line.className = 'ds-tierline';
         line.style.top = `${d * 2}px`;
         line.style.setProperty('--tc', `var(--tier-${tid})`);
-        line.innerHTML = `<div class="tag"><img src="${tier.sprite}" alt="" />${tier.name.toUpperCase()} &middot; ${tier.score}</div>`;
+        line.innerHTML = `<div class="tag"><img src="${tier.sprite}" alt="" onerror="this.style.display='none'" />${tier.name.toUpperCase()} &middot; ${tier.score}</div>`;
         line.style.opacity = '0';
         this.world.appendChild(line);
         const delay = 85 * this.activeTierLines.length;
@@ -800,6 +807,117 @@ export class KrillionDescentEngine {
       }));
     }
 
+    let plungeCompleted = false;
+    const finishPlunge = () => {
+      if (plungeCompleted || this.destroyed || this.phaseState !== 'plunge') return;
+      plungeCompleted = true;
+      this.chipPlunging = false;
+      chip.remove();
+      this.phaseState = 'landed';
+      krillionAudio.play(
+        tierKey === 'krillion'
+          ? 'krillion'
+          : tierKey === 'plankton' || tierKey === 'tooclever'
+          ? 'land_small'
+          : 'land_big'
+      );
+      const landed = this.mountLandedBanner(payload, targetD);
+      this.settledDepth = targetD;
+      this.completedRounds += 1;
+      this.camTarget = targetD + 30;
+
+      const lx = this.anchorX();
+      const ly = this.depthToScreenY(targetD);
+      const hex = TIER_HEX[tierKey];
+
+      if (tierKey === 'plankton') {
+        this.spawnBurst(lx, ly, '#8fa3c4', 8, 0.4);
+        this.depthDisplayed = targetD;
+        this.animateScore(payload.newScore, false);
+      } else if (tierKey === 'tooclever') {
+        this.flashColor('rgba(255,159,67,.6)', 2, 130);
+        this.shakeStage();
+        this.spawnBurst(lx, ly, hex, 18, 0.7);
+        this.depthDisplayed = targetD;
+        this.animateScore(payload.newScore, false);
+      } else if (tierKey === 'schooler') {
+        this.spawnBurst(lx, ly, hex, 22, 0.8);
+        this.depthDisplayed = targetD;
+        this.animateScore(payload.newScore, false);
+      } else if (tierKey === 'rare') {
+        this.spawnInk(lx, ly, 22);
+        this.spawnBurst(lx, ly, hex, 26, 0.9);
+        this.shakeStage();
+        this.flashColor('rgba(255,82,82,.45)', 1, 240);
+        this.depthDisplayed = targetD;
+        this.animateScore(payload.newScore, false);
+      } else if (tierKey === 'deepcut') {
+        this.setSpotlight(lx, ly, 200);
+        this.spawnBurst(lx, ly, hex, 18, 0.7);
+        this.depthDisplayed = targetD;
+        this.animateScore(payload.newScore, false);
+        this.schedule(() => this.dimEl.classList.remove('on'), 2200);
+      } else if (tierKey === 'krillion') {
+        this.swarmMode = 'hold';
+        this.krillionAnchor = { x: lx, d: targetD };
+        landed.classList.add('perched');
+        this.flashColor('rgba(255,209,102,.35)', 1, 220);
+        this.triggerMascotClass('celebrate', 1250);
+        this.mascotOrbitCenter = { x: lx, d: targetD };
+        this.schedule(() => {
+          this.setGold(true);
+          this.tweens.push({
+            t0: performance.now(),
+            dur: 1400,
+            ease: easeOutCubic,
+            upd: v => {
+              this.swarmExpand = v;
+            },
+            done: () => {
+              this.krillSwarm = null;
+              this.swarmMode = null;
+              this.swarmExpand = 0;
+            }
+          });
+          this.animateScore(payload.newScore, true);
+          this.schedule(() => {
+            const startD = this.depthDisplayed;
+            let stepIdx = 0;
+            const iv = window.setInterval(() => {
+              stepIdx += 1;
+              this.depthDisplayed = Math.round(startD + (targetD - startD) * (1 - Math.pow(1 - stepIdx / 8, 2)));
+              this.depthNumEl.classList.remove('crank');
+              void this.depthNumEl.offsetWidth;
+              this.depthNumEl.classList.add('crank');
+              if (stepIdx >= 8) {
+                clearInterval(iv);
+                this.depthDisplayed = targetD;
+              }
+            }, 105);
+            this.timers.push(iv);
+          }, 300);
+          this.schedule(() => {
+            this.mascotOrbitCenter = null;
+            if (this.phaseState === 'landed') {
+              this.perchedIcon = landed.querySelector('.icon');
+            }
+          }, 850);
+        }, 900);
+      }
+
+      this.setHudCounts();
+      this.clearTierLines();
+      this.world.classList.remove('ds-reveal');
+      onDone();
+    };
+
+    const failsafeId = this.schedule(() => {
+      if (!plungeCompleted) {
+        this.chipDepth = targetD;
+        finishPlunge();
+      }
+    }, timing.dur + 1200);
+
     this.tweens.push({
       t0: performance.now(),
       dur: timing.dur,
@@ -853,115 +971,23 @@ export class KrillionDescentEngine {
         }
       },
       done: () => {
-        this.chipPlunging = false;
-        chip.remove();
-        this.phaseState = 'landed';
-        krillionAudio.play(
-          tierKey === 'krillion'
-            ? 'krillion'
-            : tierKey === 'plankton' || tierKey === 'tooclever'
-            ? 'land_small'
-            : 'land_big'
-        );
-        const landed = this.mountLandedBanner(payload, targetD);
-        this.settledDepth = targetD;
-        this.completedRounds += 1;
-        this.camTarget = targetD + 30;
-
-        const lx = this.anchorX();
-        const ly = this.depthToScreenY(targetD);
-        const hex = TIER_HEX[tierKey];
-
-        if (tierKey === 'plankton') {
-          this.spawnBurst(lx, ly, '#8fa3c4', 8, 0.4);
-          this.depthDisplayed = targetD;
-          this.animateScore(payload.newScore, false);
-        } else if (tierKey === 'tooclever') {
-          this.flashColor('rgba(255,159,67,.6)', 2, 130);
-          this.shakeStage();
-          this.spawnBurst(lx, ly, hex, 18, 0.7);
-          this.depthDisplayed = targetD;
-          this.animateScore(payload.newScore, false);
-        } else if (tierKey === 'schooler') {
-          this.spawnBurst(lx, ly, hex, 22, 0.8);
-          this.depthDisplayed = targetD;
-          this.animateScore(payload.newScore, false);
-        } else if (tierKey === 'rare') {
-          this.spawnInk(lx, ly, 22);
-          this.spawnBurst(lx, ly, hex, 26, 0.9);
-          this.shakeStage();
-          this.flashColor('rgba(255,82,82,.45)', 1, 240);
-          this.depthDisplayed = targetD;
-          this.animateScore(payload.newScore, false);
-        } else if (tierKey === 'deepcut') {
-          this.setSpotlight(lx, ly, 200);
-          this.spawnBurst(lx, ly, hex, 18, 0.7);
-          this.depthDisplayed = targetD;
-          this.animateScore(payload.newScore, false);
-          this.schedule(() => this.dimEl.classList.remove('on'), 2200);
-        } else if (tierKey === 'krillion') {
-          this.swarmMode = 'hold';
-          this.krillionAnchor = { x: lx, d: targetD };
-          landed.classList.add('perched');
-          this.flashColor('rgba(255,209,102,.35)', 1, 220);
-          this.triggerMascotClass('celebrate', 1250);
-          this.mascotOrbitCenter = { x: lx, d: targetD };
-          this.schedule(() => {
-            this.setGold(true);
-            this.tweens.push({
-              t0: performance.now(),
-              dur: 1400,
-              ease: easeOutCubic,
-              upd: v => {
-                this.swarmExpand = v;
-              },
-              done: () => {
-                this.krillSwarm = null;
-                this.swarmMode = null;
-                this.swarmExpand = 0;
-              }
-            });
-            this.animateScore(payload.newScore, true);
-            this.schedule(() => {
-              const startD = this.depthDisplayed;
-              let stepIdx = 0;
-              const iv = window.setInterval(() => {
-                stepIdx += 1;
-                this.depthDisplayed = Math.round(startD + (targetD - startD) * (1 - Math.pow(1 - stepIdx / 8, 2)));
-                this.depthNumEl.classList.remove('crank');
-                void this.depthNumEl.offsetWidth;
-                this.depthNumEl.classList.add('crank');
-                if (stepIdx >= 8) {
-                  clearInterval(iv);
-                  this.depthDisplayed = targetD;
-                }
-              }, 105);
-              this.timers.push(iv);
-            }, 300);
-            this.schedule(() => {
-              this.mascotOrbitCenter = null;
-              if (this.phaseState === 'landed') {
-                this.perchedIcon = landed.querySelector('.icon');
-              }
-            }, 850);
-          }, 900);
-        }
-
-        this.setHudCounts();
-        this.clearTierLines();
-        this.world.classList.remove('ds-reveal');
-        onDone();
+        clearTimeout(failsafeId);
+        finishPlunge();
       }
     });
   }
 
   private spawnFishSwarm(durMs: number) {
     const n = this.w < 700 ? 8 : 11;
+    const schoolerSrc = resolveAssetUrl('krillion/tiers/schooler.png');
     for (let i = 0; i < n; i++) {
       const fish = document.createElement('img');
-      fish.src = '/krillion/tiers/schooler.png';
+      fish.src = schoolerSrc;
       fish.alt = '';
       fish.className = 'ds-swarm-fish';
+      fish.onerror = () => {
+        fish.style.display = 'none';
+      };
       this.stage.appendChild(fish);
       const fromLeft = i % 2 === 0;
       const x0 = fromLeft ? -70 : this.w + 70;
@@ -1256,15 +1282,18 @@ export class KrillionDescentEngine {
     if (this.chipPlunging) {
       const cx = this.anchorX() + this.chipDriftX;
       const cy = this.depthToScreenY(this.chipDepth);
-      const rg = fg.createRadialGradient(cx, cy - 32, 6, cx, cy - 32, 80);
-      rg.addColorStop(0, 'rgba(77,227,255,.14)');
-      rg.addColorStop(1, 'rgba(77,227,255,0)');
-      fg.fillStyle = rg;
-      fg.beginPath();
-      fg.arc(cx, cy - 32, 80, 0, Math.PI * 2);
-      fg.fill();
+      if (Number.isFinite(cx) && Number.isFinite(cy)) {
+        const rg = fg.createRadialGradient(cx, cy - 32, 6, cx, cy - 32, 80);
+        rg.addColorStop(0, 'rgba(77,227,255,.14)');
+        rg.addColorStop(1, 'rgba(77,227,255,0)');
+        fg.fillStyle = rg;
+        fg.beginPath();
+        fg.arc(cx, cy - 32, 80, 0, Math.PI * 2);
+        fg.fill();
+      }
 
-      if (this.activeTier === 'schooler' && this.imgSchooler.complete) {
+      if (this.activeTier === 'schooler') {
+        const schoolerReady = this.imgSchooler.complete && this.imgSchooler.naturalWidth > 0;
         const offsets = [[-64, -26], [-88, 10], [64, -18], [88, 18], [-40, 34], [44, 38]];
         for (let i = 0; i < offsets.length; i++) {
           const fx = cx + offsets[i][0];
@@ -1272,13 +1301,19 @@ export class KrillionDescentEngine {
           fg.save();
           fg.translate(fx, fy);
           fg.scale(offsets[i][0] > 0 ? -1 : 1, 1);
-          fg.drawImage(this.imgSchooler, -16, -16, 32, 32);
+          if (schoolerReady) {
+            fg.drawImage(this.imgSchooler, -16, -16, 32, 32);
+          } else {
+            fg.fillStyle = '#4de3ff';
+            this.drawFish(fg, 0, 0, 10, 1);
+          }
           fg.restore();
         }
       }
     }
 
-    if (this.krillSwarm && this.imgKrill.complete) {
+    if (this.krillSwarm) {
+      const krillReady = this.imgKrill.complete && this.imgKrill.naturalWidth > 0;
       let sx = this.anchorX();
       let sy = this.h / 2;
       if (this.swarmMode === 'follow' && this.chipPlunging) {
@@ -1298,7 +1333,12 @@ export class KrillionDescentEngine {
         fg.save();
         fg.translate(kx, ky);
         fg.scale(dir, 1);
-        fg.drawImage(this.imgKrill, -k.s / 2, -k.s / 2, k.s, k.s);
+        if (krillReady) {
+          fg.drawImage(this.imgKrill, -k.s / 2, -k.s / 2, k.s, k.s);
+        } else {
+          fg.fillStyle = '#ffd166';
+          this.drawFish(fg, 0, 0, k.s * 0.45, 1);
+        }
         fg.restore();
       }
       fg.globalAlpha = 1;

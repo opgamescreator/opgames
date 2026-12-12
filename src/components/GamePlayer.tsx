@@ -45,6 +45,7 @@ import {
 } from '../services/cloudSaveService';
 import { SyncedLyricsView } from './SyncedLyricsView';
 import { KrillionGame } from './KrillionGame';
+import { GameThumbImg } from './GameThumbImg';
 
 interface GamePlayerProps {
   game: Game;
@@ -1163,19 +1164,17 @@ export const GamePlayer: React.FC<GamePlayerProps> = ({
                   borderColor: activeTheme.border
                 }}
               >
-                {rel.thumbnail ? (
-                  <img
-                    src={resolveAssetUrl(rel.thumbnail)}
-                    alt={rel.title}
-                    className="w-14 h-14 rounded-lg object-cover shrink-0 bg-black/40"
-                    referrerPolicy="no-referrer"
-                    loading="lazy"
-                  />
-                ) : (
-                  <div className="w-14 h-14 rounded-lg bg-slate-900 border border-white/10 flex items-center justify-center text-xl shrink-0">
-                    🎮
-                  </div>
-                )}
+                <GameThumbImg
+                  src={rel.thumbnail}
+                  alt={rel.title}
+                  loading="lazy"
+                  className="w-14 h-14 rounded-lg object-cover shrink-0 bg-black/40"
+                  fallback={
+                    <div className="w-14 h-14 rounded-lg bg-slate-900 border border-white/10 flex items-center justify-center text-xl shrink-0">
+                      🎮
+                    </div>
+                  }
+                />
                 <div className="flex flex-col overflow-hidden">
                   <span 
                     className="text-xs font-bold text-white transition-colors truncate"

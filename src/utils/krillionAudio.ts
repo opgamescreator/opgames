@@ -156,64 +156,68 @@ class KrillionAudioEngine {
 
   play(event: KrillionSfxEvent) {
     if (this.muted) return;
-    const ctx = this.unlock();
-    if (!ctx || !this.sfxGain) return;
-    switch (event) {
-      case 'submit':
-      case 'submit_soft':
-        this.tone({ f0: 1150, dur: 0.16, a: 0.003, peak: event === 'submit_soft' ? 0.04 : 0.16 });
-        break;
-      case 'reject':
-        this.noise({ dur: 0.22, lp: 420, peak: 0.2 });
-        this.tone({ f0: 150, f1: 62, dur: 0.36, peak: 0.22, lp: 700 });
-        break;
-      case 'tierline':
-        this.tone({ type: 'triangle', f0: 780, f1: 1560, dur: 0.07, peak: 0.13, lp: 2500 });
-        break;
-      case 'sink':
-        this.tone({ f0: 1150, dur: 0.7, a: 0.01, peak: 0.1 });
-        this.noise({ dur: 1.3, lp: 1400, sweepTo: 180, peak: 0.16 });
-        this.tone({ f0: 300, f1: 60, dur: 1.3, peak: 0.1 });
-        break;
-      case 'land_small':
-        this.tone({ f0: 140, f1: 70, dur: 0.25, peak: 0.28, lp: 600 });
-        this.noise({ dur: 0.14, lp: 500, peak: 0.1 });
-        break;
-      case 'land_big':
-        this.tone({ f0: 80, f1: 45, dur: 0.6, peak: 0.38 });
-        this.noise({ dur: 0.7, lp: 900, sweepTo: 200, peak: 0.18, delay: 0.02 });
-        this.tone({ type: 'triangle', f0: 523, dur: 0.4, peak: 0.09, delay: 0.15 });
-        break;
-      case 'krillion':
-        this.tone({ f0: 60, f1: 40, dur: 1.2, peak: 0.34 });
-        this.arp([784, 988, 1175, 1568], { step: 0.13, dur: 0.7, peak: 0.15, lp: 3000 });
-        this.noise({ dur: 1.4, lp: 2500, hp: 1200, peak: 0.05, delay: 0.3 });
-        break;
-      case 'miss':
-        this.tone({ f0: 220, f1: 52, dur: 0.7, peak: 0.24 });
-        this.noise({ dur: 0.5, lp: 400, peak: 0.14, delay: 0.05 });
-        break;
-      case 'tick':
-        this.tone({ f0: 880, dur: 0.07, peak: 0.16 });
-        this.tone({ f0: 880, dur: 0.05, peak: 0.06, delay: 0.12 });
-        break;
-      case 'surface':
-        this.noise({ dur: 1.6, lp: 300, sweepTo: 3000, peak: 0.16 });
-        this.tone({ f0: 80, f1: 600, dur: 1.5, peak: 0.08 });
-        break;
-      case 'blub': {
-        const pitch = 0.85 + 0.45 * Math.random();
-        this.tone({ f0: 260 * pitch, f1: 720 * pitch, dur: 0.13, peak: 0.22, lp: 2200 });
-        this.noise({ dur: 0.05, lp: 1800, hp: 700, peak: 0.05 });
-        break;
+    try {
+      const ctx = this.unlock();
+      if (!ctx || !this.sfxGain) return;
+      switch (event) {
+        case 'submit':
+        case 'submit_soft':
+          this.tone({ f0: 1150, dur: 0.16, a: 0.003, peak: event === 'submit_soft' ? 0.04 : 0.16 });
+          break;
+        case 'reject':
+          this.noise({ dur: 0.22, lp: 420, peak: 0.2 });
+          this.tone({ f0: 150, f1: 62, dur: 0.36, peak: 0.22, lp: 700 });
+          break;
+        case 'tierline':
+          this.tone({ type: 'triangle', f0: 780, f1: 1560, dur: 0.07, peak: 0.13, lp: 2500 });
+          break;
+        case 'sink':
+          this.tone({ f0: 1150, dur: 0.7, a: 0.01, peak: 0.1 });
+          this.noise({ dur: 1.3, lp: 1400, sweepTo: 180, peak: 0.16 });
+          this.tone({ f0: 300, f1: 60, dur: 1.3, peak: 0.1 });
+          break;
+        case 'land_small':
+          this.tone({ f0: 140, f1: 70, dur: 0.25, peak: 0.28, lp: 600 });
+          this.noise({ dur: 0.14, lp: 500, peak: 0.1 });
+          break;
+        case 'land_big':
+          this.tone({ f0: 80, f1: 45, dur: 0.6, peak: 0.38 });
+          this.noise({ dur: 0.7, lp: 900, sweepTo: 200, peak: 0.18, delay: 0.02 });
+          this.tone({ type: 'triangle', f0: 523, dur: 0.4, peak: 0.09, delay: 0.15 });
+          break;
+        case 'krillion':
+          this.tone({ f0: 60, f1: 40, dur: 1.2, peak: 0.34 });
+          this.arp([784, 988, 1175, 1568], { step: 0.13, dur: 0.7, peak: 0.15, lp: 3000 });
+          this.noise({ dur: 1.4, lp: 2500, hp: 1200, peak: 0.05, delay: 0.3 });
+          break;
+        case 'miss':
+          this.tone({ f0: 220, f1: 52, dur: 0.7, peak: 0.24 });
+          this.noise({ dur: 0.5, lp: 400, peak: 0.14, delay: 0.05 });
+          break;
+        case 'tick':
+          this.tone({ f0: 880, dur: 0.07, peak: 0.16 });
+          this.tone({ f0: 880, dur: 0.05, peak: 0.06, delay: 0.12 });
+          break;
+        case 'surface':
+          this.noise({ dur: 1.6, lp: 300, sweepTo: 3000, peak: 0.16 });
+          this.tone({ f0: 80, f1: 600, dur: 1.5, peak: 0.08 });
+          break;
+        case 'blub': {
+          const pitch = 0.85 + 0.45 * Math.random();
+          this.tone({ f0: 260 * pitch, f1: 720 * pitch, dur: 0.13, peak: 0.22, lp: 2200 });
+          this.noise({ dur: 0.05, lp: 1800, hp: 700, peak: 0.05 });
+          break;
+        }
+        case 'begin':
+        case 'descend':
+          this.noise({ dur: 1.1, lp: 2000, sweepTo: 240, peak: 0.15 });
+          this.tone({ f0: 110, f1: 48, dur: 1.2, peak: 0.32 });
+          this.tone({ type: 'triangle', f0: 784, dur: 0.5, peak: 0.12, lp: 3000 });
+          this.tone({ type: 'triangle', f0: 523, dur: 0.75, peak: 0.12, lp: 3000, delay: 0.22 });
+          break;
       }
-      case 'begin':
-      case 'descend':
-        this.noise({ dur: 1.1, lp: 2000, sweepTo: 240, peak: 0.15 });
-        this.tone({ f0: 110, f1: 48, dur: 1.2, peak: 0.32 });
-        this.tone({ type: 'triangle', f0: 784, dur: 0.5, peak: 0.12, lp: 3000 });
-        this.tone({ type: 'triangle', f0: 523, dur: 0.75, peak: 0.12, lp: 3000, delay: 0.22 });
-        break;
+    } catch {
+      // Ignore WebAudio state errors
     }
   }
 }

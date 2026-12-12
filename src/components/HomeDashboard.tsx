@@ -14,8 +14,8 @@ import {
   Cloud
 } from 'lucide-react';
 import { Game } from '../types/game';
-import { resolveAssetUrl } from '../services/gamesStore';
 import { ThemeConfig } from '../services/themeStore';
+import { GameThumbImg } from './GameThumbImg';
 import { HomeParticleCanvas } from './HomeParticleCanvas';
 import { DailyMissions } from './DailyMissions';
 import { DailyMissionDef, DailyMissionsState } from '../services/missionsService';
@@ -369,16 +369,14 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               </div>
 
               <div className="relative aspect-[16/10] rounded-2xl overflow-hidden my-2 bg-gradient-to-br from-slate-900 via-slate-950 to-emerald-950/60 flex items-center justify-center">
-                {resolveAssetUrl(spotlightGame.banner || spotlightGame.thumbnail) ? (
-                  <img
-                    src={resolveAssetUrl(spotlightGame.banner || spotlightGame.thumbnail)}
-                    alt={spotlightGame.title}
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                ) : (
-                  <span className="text-4xl select-none" aria-hidden="true">🎮</span>
-                )}
+                <GameThumbImg
+                  src={spotlightGame.banner || spotlightGame.thumbnail}
+                  alt={spotlightGame.title}
+                  loading="eager"
+                  fetchPriority="high"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  fallback={<span className="text-4xl select-none" aria-hidden="true">🎮</span>}
+                />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
                 <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between">
                   <span className="text-sm font-bold text-white truncate">{spotlightGame.title}</span>
@@ -431,18 +429,13 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                   className="group flex flex-col rounded-xl overflow-hidden bg-white/5 border border-white/5 hover:border-emerald-400/50 transition-all cursor-pointer p-2.5 gap-2 hover:-translate-y-1"
                 >
                   <div className="aspect-video rounded-lg overflow-hidden bg-gradient-to-br from-slate-900 to-slate-950 relative flex items-center justify-center">
-                    {resolveAssetUrl(g.thumbnail) ? (
-                      <img 
-                        src={resolveAssetUrl(g.thumbnail)} 
-                        alt={g.title} 
-                        referrerPolicy="no-referrer"
-                        loading="eager"
-                        decoding="async"
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform" 
-                      />
-                    ) : (
-                      <span className="text-2xl select-none" aria-hidden="true">🎮</span>
-                    )}
+                    <GameThumbImg
+                      src={g.thumbnail}
+                      alt={g.title}
+                      loading="eager"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                      fallback={<span className="text-2xl select-none" aria-hidden="true">🎮</span>}
+                    />
                     <div className="absolute inset-0 bg-emerald-500/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                       <Play className="w-5 h-5 text-white fill-white" />
                     </div>

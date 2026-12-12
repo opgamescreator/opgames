@@ -1,3 +1,5 @@
+import { resolveAssetUrl } from '../services/gamesStore';
+
 export type KrillionTierId =
   | 'plankton'
   | 'tooclever'
@@ -37,7 +39,7 @@ export const TIERS: Record<KrillionTierId, KrillionTierInfo> = {
     blurb: 'The answer everyone blurts out.',
     depth: 0.08,
     color: 'var(--tier-plankton)',
-    sprite: '/krillion/tiers/plankton.png'
+    sprite: resolveAssetUrl('krillion/tiers/plankton.png')
   },
   tooclever: {
     id: 'tooclever',
@@ -47,7 +49,7 @@ export const TIERS: Record<KrillionTierId, KrillionTierInfo> = {
     blurb: 'A famously “obscure” pick. Everyone reaches for it.',
     depth: 0.18,
     color: 'var(--tier-tooclever)',
-    sprite: '/krillion/tiers/tooclever.png'
+    sprite: resolveAssetUrl('krillion/tiers/tooclever.png')
   },
   schooler: {
     id: 'schooler',
@@ -57,7 +59,7 @@ export const TIERS: Record<KrillionTierId, KrillionTierInfo> = {
     blurb: 'Solid — swims with the school.',
     depth: 0.36,
     color: 'var(--tier-schooler)',
-    sprite: '/krillion/tiers/schooler.png'
+    sprite: resolveAssetUrl('krillion/tiers/schooler.png')
   },
   rare: {
     id: 'rare',
@@ -67,7 +69,7 @@ export const TIERS: Record<KrillionTierId, KrillionTierInfo> = {
     blurb: 'Genuinely uncommon. Nice pull.',
     depth: 0.6,
     color: 'var(--tier-rare)',
-    sprite: '/krillion/tiers/rare.png'
+    sprite: resolveAssetUrl('krillion/tiers/rare.png')
   },
   deepcut: {
     id: 'deepcut',
@@ -77,7 +79,7 @@ export const TIERS: Record<KrillionTierId, KrillionTierInfo> = {
     blurb: 'True obscurity. Few go this deep.',
     depth: 0.82,
     color: 'var(--tier-deepcut)',
-    sprite: '/krillion/tiers/deepcut.png'
+    sprite: resolveAssetUrl('krillion/tiers/deepcut.png')
   },
   krillion: {
     id: 'krillion',
@@ -87,7 +89,7 @@ export const TIERS: Record<KrillionTierId, KrillionTierInfo> = {
     blurb: 'The designated gem. Trench floor.',
     depth: 0.97,
     color: 'var(--tier-krillion)',
-    sprite: '/krillion/tiers/krillion.png'
+    sprite: resolveAssetUrl('krillion/tiers/krillion.png')
   }
 };
 
@@ -128,15 +130,15 @@ export interface MascotCharacter {
 }
 
 export const MASCOT_CHARACTERS: MascotCharacter[] = [
-  { id: 'krill', name: 'The Krill', alt: 'krill', sprite: '/krillion/tiers/krillion.png', goldSprite: '/krillion/tiers/krillion-gold.png', color: '#ff5d8f', blub: 'blub!', poke: 'roll', unlockStreak: 0 },
-  { id: 'schooler', name: 'Schooler', alt: 'schooler fish', sprite: '/krillion/tiers/schooler.png', goldSprite: '/krillion/tiers/schooler-gold.png', color: '#4de3ff', blub: 'glub!', poke: 'dart', unlockStreak: 5 },
-  { id: 'rare', name: 'Rare Squid', alt: 'rare squid', sprite: '/krillion/tiers/rare.png', goldSprite: '/krillion/tiers/rare-gold.png', color: '#ff5252', blub: 'blorp!', poke: 'jet', unlockStreak: 14 },
-  { id: 'deepcut', name: 'Deep Cut Angler', alt: 'deep cut angler', sprite: '/krillion/tiers/deepcut.png', goldSprite: '/krillion/tiers/deepcut-gold.png', color: '#9d7bff', blub: 'chomp!', poke: 'chomp', unlockStreak: 30 },
-  { id: 'evil-krill', name: 'Evil Krill', alt: 'evil krill', sprite: '/krillion/tiers/evil-krill-white-v2.png', goldSprite: '/krillion/tiers/evil-krill-gold-v2.png', color: '#ff303b', blub: 'mwahaha!', poke: 'roll', unlockStreak: 45 },
-  { id: 'hackmanite', name: 'Hackmanite', alt: 'hackmanite krill', sprite: '/krillion/tiers/hackmanite-v2.png', goldSprite: '/krillion/tiers/hackmanite-gold-v2.png', color: '#dfefee', blub: 'glimmer!', poke: 'roll', unlockStreak: 60 },
-  { id: 'fossil-krill', name: 'Fossil Krill', alt: 'fossil krill', sprite: '/krillion/tiers/fossil-krill.png', goldSprite: '/krillion/tiers/fossil-krill-gold.png', color: '#e8cfa4', blub: 'rattle!', poke: 'roll', unlockStreak: 75 },
-  { id: 'mantis-shrimp', name: 'Mantis Shrimp', alt: 'mantis shrimp', sprite: '/krillion/tiers/tiger-mantis.png', goldSprite: '/krillion/tiers/tiger-mantis-gold.png', color: '#ed9359', blub: 'pow!', poke: 'punch', unlockStreak: 100 },
-  { id: 'leviathan', name: 'Leviathan', alt: 'leviathan', sprite: '/krillion/tiers/leviathan.png', goldSprite: '/krillion/tiers/leviathan-gold.png', color: '#b4f542', blub: 'grrrblub!', poke: 'roll', unlockStreak: 150 }
+  { id: 'krill', name: 'The Krill', alt: 'krill', sprite: resolveAssetUrl('krillion/tiers/krillion.png'), goldSprite: resolveAssetUrl('krillion/tiers/krillion-gold.png'), color: '#ff5d8f', blub: 'blub!', poke: 'roll', unlockStreak: 0 },
+  { id: 'schooler', name: 'Schooler', alt: 'schooler fish', sprite: resolveAssetUrl('krillion/tiers/schooler.png'), goldSprite: resolveAssetUrl('krillion/tiers/schooler-gold.png'), color: '#4de3ff', blub: 'glub!', poke: 'dart', unlockStreak: 5 },
+  { id: 'rare', name: 'Rare Squid', alt: 'rare squid', sprite: resolveAssetUrl('krillion/tiers/rare.png'), goldSprite: resolveAssetUrl('krillion/tiers/rare-gold.png'), color: '#ff5252', blub: 'blorp!', poke: 'jet', unlockStreak: 14 },
+  { id: 'deepcut', name: 'Deep Cut Angler', alt: 'deep cut angler', sprite: resolveAssetUrl('krillion/tiers/deepcut.png'), goldSprite: resolveAssetUrl('krillion/tiers/deepcut-gold.png'), color: '#9d7bff', blub: 'chomp!', poke: 'chomp', unlockStreak: 30 },
+  { id: 'evil-krill', name: 'Evil Krill', alt: 'evil krill', sprite: resolveAssetUrl('krillion/tiers/evil-krill-white-v2.png'), goldSprite: resolveAssetUrl('krillion/tiers/evil-krill-gold-v2.png'), color: '#ff303b', blub: 'mwahaha!', poke: 'roll', unlockStreak: 45 },
+  { id: 'hackmanite', name: 'Hackmanite', alt: 'hackmanite krill', sprite: resolveAssetUrl('krillion/tiers/hackmanite-v2.png'), goldSprite: resolveAssetUrl('krillion/tiers/hackmanite-gold-v2.png'), color: '#dfefee', blub: 'glimmer!', poke: 'roll', unlockStreak: 60 },
+  { id: 'fossil-krill', name: 'Fossil Krill', alt: 'fossil krill', sprite: resolveAssetUrl('krillion/tiers/fossil-krill.png'), goldSprite: resolveAssetUrl('krillion/tiers/fossil-krill-gold.png'), color: '#e8cfa4', blub: 'rattle!', poke: 'roll', unlockStreak: 75 },
+  { id: 'mantis-shrimp', name: 'Mantis Shrimp', alt: 'mantis shrimp', sprite: resolveAssetUrl('krillion/tiers/tiger-mantis.png'), goldSprite: resolveAssetUrl('krillion/tiers/tiger-mantis-gold.png'), color: '#ed9359', blub: 'pow!', poke: 'punch', unlockStreak: 100 },
+  { id: 'leviathan', name: 'Leviathan', alt: 'leviathan', sprite: resolveAssetUrl('krillion/tiers/leviathan.png'), goldSprite: resolveAssetUrl('krillion/tiers/leviathan-gold.png'), color: '#b4f542', blub: 'grrrblub!', poke: 'roll', unlockStreak: 150 }
 ];
 
 export const OCEAN_STOPS: Array<[number, string]> = [
@@ -308,7 +310,7 @@ export const PACK_META: Record<
     badge: '🎬',
     accent: '#ffd166',
     diveLabel: 'reel',
-    art: '/krillion/cards/movies.webp'
+    art: resolveAssetUrl('krillion/cards/movies.webp')
   },
   sports: {
     name: 'Sports',
@@ -317,7 +319,7 @@ export const PACK_META: Record<
     badge: '🏟️',
     accent: '#ffb000',
     diveLabel: 'game',
-    art: '/krillion/cards/sports.webp'
+    art: resolveAssetUrl('krillion/cards/sports.webp')
   },
   geography: {
     name: 'Geography',
@@ -326,7 +328,7 @@ export const PACK_META: Record<
     badge: '🧭',
     accent: '#ff6b3d',
     diveLabel: 'expedition',
-    art: '/krillion/cards/geography.webp'
+    art: resolveAssetUrl('krillion/cards/geography.webp')
   },
   lexicon: {
     name: 'Words & Language',
@@ -335,7 +337,7 @@ export const PACK_META: Record<
     badge: '✒️',
     accent: '#7d9cff',
     diveLabel: 'chapter',
-    art: '/krillion/cards/lexicon.webp'
+    art: resolveAssetUrl('krillion/cards/lexicon.webp')
   }
 };
 

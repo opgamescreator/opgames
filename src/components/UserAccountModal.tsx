@@ -15,6 +15,7 @@ import { useAuth } from '../context/AuthContext';
 import { ThemeConfig } from '../services/themeStore';
 import { AVATAR_PRESETS } from '../services/cloudSaveService';
 import { Game } from '../types/game';
+import { GameThumbImg } from './GameThumbImg';
 
 interface UserAccountModalProps {
   isOpen: boolean;
@@ -345,17 +346,16 @@ export const UserAccountModal: React.FC<UserAccountModalProps> = ({
                       style={{ backgroundColor: theme.bgPrimary, borderColor: theme.border }}
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        {game?.thumbnail ? (
-                          <img 
-                            src={game.thumbnail} 
-                            alt={save.title || save.gameId} 
-                            className="w-10 h-10 rounded-lg object-cover shrink-0" 
-                          />
-                        ) : (
-                          <div className="w-10 h-10 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold shrink-0">
-                            🎮
-                          </div>
-                        )}
+                        <GameThumbImg
+                          src={game?.thumbnail}
+                          alt={save.title || save.gameId}
+                          className="w-10 h-10 rounded-lg object-cover shrink-0"
+                          fallback={
+                            <div className="w-10 h-10 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold shrink-0">
+                              🎮
+                            </div>
+                          }
+                        />
                         <div className="min-w-0">
                           <h5 className="text-xs font-bold text-white truncate">
                             {save.title || game?.title || save.gameId}
