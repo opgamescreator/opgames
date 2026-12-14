@@ -16,9 +16,6 @@ import {
   auth,
   db,
   handleFirestoreError,
-  isFirestoreQuotaCooldownActive,
-  isFirestoreQuotaError,
-  markFirestoreQuotaCooldown,
   OperationType
 } from './firebase';
 import { ChatProfile, timestampToMs } from './chatService';
@@ -366,11 +363,6 @@ export function subscribeAdminRoster(
     onUpdate(rows);
   };
 
-  if (isFirestoreQuotaCooldownActive()) {
-    onUpdate([]);
-    return () => {};
-  }
-
   // Real-time listeners on bannedUsers and chatProfiles
   const unsubBanned = onSnapshot(
     query(collection(db, BANNED_USERS_COLLECTION), limit(60)),
@@ -383,11 +375,6 @@ export function subscribeAdminRoster(
       emitMerged();
     },
     (err) => {
-      if (isFirestoreQuotaError(err)) {
-        markFirestoreQuotaCooldown();
-        onError?.(err instanceof Error ? err : new Error(String(err)));
-        return;
-      }
       if (isPermissionDeniedError(err)) {
         try {
           handleFirestoreError(err, OperationType.LIST, BANNED_USERS_COLLECTION);
@@ -411,51 +398,44 @@ export function subscribeAdminRoster(
       emitMerged();
     },
     (err) => {
-      if (isFirestoreQuotaError(err)) {
-        markFirestoreQuotaCooldown();
-      }
       console.warn('Admin roster chatProfiles warning:', err);
     }
   );
 
   // One-time hydration for users + leaderboardProfiles so offline/older accounts also appear
   let active = true;
-  if (!isFirestoreQuotaCooldownActive()) {
-    void getDocs(query(collection(db, 'leaderboardProfiles'), limit(60)))
-      .then((snap) => {
-        if (!active) return;
-        for (const d of snap.docs) {
-          const rec = d.data() as LeaderboardProfile;
-          if (rec?.userId) lbMap.set(rec.userId, rec);
-        }
-        emitMerged();
-      })
-      .catch((err) => {
-        if (isFirestoreQuotaError(err)) markFirestoreQuotaCooldown();
-        console.warn('Admin roster leaderboardProfiles warning:', err);
-      });
+  void getDocs(query(collection(db, 'leaderboardProfiles'), limit(60)))
+    .then((snap) => {
+      if (!active) return;
+      for (const d of snap.docs) {
+        const rec = d.data() as LeaderboardProfile;
+        if (rec?.userId) lbMap.set(rec.userId, rec);
+      }
+      emitMerged();
+    })
+    .catch((err) => {
+      console.warn('Admin roster leaderboardProfiles warning:', err);
+    });
 
-    void getDocs(query(collection(db, 'users'), limit(60)))
-      .then((snap) => {
-        if (!active) return;
-        for (const d of snap.docs) {
-          const rec = d.data() as { userId?: string; displayName?: string; avatarId?: string };
-          const uid = rec?.userId || d.id;
-          if (uid) {
-            usersMap.set(uid, {
-              userId: uid,
-              displayName: rec?.displayName,
-              avatarId: rec?.avatarId
-            });
-          }
+  void getDocs(query(collection(db, 'users'), limit(60)))
+    .then((snap) => {
+      if (!active) return;
+      for (const d of snap.docs) {
+        const rec = d.data() as { userId?: string; displayName?: string; avatarId?: string };
+        const uid = rec?.userId || d.id;
+        if (uid) {
+          usersMap.set(uid, {
+            userId: uid,
+            displayName: rec?.displayName,
+            avatarId: rec?.avatarId
+          });
         }
-        emitMerged();
-      })
-      .catch((err) => {
-        if (isFirestoreQuotaError(err)) markFirestoreQuotaCooldown();
-        console.warn('Admin roster users warning:', err);
-      });
-  }
+      }
+      emitMerged();
+    })
+    .catch((err) => {
+      console.warn('Admin roster users warning:', err);
+    });
 
   return () => {
     active = false;

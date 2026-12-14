@@ -340,79 +340,33 @@ export function extractRawErrorMessage(err: unknown): string {
   return extractFirestoreErrorDetails(err).error;
 }
 
-const SESSION_QUOTA_COOLDOWN_KEY = 'owen_fb_quota_until_v1';
+const LEGACY_QUOTA_COOLDOWN_KEY = 'owen_fb_quota_until_v1';
 
-function readStoredQuotaCooldownUntil(): number {
-  if (typeof window === 'undefined') return 0;
-  const now = Date.now();
-  let best = 0;
+if (typeof window !== 'undefined') {
   try {
-    const sess = Number(window.sessionStorage.getItem(SESSION_QUOTA_COOLDOWN_KEY) || 0);
-    if (Number.isFinite(sess) && sess > now) best = Math.max(best, sess);
+    window.sessionStorage.removeItem(LEGACY_QUOTA_COOLDOWN_KEY);
   } catch {}
   try {
-    const loc = Number(window.localStorage.getItem(SESSION_QUOTA_COOLDOWN_KEY) || 0);
-    if (Number.isFinite(loc) && loc > now) best = Math.max(best, loc);
+    window.localStorage.removeItem(LEGACY_QUOTA_COOLDOWN_KEY);
   } catch {}
-  return best;
 }
-
-function getDefaultQuotaCooldownDurationMs(): number {
-  // Short 10-minute backoff (capped if midnight PT is sooner, minimum 2 minutes)
-  try {
-    const now = new Date();
-    const pacificParts = new Intl.DateTimeFormat('en-US', {
-      timeZone: 'America/Los_Angeles',
-      hour12: false,
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit'
-    }).formatToParts(now);
-    const hh = Number(pacificParts.find(p => p.type === 'hour')?.value || 0) % 24;
-    const mm = Number(pacificParts.find(p => p.type === 'minute')?.value || 0);
-    const ss = Number(pacificParts.find(p => p.type === 'second')?.value || 0);
-    const elapsedTodayMs = ((hh * 60 + mm) * 60 + ss) * 1000;
-    const msUntilMidnightPt = Math.max(2 * 60 * 1000, 24 * 60 * 60 * 1000 - elapsedTodayMs + 60_000);
-    return Math.min(10 * 60 * 1000, msUntilMidnightPt);
-  } catch {
-    return 10 * 60 * 1000;
-  }
-}
-
-let quotaCooldownUntilMs = readStoredQuotaCooldownUntil();
 
 export function clearFirestoreQuotaCooldown(): void {
-  quotaCooldownUntilMs = 0;
   if (typeof window !== 'undefined') {
     try {
-      window.sessionStorage.removeItem(SESSION_QUOTA_COOLDOWN_KEY);
+      window.sessionStorage.removeItem(LEGACY_QUOTA_COOLDOWN_KEY);
     } catch {}
     try {
-      window.localStorage.removeItem(SESSION_QUOTA_COOLDOWN_KEY);
+      window.localStorage.removeItem(LEGACY_QUOTA_COOLDOWN_KEY);
     } catch {}
   }
 }
 
-export function markFirestoreQuotaCooldown(durationMs = getDefaultQuotaCooldownDurationMs()): void {
-  quotaCooldownUntilMs = Math.max(quotaCooldownUntilMs, Date.now() + durationMs);
-  if (typeof window !== 'undefined') {
-    const val = String(quotaCooldownUntilMs);
-    try {
-      window.sessionStorage.setItem(SESSION_QUOTA_COOLDOWN_KEY, val);
-    } catch {}
-    try {
-      window.localStorage.setItem(SESSION_QUOTA_COOLDOWN_KEY, val);
-    } catch {}
-  }
+export function markFirestoreQuotaCooldown(_durationMs?: number): void {
+  // No-op: online features must never be locked out by client-side daily quota cooldowns.
 }
 
 export function isFirestoreQuotaCooldownActive(): boolean {
-  if (Date.now() < quotaCooldownUntilMs) return true;
-  const stored = readStoredQuotaCooldownUntil();
-  if (stored > Date.now()) {
-    quotaCooldownUntilMs = stored;
-    return true;
-  }
   return false;
 }
 
@@ -459,8 +413,7 @@ export function formatFriendlyFirestoreError(
   fallback = 'Syncing with room — please try again.'
 ): string {
   if (isFirestoreQuotaError(err)) {
-    markFirestoreQuotaCooldown();
-    return 'Daily cloud database quota reached — using live server rooms and local saves automatically.';
+    return fallback;
   }
   const { error: raw, path } = extractFirestoreErrorDetails(err);
   const lower = raw.toLowerCase();
@@ -560,25 +513,15 @@ export async function withFirestoreNetworkRecovery<T>(fn: () => Promise<T>): Pro
   try {
     return await fn();
   } catch (err) {
-    if (isFirestoreQuotaError(err)) {
-      markFirestoreQuotaCooldown();
-      throw err;
-    }
     if (
       !isFirestorePermissionError(err) &&
+      !isFirestoreQuotaError(err) &&
       isFirestoreNetworkOrOfflineError(err) &&
       (typeof navigator === 'undefined' || navigator.onLine !== false)
     ) {
       await ensureFirestoreNetwork();
       await new Promise(resolve => setTimeout(resolve, 250));
-      try {
-        return await fn();
-      } catch (retryErr) {
-        if (isFirestoreQuotaError(retryErr)) {
-          markFirestoreQuotaCooldown();
-        }
-        throw retryErr;
-      }
+      return await fn();
     }
     throw err;
   }
@@ -589,9 +532,6 @@ const SESSION_CONN_FLAG = 'owen_fb_conn_checked_v1';
 // Connection check using getDocFromServer per SDK guidelines
 export async function testConnection(): Promise<boolean> {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-    return false;
-  }
-  if (isFirestoreQuotaCooldownActive()) {
     return false;
   }
   try {
@@ -607,7 +547,6 @@ export async function testConnection(): Promise<boolean> {
     return true;
   } catch (error) {
     if (isFirestoreQuotaError(error)) {
-      markFirestoreQuotaCooldown();
       return false;
     }
     const message = error instanceof Error ? error.message : String(error || '');

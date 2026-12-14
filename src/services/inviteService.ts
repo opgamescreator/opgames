@@ -14,9 +14,6 @@ import {
   auth,
   db,
   handleFirestoreError,
-  isFirestoreQuotaCooldownActive,
-  isFirestoreQuotaError,
-  markFirestoreQuotaCooldown,
   OperationType,
   withFirestoreNetworkRecovery
 } from './firebase';
@@ -143,9 +140,6 @@ export async function sendGameInvite(params: {
         throw retryErr;
       }
     }
-    if (isFirestoreQuotaError(err)) {
-      markFirestoreQuotaCooldown();
-    }
     throw err;
   }
 }
@@ -168,9 +162,6 @@ export async function respondToGameInvite(
       })
     );
   } catch (err) {
-    if (isFirestoreQuotaError(err)) {
-      markFirestoreQuotaCooldown();
-    }
     if (isPermissionDeniedError(err)) {
       handleFirestoreError(err, OperationType.UPDATE, path);
     }
@@ -189,9 +180,6 @@ export async function cancelGameInvite(inviteId: string): Promise<void> {
       updatedAt: serverTimestamp()
     });
   } catch (err) {
-    if (isFirestoreQuotaError(err)) {
-      markFirestoreQuotaCooldown();
-    }
     if (isPermissionDeniedError(err)) {
       handleFirestoreError(err, OperationType.UPDATE, path);
     }
@@ -205,10 +193,6 @@ export function subscribeMyGameInvites(
 ): Unsubscribe {
   if (!auth.currentUser || auth.currentUser.uid !== myUid) {
     onUpdate([]);
-    return () => {};
-  }
-  if (isFirestoreQuotaCooldownActive()) {
-    onError?.(new Error('Firestore daily read quota cooldown active.'));
     return () => {};
   }
 
@@ -236,9 +220,6 @@ export function subscribeMyGameInvites(
       onUpdate(list);
     },
     (err) => {
-      if (isFirestoreQuotaError(err)) {
-        markFirestoreQuotaCooldown();
-      }
       if (isPermissionDeniedError(err)) {
         try {
           handleFirestoreError(err, OperationType.LIST, GAME_INVITES_COLLECTION);

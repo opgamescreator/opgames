@@ -17,9 +17,6 @@ import {
   formatFriendlyFirestoreError,
   googleProvider,
   handleFirestoreError,
-  isFirestoreQuotaCooldownActive,
-  isFirestoreQuotaError,
-  markFirestoreQuotaCooldown,
   OperationType,
   waitForAuthReady,
   withFirestoreNetworkRecovery
@@ -486,9 +483,6 @@ export async function createFirestoreArcadeRoom(params: {
   presetTeam2Seats?: TeamSeat[];
 }): Promise<{ code: string; uid: string }> {
   const uid = await ensureArcadeFirebaseUid();
-  if (isFirestoreQuotaCooldownActive()) {
-    throw new Error('Daily cloud database quota reached — using live server rooms automatically.');
-  }
   const safeName = sanitizeArcadePlayerName(params.playerName);
   const safePlayerId = clampUtf8Bytes(params.playerId, 64, uid);
   const teamMode = normalizeTeamMode(params.teamMode);
@@ -572,9 +566,6 @@ export async function createFirestoreArcadeRoom(params: {
             const retrySnap = await withFirestoreNetworkRecovery(() => getDoc(roomRef));
             exists = retrySnap.exists();
           } catch (retryErr) {
-            if (isFirestoreQuotaError(retryErr)) {
-              markFirestoreQuotaCooldown();
-            }
             if (isPermissionDeniedError(retryErr)) {
               handleFirestoreError(retryErr, OperationType.GET, path);
             }
@@ -584,9 +575,6 @@ export async function createFirestoreArcadeRoom(params: {
           handleFirestoreError(err, OperationType.GET, path);
         }
       } else {
-        if (isFirestoreQuotaError(err)) {
-          markFirestoreQuotaCooldown();
-        }
         throw err;
       }
     }
@@ -619,9 +607,6 @@ export async function createFirestoreArcadeRoom(params: {
             await withFirestoreNetworkRecovery(() => setDoc(roomRef, payload));
             return { code, uid };
           } catch (retryErr) {
-            if (isFirestoreQuotaError(retryErr)) {
-              markFirestoreQuotaCooldown();
-            }
             if (isPermissionDeniedError(retryErr)) {
               handleFirestoreError(retryErr, OperationType.CREATE, path);
             }
@@ -629,9 +614,6 @@ export async function createFirestoreArcadeRoom(params: {
           }
         }
         handleFirestoreError(err, OperationType.CREATE, path);
-      }
-      if (isFirestoreQuotaError(err)) {
-        markFirestoreQuotaCooldown();
       }
       throw err;
     }
@@ -818,9 +800,6 @@ export async function joinFirestoreArcadeRoom(params: {
           await auth.currentUser.getIdToken(true);
           return await executeJoinTransaction();
         } catch (retryErr) {
-          if (isFirestoreQuotaError(retryErr)) {
-            markFirestoreQuotaCooldown();
-          }
           if (isPermissionDeniedError(retryErr)) {
             handleFirestoreError(retryErr, OperationType.UPDATE, path);
           }
@@ -828,9 +807,6 @@ export async function joinFirestoreArcadeRoom(params: {
         }
       }
       handleFirestoreError(err, OperationType.UPDATE, path);
-    }
-    if (isFirestoreQuotaError(err)) {
-      markFirestoreQuotaCooldown();
     }
     throw err;
   }
@@ -1001,9 +977,6 @@ export function subscribeFirestoreArcadeRoom(params: {
       params.onSync(arcadeDocToViewPayload(data, params.uid, params.playerId));
     },
     (err) => {
-      if (isFirestoreQuotaError(err)) {
-        markFirestoreQuotaCooldown();
-      }
       if (isPermissionDeniedError(err)) {
         try {
           handleFirestoreError(err, OperationType.GET, path);
@@ -1186,9 +1159,6 @@ export async function sendFirestoreArcadeMove(params: {
       latestArcadeRoomDocCache.set(cleanCode, committedDoc);
     }
   } catch (err) {
-    if (isFirestoreQuotaError(err)) {
-      markFirestoreQuotaCooldown();
-    }
     if (isPermissionDeniedError(err)) {
       handleFirestoreError(err, OperationType.UPDATE, path);
     }
@@ -1453,7 +1423,7 @@ export function watchArcadeRoomSummary(
   onSummary: (summary: ArcadeRoomTurnSummary) => void
 ): Unsubscribe {
   const cleanCode = sanitizeArcadeRoomCode(code);
-  if (!cleanCode || !auth.currentUser?.uid || isFirestoreQuotaCooldownActive()) return () => {};
+  if (!cleanCode || !auth.currentUser?.uid) return () => {};
   const roomRef = doc(db, ARCADE_ROOMS_COLLECTION, cleanCode);
   return onSnapshot(
     roomRef,
@@ -1473,10 +1443,6 @@ export function watchArcadeRoomSummary(
         opponentName: oppName || null
       });
     },
-    (err) => {
-      if (isFirestoreQuotaError(err)) {
-        markFirestoreQuotaCooldown();
-      }
-    }
+    () => {}
   );
 }

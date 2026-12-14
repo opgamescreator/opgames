@@ -16,14 +16,11 @@ import {
 } from 'firebase/firestore';
 import {
   auth,
-  clearFirestoreQuotaCooldown,
   db,
   formatFriendlyFirestoreError,
   handleFirestoreError,
   isFirestoreNetworkOrOfflineError,
-  isFirestoreQuotaCooldownActive,
   isFirestoreQuotaError,
-  markFirestoreQuotaCooldown,
   OperationType,
   withFirestoreNetworkRecovery
 } from './firebase';
@@ -369,9 +366,6 @@ export async function syncMyChatProfile(params: {
   if (!auth.currentUser || auth.currentUser.uid !== params.uid) {
     return null;
   }
-  if (isFirestoreQuotaCooldownActive()) {
-    return null;
-  }
 
   const uid = params.uid;
   const path = `${CHAT_PROFILES_COLLECTION}/${uid}`;
@@ -468,7 +462,6 @@ export async function syncMyChatProfile(params: {
     };
   } catch (err) {
     if (isFirestoreQuotaError(err)) {
-      markFirestoreQuotaCooldown();
       return null;
     }
     if (isPermissionDeniedError(err)) {
@@ -480,7 +473,7 @@ export async function syncMyChatProfile(params: {
 }
 
 export async function setMyChatOffline(uid: string): Promise<void> {
-  if (!auth.currentUser || auth.currentUser.uid !== uid || isFirestoreQuotaCooldownActive()) return;
+  if (!auth.currentUser || auth.currentUser.uid !== uid) return;
   const ref = doc(db, CHAT_PROFILES_COLLECTION, uid);
   try {
     await updateDoc(ref, {
@@ -510,9 +503,6 @@ export async function fetchDiscoverableProfilesCached(
     cachedDirectoryProfiles.length > 0 &&
     Date.now() - cachedDirectoryFetchedAt < DIRECTORY_CACHE_TTL_MS
   ) {
-    return cachedDirectoryProfiles;
-  }
-  if (isFirestoreQuotaCooldownActive()) {
     return cachedDirectoryProfiles;
   }
   if (!force && inflightDirectoryFetch) {
@@ -582,7 +572,6 @@ export async function fetchDiscoverableProfilesCached(
       return list;
     } catch (err) {
       if (isFirestoreQuotaError(err)) {
-        markFirestoreQuotaCooldown();
         return cachedDirectoryProfiles;
       }
       if (isPermissionDeniedError(err)) {
@@ -672,10 +661,7 @@ export function subscribeMyContacts(
     }
   })();
 
-  if (
-    !isFirestoreQuotaCooldownActive() &&
-    Date.now() - lastFetchedAt >= CONTACTS_CACHE_TTL_MS
-  ) {
+  if (Date.now() - lastFetchedAt >= CONTACTS_CACHE_TTL_MS) {
     const path = `users/${myUid}/contacts`;
     const coll = query(collection(db, 'users', myUid, 'contacts'), limit(50));
     void withFirestoreNetworkRecovery(() => getDocs(coll))
@@ -693,7 +679,6 @@ export function subscribeMyContacts(
       .catch((err) => {
         if (!active) return;
         if (isFirestoreQuotaError(err)) {
-          markFirestoreQuotaCooldown();
           onError?.(new Error(formatFriendlyFirestoreError(err)));
           return;
         }
@@ -762,11 +747,6 @@ export async function addFriendContact(
     notifyContactsUpdated();
   };
 
-  if (isFirestoreQuotaCooldownActive()) {
-    saveLocalContact();
-    return;
-  }
-
   const path = `users/${myUid}/contacts/${target.userId}`;
   const ref = doc(db, 'users', myUid, 'contacts', target.userId);
 
@@ -790,7 +770,6 @@ export async function addFriendContact(
     saveLocalContact();
   } catch (err) {
     if (isFirestoreQuotaError(err)) {
-      markFirestoreQuotaCooldown();
       saveLocalContact();
       return;
     }
@@ -820,14 +799,12 @@ export async function removeFriendContact(myUid: string, contactUid: string): Pr
       window.dispatchEvent(new CustomEvent(CONTACTS_CHANGED_EVENT, { detail: { uid: myUid } }));
     } catch {}
   }
-  if (isFirestoreQuotaCooldownActive()) return;
   const path = `users/${myUid}/contacts/${contactUid}`;
   const ref = doc(db, 'users', myUid, 'contacts', contactUid);
   try {
     await deleteDoc(ref);
   } catch (err) {
     if (isFirestoreQuotaError(err)) {
-      markFirestoreQuotaCooldown();
       return;
     }
     if (isPermissionDeniedError(err)) {
@@ -862,7 +839,7 @@ export async function findChatProfileByCodeOrUid(
   if (fromDirectory) return fromDirectory;
 
   // Try refreshing directory once if lookup didn't hit local list
-  if (auth.currentUser && !isFirestoreQuotaCooldownActive()) {
+  if (auth.currentUser) {
     try {
       const freshDir = await fetchDiscoverableProfilesCached(true);
       const fromFresh = matchInList(freshDir);
@@ -870,7 +847,7 @@ export async function findChatProfileByCodeOrUid(
     } catch {}
   }
 
-  if (/^[a-zA-Z0-9_-]{12,128}$/.test(clean) && auth.currentUser && !isFirestoreQuotaCooldownActive()) {
+  if (/^[a-zA-Z0-9_-]{12,128}$/.test(clean) && auth.currentUser) {
     const path = `${CHAT_PROFILES_COLLECTION}/${clean}`;
     try {
       const snap = await getDoc(doc(db, CHAT_PROFILES_COLLECTION, clean));
@@ -878,9 +855,7 @@ export async function findChatProfileByCodeOrUid(
         return snap.data() as ChatProfile;
       }
     } catch (err) {
-      if (isFirestoreQuotaError(err)) {
-        markFirestoreQuotaCooldown();
-      } else if (isPermissionDeniedError(err)) {
+      if (isPermissionDeniedError(err) && !isFirestoreQuotaError(err)) {
         handleFirestoreError(err, OperationType.GET, path);
       }
     }
@@ -932,7 +907,7 @@ export async function fetchMyChatThreadsOnce(myUid: string): Promise<ChatThread[
     }
   } catch {}
 
-  if (hydratedRecently || isFirestoreQuotaCooldownActive()) {
+  if (hydratedRecently) {
     return cachedThreads;
   }
 
@@ -954,10 +929,7 @@ export async function fetchMyChatThreadsOnce(myUid: string): Promise<ChatThread[
       window.sessionStorage?.setItem(tsKey, String(Date.now()));
     } catch {}
     return list;
-  } catch (err) {
-    if (isFirestoreQuotaError(err)) {
-      markFirestoreQuotaCooldown();
-    }
+  } catch {
     return cachedThreads;
   }
 }
@@ -981,7 +953,7 @@ export async function fetchMyGroupChatsOnce(myUid: string): Promise<GroupChat[]>
     }
   } catch {}
 
-  if (hydratedRecently || isFirestoreQuotaCooldownActive()) {
+  if (hydratedRecently) {
     return cachedGroups;
   }
 
@@ -1003,10 +975,7 @@ export async function fetchMyGroupChatsOnce(myUid: string): Promise<GroupChat[]>
       window.sessionStorage?.setItem(tsKey, String(Date.now()));
     } catch {}
     return list;
-  } catch (err) {
-    if (isFirestoreQuotaError(err)) {
-      markFirestoreQuotaCooldown();
-    }
+  } catch {
     return cachedGroups;
   }
 }
@@ -1029,9 +998,6 @@ export function subscribeMyChatThreads(
     }
     onUpdate(cachedThreads);
   }
-  if (isFirestoreQuotaCooldownActive()) {
-    return () => {};
-  }
 
   const q = query(
     collection(db, CHAT_THREADS_COLLECTION),
@@ -1053,7 +1019,6 @@ export function subscribeMyChatThreads(
     },
     (err) => {
       if (isFirestoreQuotaError(err)) {
-        markFirestoreQuotaCooldown();
         return;
       }
       if (isPermissionDeniedError(err)) {
@@ -1131,7 +1096,7 @@ export function subscribeThreadMessages(
   };
 
   const attachFirestoreListener = () => {
-    if (disposed || isFirestoreQuotaCooldownActive() || unsubFs) return;
+    if (disposed || unsubFs) return;
     const path = `${CHAT_THREADS_COLLECTION}/${threadId}/messages`;
     const q = query(
       collection(db, CHAT_THREADS_COLLECTION, threadId, 'messages'),
@@ -1147,7 +1112,6 @@ export function subscribeThreadMessages(
       },
       (err) => {
         if (isFirestoreQuotaError(err)) {
-          markFirestoreQuotaCooldown();
           startServerPoll();
           return;
         }
@@ -1172,8 +1136,7 @@ export function subscribeThreadMessages(
           // One-time historical hydration from Firestore ONLY if both relay & local cache are empty
           if (
             list.length === 0 &&
-            readLocalCache<ChatMessage[]>(cacheKey, []).length === 0 &&
-            !isFirestoreQuotaCooldownActive()
+            readLocalCache<ChatMessage[]>(cacheKey, []).length === 0
           ) {
             const q = query(
               collection(db, CHAT_THREADS_COLLECTION, threadId, 'messages'),
@@ -1221,7 +1184,6 @@ export async function openOrCreateDirectThread(params: {
   const meta = getCanonicalThreadMeta(myProfile.userId, targetProfile.userId);
   if (
     knownExistingThreads.has(meta.threadId) ||
-    isFirestoreQuotaCooldownActive() ||
     (await checkSameOriginServerSupported(false))
   ) {
     return meta.threadId;
@@ -1257,7 +1219,6 @@ export async function openOrCreateDirectThread(params: {
     return meta.threadId;
   } catch (err) {
     if (isFirestoreQuotaError(err)) {
-      markFirestoreQuotaCooldown();
       return meta.threadId;
     }
     if (isFirestoreNetworkOrOfflineError(err) || isPermissionDeniedError(err)) {
@@ -1414,7 +1375,6 @@ export async function sendDirectMessage(params: {
       await commitWithExistenceCheck();
     }
 
-    clearFirestoreQuotaCooldown();
     appendCachedThreadMessage(meta.threadId, {
       id: messageId,
       threadId: meta.threadId,
@@ -1428,7 +1388,6 @@ export async function sendDirectMessage(params: {
     return messageId;
   } catch (err) {
     if (isFirestoreQuotaError(err)) {
-      markFirestoreQuotaCooldown();
       if (await resolveSameOriginRelayActive()) {
         return await sendViaServer();
       }
@@ -1537,7 +1496,6 @@ export async function createGroupChat(params: {
 
   try {
     await withFirestoreNetworkRecovery(() => setDoc(groupRef, payload));
-    clearFirestoreQuotaCooldown();
     knownExistingGroups.add(groupId);
     void createViaServer(groupId).catch(() => {});
     return {
@@ -1547,7 +1505,6 @@ export async function createGroupChat(params: {
     };
   } catch (err) {
     if (isFirestoreQuotaError(err)) {
-      markFirestoreQuotaCooldown();
       return await createViaServer();
     }
     if (isFirestoreNetworkOrOfflineError(err) || isPermissionDeniedError(err)) {
@@ -1580,9 +1537,6 @@ export function subscribeMyGroupChats(
     }
     onUpdate(cachedGroups);
   }
-  if (isFirestoreQuotaCooldownActive()) {
-    return () => {};
-  }
 
   const q = query(
     collection(db, GROUP_CHATS_COLLECTION),
@@ -1604,7 +1558,6 @@ export function subscribeMyGroupChats(
     },
     (err) => {
       if (isFirestoreQuotaError(err)) {
-        markFirestoreQuotaCooldown();
         return;
       }
       if (isPermissionDeniedError(err)) {
@@ -1678,7 +1631,7 @@ export function subscribeGroupMessages(
   };
 
   const attachFirestoreListener = () => {
-    if (disposed || groupId.startsWith('grp_srv_') || isFirestoreQuotaCooldownActive() || unsubFs) {
+    if (disposed || groupId.startsWith('grp_srv_') || unsubFs) {
       return;
     }
     const path = `${GROUP_CHATS_COLLECTION}/${groupId}/messages`;
@@ -1696,7 +1649,6 @@ export function subscribeGroupMessages(
       },
       (err) => {
         if (isFirestoreQuotaError(err)) {
-          markFirestoreQuotaCooldown();
           startGroupServerPoll();
           return;
         }
@@ -1721,8 +1673,7 @@ export function subscribeGroupMessages(
           if (
             list.length === 0 &&
             !groupId.startsWith('grp_srv_') &&
-            readLocalCache<GroupMessage[]>(cacheKey, []).length === 0 &&
-            !isFirestoreQuotaCooldownActive()
+            readLocalCache<GroupMessage[]>(cacheKey, []).length === 0
           ) {
             const q = query(
               collection(db, GROUP_CHATS_COLLECTION, groupId, 'messages'),
@@ -1909,7 +1860,6 @@ export async function sendGroupMessageWithResolution(params: {
       return await commitCreateGroupAndMessage();
     }
     await withFirestoreNetworkRecovery(() => commitBatchWithMemberUids(params.memberUids));
-    clearFirestoreQuotaCooldown();
     knownExistingGroups.add(targetGroupId);
     appendCachedGroupMessage(targetGroupId, {
       id: messageId,
@@ -1928,7 +1878,6 @@ export async function sendGroupMessageWithResolution(params: {
     return { messageId, resolvedGroupId: targetGroupId };
   } catch (err) {
     if (isFirestoreQuotaError(err)) {
-      markFirestoreQuotaCooldown();
       if (await resolveSameOriginRelayActive()) {
         return await sendViaServer();
       }
@@ -1949,7 +1898,6 @@ export async function sendGroupMessageWithResolution(params: {
         }
       } catch (retryErr) {
         if (isFirestoreQuotaError(retryErr)) {
-          markFirestoreQuotaCooldown();
           if (await resolveSameOriginRelayActive()) {
             return await sendViaServer();
           }
@@ -2036,7 +1984,6 @@ export async function addMembersToGroupChat(
     return members;
   } catch (err) {
     if (isFirestoreQuotaError(err)) {
-      markFirestoreQuotaCooldown();
       return await addServerGroupMembers(groupId, newMembers, actorName);
     }
     if (isFirestoreNetworkOrOfflineError(err) || isPermissionDeniedError(err)) {
@@ -2090,7 +2037,6 @@ export async function removeMemberFromGroupChat(
     });
   } catch (err) {
     if (isFirestoreQuotaError(err)) {
-      markFirestoreQuotaCooldown();
       await removeServerGroupMember(groupId, targetUid);
       return;
     }
@@ -2140,7 +2086,6 @@ export async function renameGroupChat(
     });
   } catch (err) {
     if (isFirestoreQuotaError(err)) {
-      markFirestoreQuotaCooldown();
       await renameServerGroupChat(groupId, cleanName, cleanEmoji);
       return;
     }

@@ -42,10 +42,7 @@ import { useCall } from '../context/CallContext';
 import {
   auth,
   formatFriendlyFirestoreError,
-  isFirestorePermissionError,
-  isFirestoreQuotaCooldownActive,
-  isFirestoreQuotaError,
-  markFirestoreQuotaCooldown
+  isFirestorePermissionError
 } from '../services/firebase';
 import { AVATAR_PRESETS } from '../services/cloudSaveService';
 import { isProfileOnlineNow } from '../services/chatService';
@@ -617,20 +614,6 @@ export const MultiplayerArcadeView: React.FC<MultiplayerArcadeViewProps> = ({ ac
       setConnStatus('connecting');
       activeTransportRef.current = 'firestore';
 
-      if (isFirestoreQuotaCooldownActive() && canUseSameOriginServer()) {
-        const supported = await checkSameOriginServerSupported(false);
-        if (supported && roomOpSeqRef.current === opSeq) {
-          connectAndSendWs({
-            type: 'room:create',
-            gameType: targetGame,
-            playerId,
-            playerName: playerName.trim() || 'Player',
-            preferredSeat: seatPref
-          });
-          return;
-        }
-      }
-
       try {
         const { code, uid } = await createFirestoreArcadeRoom({
           gameType: targetGame,
@@ -644,9 +627,6 @@ export const MultiplayerArcadeView: React.FC<MultiplayerArcadeViewProps> = ({ ac
         startFirestoreSub(code, uid);
       } catch (err) {
         if (roomOpSeqRef.current !== opSeq) return;
-        if (isFirestoreQuotaError(err) || isFirestoreQuotaCooldownActive()) {
-          markFirestoreQuotaCooldown();
-        }
         if (!(err instanceof ArcadeAuthRequiredError)) {
           const supported = await checkSameOriginServerSupported(false);
           if (supported && roomOpSeqRef.current === opSeq) {
@@ -684,19 +664,6 @@ export const MultiplayerArcadeView: React.FC<MultiplayerArcadeViewProps> = ({ ac
       setConnStatus('connecting');
       activeTransportRef.current = 'firestore';
 
-      if (isFirestoreQuotaCooldownActive() && canUseSameOriginServer()) {
-        const supported = await checkSameOriginServerSupported(false);
-        if (supported && roomOpSeqRef.current === opSeq) {
-          connectAndSendWs({
-            type: 'room:join',
-            code: cleanCode,
-            playerId,
-            playerName: playerName.trim() || 'Player'
-          });
-          return;
-        }
-      }
-
       try {
         const { code, uid, payload } = await joinFirestoreArcadeRoom({
           code: cleanCode,
@@ -710,9 +677,6 @@ export const MultiplayerArcadeView: React.FC<MultiplayerArcadeViewProps> = ({ ac
         startFirestoreSub(code, uid);
       } catch (err) {
         if (roomOpSeqRef.current !== opSeq) return;
-        if (isFirestoreQuotaError(err) || isFirestoreQuotaCooldownActive()) {
-          markFirestoreQuotaCooldown();
-        }
         if (!(err instanceof ArcadeAuthRequiredError)) {
           const supported = await checkSameOriginServerSupported(false);
           if (supported && roomOpSeqRef.current === opSeq) {
@@ -746,7 +710,7 @@ export const MultiplayerArcadeView: React.FC<MultiplayerArcadeViewProps> = ({ ac
         const supported = await checkSameOriginServerSupported(false);
         if (supported) {
           const serverProbe = await checkServerArcadeRoomExists(cleanCode);
-          if (serverProbe.exists || isFirestoreQuotaCooldownActive()) {
+          if (serverProbe.exists) {
             connectAndSendWs(
               {
                 type: 'room:join',

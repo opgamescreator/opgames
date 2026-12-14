@@ -7,13 +7,7 @@ import React, {
   useRef,
   useState
 } from 'react';
-import {
-  auth,
-  ensureFirestoreNetwork,
-  isFirestoreQuotaCooldownActive,
-  isFirestoreQuotaError,
-  markFirestoreQuotaCooldown
-} from '../services/firebase';
+import { auth } from '../services/firebase';
 import { useAuth } from './AuthContext';
 import {
   ChatProfile,
@@ -499,11 +493,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
       return;
     }
 
-    const handleSubError = (err: unknown) => {
-      if (isFirestoreQuotaError(err)) {
-        markFirestoreQuotaCooldown();
-      }
-    };
+    const handleSubError = () => {};
 
     const cached = getCachedDirectoryProfiles();
     if (cached.length > 0 && firestoreDirectoryRef.current.length === 0) {

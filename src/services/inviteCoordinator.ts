@@ -1,13 +1,9 @@
 import { doc, getDoc } from 'firebase/firestore';
 import {
   auth,
-  clearFirestoreQuotaCooldown,
   db,
   formatFriendlyFirestoreError,
   isFirestorePermissionError,
-  isFirestoreQuotaCooldownActive,
-  isFirestoreQuotaError,
-  markFirestoreQuotaCooldown,
   waitForAuthReady
 } from './firebase';
 import {
@@ -213,7 +209,7 @@ export async function sendGameInviteWithRoom(params: {
       (canUseSameOriginServer() && (await checkSameOriginServerSupported(true)));
     if (!supported) {
       if (reasonErr) throw reasonErr;
-      throw new Error('Daily cloud database quota reached — same-origin server relay is unavailable on this host.');
+      throw new Error('Live multiplayer relay is temporarily unavailable — please try again.');
     }
 
     let serverCode = '';
@@ -349,11 +345,7 @@ export async function sendGameInviteWithRoom(params: {
           if (snap.exists() && isRoomJoinableForInvite(snap.data() as Record<string, unknown>, params.gameKind, params.gameType)) {
             roomCode = candidateCode;
           }
-        } catch (probeErr) {
-          if (isFirestoreQuotaError(probeErr)) {
-            markFirestoreQuotaCooldown();
-            throw probeErr;
-          }
+        } catch {
           // Fallback cleanly to allocating a fresh room below
         }
       }
@@ -396,7 +388,7 @@ export async function sendGameInviteWithRoom(params: {
         roomCode
       });
 
-      if (params.alsoSendDirectChatNotice && !isFirestoreQuotaCooldownActive()) {
+      if (params.alsoSendDirectChatNotice) {
         void sendDirectMessage({
           myProfile: {
             userId: activeUid,
@@ -413,8 +405,6 @@ export async function sendGameInviteWithRoom(params: {
         }).catch(() => {});
       }
 
-      clearFirestoreQuotaCooldown();
-
       return {
         ok: true,
         roomCode,
@@ -425,9 +415,6 @@ export async function sendGameInviteWithRoom(params: {
         message: `Invited ${params.target.displayName} to ${params.gameTitle} (Room ${roomCode}).`
       };
     } catch (innerErr) {
-      if (isFirestoreQuotaError(innerErr)) {
-        markFirestoreQuotaCooldown();
-      }
       const isAuthErr =
         innerErr instanceof ChessAuthRequiredError ||
         innerErr instanceof ArcadeAuthRequiredError ||
@@ -532,7 +519,7 @@ export async function sendGroupGameInvite(params: {
     const sendGroupViaServerRelay = async (reasonErr?: unknown): Promise<CoordinatedInviteResult> => {
       if (!serverSupported) {
         if (reasonErr) throw reasonErr;
-        throw new Error('Daily cloud database quota reached — same-origin server relay is unavailable on this host.');
+        throw new Error('Live multiplayer relay is temporarily unavailable — please try again.');
       }
 
       if (params.gameKind === 'chess') {
@@ -693,7 +680,6 @@ export async function sendGroupGameInvite(params: {
 
       const anyDirectInviteSent = inviteResults.some((res) => res.status === 'fulfilled');
       if (groupMsgRes || anyDirectInviteSent) {
-        clearFirestoreQuotaCooldown();
         return {
           ok: true,
           roomCode,
@@ -721,9 +707,6 @@ export async function sendGroupGameInvite(params: {
         message: `Room ${roomCode} is open, but could not post to the group — copy the room link to share it!`
       };
     } catch (innerErr) {
-      if (isFirestoreQuotaError(innerErr)) {
-        markFirestoreQuotaCooldown();
-      }
       const isAuthErr =
         innerErr instanceof ChessAuthRequiredError ||
         innerErr instanceof ArcadeAuthRequiredError ||

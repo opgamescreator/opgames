@@ -1,5 +1,5 @@
 import { Game } from '../types/game';
-import { auth, isFirestoreQuotaCooldownActive } from './firebase';
+import { auth } from './firebase';
 import { GameSave, saveGameSlotWithStatus } from './cloudSaveService';
 
 export const MISSION_GAME_ID = 'opgames44';
@@ -289,7 +289,7 @@ export async function persistMissionsState(
   };
   writeLocalMissionsState(userId, cleanState);
 
-  if (!auth.currentUser || auth.currentUser.uid !== userId || isFirestoreQuotaCooldownActive()) {
+  if (!auth.currentUser || auth.currentUser.uid !== userId) {
     return { cloudSynced: false };
   }
 
@@ -309,7 +309,7 @@ export async function persistMissionsState(
   }
 
   const pushToCloud = async (): Promise<boolean> => {
-    if (!auth.currentUser || auth.currentUser.uid !== userId || isFirestoreQuotaCooldownActive()) {
+    if (!auth.currentUser || auth.currentUser.uid !== userId) {
       return false;
     }
     try {

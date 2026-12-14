@@ -17,11 +17,7 @@ import { clampUtf8Bytes } from '../utils/teamModes';
 import {
   auth,
   db,
-  formatFriendlyFirestoreError,
   handleFirestoreError,
-  isFirestoreQuotaCooldownActive,
-  isFirestoreQuotaError,
-  markFirestoreQuotaCooldown,
   OperationType
 } from './firebase';
 
@@ -251,7 +247,7 @@ export function subscribeIncomingCalls(
   onUpdate: (sessions: CallSessionDoc[]) => void,
   onError?: (err: Error) => void
 ): () => void {
-  if (!auth.currentUser || auth.currentUser.uid !== myUid || isFirestoreQuotaCooldownActive()) {
+  if (!auth.currentUser || auth.currentUser.uid !== myUid) {
     onUpdate([]);
     return () => {};
   }
@@ -272,11 +268,6 @@ export function subscribeIncomingCalls(
       onUpdate(items);
     },
     (err) => {
-      if (isFirestoreQuotaError(err)) {
-        markFirestoreQuotaCooldown();
-        onError?.(new Error(formatFriendlyFirestoreError(err)));
-        return;
-      }
       if (isPermissionDeniedError(err)) {
         try {
           handleFirestoreError(err, OperationType.LIST, path);
@@ -386,7 +377,7 @@ export async function startOrJoinGroupCallRoom(params: {
   if (!myUid || myUid !== params.starterUid) {
     throw new Error('Sign in with Firebase to start or join a group call.');
   }
-  if (params.groupId.startsWith('grp_srv_') || isFirestoreQuotaCooldownActive()) {
+  if (params.groupId.startsWith('grp_srv_')) {
     throw new Error('Group voice/video calls require cloud sync, which is currently in live relay mode.');
   }
 
@@ -578,7 +569,7 @@ export function subscribeGroupCallRoom(
   onUpdate: (room: GroupCallDoc | null) => void,
   onError?: (err: Error) => void
 ): () => void {
-  if (!auth.currentUser?.uid || !groupId || groupId.startsWith('grp_srv_') || isFirestoreQuotaCooldownActive()) {
+  if (!auth.currentUser?.uid || !groupId || groupId.startsWith('grp_srv_')) {
     onUpdate(null);
     return () => {};
   }
@@ -588,10 +579,6 @@ export function subscribeGroupCallRoom(
       onUpdate(snap.exists() ? (snap.data() as GroupCallDoc) : null);
     },
     (err) => {
-      if (isFirestoreQuotaError(err)) {
-        markFirestoreQuotaCooldown();
-        return;
-      }
       if (isPermissionDeniedError(err)) {
         onUpdate(null);
         return;
@@ -611,8 +598,7 @@ export function subscribeGroupCallParticipants(
     !auth.currentUser ||
     auth.currentUser.uid !== myUid ||
     !groupId ||
-    groupId.startsWith('grp_srv_') ||
-    isFirestoreQuotaCooldownActive()
+    groupId.startsWith('grp_srv_')
   ) {
     onUpdate([]);
     return () => {};
@@ -633,10 +619,6 @@ export function subscribeGroupCallParticipants(
       onUpdate(list);
     },
     (err) => {
-      if (isFirestoreQuotaError(err)) {
-        markFirestoreQuotaCooldown();
-        return;
-      }
       if (isPermissionDeniedError(err)) {
         onUpdate([]);
         return;
@@ -659,8 +641,7 @@ export async function fetchGroupCallStatusOnce(
     !auth.currentUser ||
     auth.currentUser.uid !== myUid ||
     !groupId ||
-    groupId.startsWith('grp_srv_') ||
-    isFirestoreQuotaCooldownActive()
+    groupId.startsWith('grp_srv_')
   ) {
     return { room: null, participants: [] };
   }
@@ -689,10 +670,7 @@ export async function fetchGroupCallStatusOnce(
     }
     groupCallCheckCache.set(groupId, { fetchedAt: Date.now(), room, parts });
     return { room, participants: parts };
-  } catch (err) {
-    if (isFirestoreQuotaError(err)) {
-      markFirestoreQuotaCooldown();
-    }
+  } catch {
     return { room: null, participants: [] };
   }
 }
@@ -707,8 +685,7 @@ export function subscribeIncomingGroupSignals(
     !auth.currentUser ||
     auth.currentUser.uid !== myUid ||
     !groupId ||
-    groupId.startsWith('grp_srv_') ||
-    isFirestoreQuotaCooldownActive()
+    groupId.startsWith('grp_srv_')
   ) {
     return () => {};
   }
@@ -728,10 +705,6 @@ export function subscribeIncomingGroupSignals(
       });
     },
     (err) => {
-      if (isFirestoreQuotaError(err)) {
-        markFirestoreQuotaCooldown();
-        return;
-      }
       if (isPermissionDeniedError(err)) {
         return;
       }

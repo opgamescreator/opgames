@@ -17,7 +17,6 @@ import {
   db,
   formatFriendlyFirestoreError,
   handleFirestoreError,
-  isFirestoreQuotaCooldownActive,
   isFirestoreQuotaError,
   OperationType
 } from './firebase';
@@ -456,9 +455,6 @@ export async function fetchLeaderboardProfilesCached(
   if (!force && cachedLbProfiles.length > 0 && Date.now() - cachedLbProfilesAt < LEADERBOARD_CACHE_TTL_MS) {
     return cachedLbProfiles;
   }
-  if (isFirestoreQuotaCooldownActive()) {
-    return cachedLbProfiles;
-  }
   const q = query(
     collection(db, LEADERBOARD_PROFILES_COLLECTION),
     where('isListed', '==', true),
@@ -490,9 +486,6 @@ export async function fetchRecentMatchRecordsCached(
   force = false
 ): Promise<MatchRecordDoc[]> {
   if (!force && cachedMatchRecords.length > 0 && Date.now() - cachedMatchRecordsAt < LEADERBOARD_CACHE_TTL_MS) {
-    return cachedMatchRecords;
-  }
-  if (isFirestoreQuotaCooldownActive()) {
     return cachedMatchRecords;
   }
   const q = query(

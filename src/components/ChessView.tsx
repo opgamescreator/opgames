@@ -44,10 +44,7 @@ import { useCall } from '../context/CallContext';
 import {
   auth,
   formatFriendlyFirestoreError,
-  isFirestorePermissionError,
-  isFirestoreQuotaCooldownActive,
-  isFirestoreQuotaError,
-  markFirestoreQuotaCooldown
+  isFirestorePermissionError
 } from '../services/firebase';
 import { AVATAR_PRESETS } from '../services/cloudSaveService';
 import { isProfileOnlineNow } from '../services/chatService';
@@ -1222,20 +1219,6 @@ export const ChessView: React.FC<ChessViewProps> = ({ activeTheme }) => {
     setWsStatus('connecting');
     activeTransportRef.current = 'firestore';
 
-    if (isFirestoreQuotaCooldownActive() && canUseSameOriginServer()) {
-      const supported = await checkSameOriginServerSupported(false);
-      if (supported && roomOpSeqRef.current === opSeq) {
-        connectAndSendWs({
-          type: 'room:create',
-          playerId,
-          playerName: playerName.trim() || 'Player',
-          preferredColor: sidePref,
-          timeControlId
-        });
-        return;
-      }
-    }
-
     try {
       const { code, uid } = await createFirestoreChessRoom({
         playerId,
@@ -1249,9 +1232,6 @@ export const ChessView: React.FC<ChessViewProps> = ({ activeTheme }) => {
       startFirestoreRoomSubscription(code, uid);
     } catch (err) {
       if (roomOpSeqRef.current !== opSeq) return;
-      if (isFirestoreQuotaError(err) || isFirestoreQuotaCooldownActive()) {
-        markFirestoreQuotaCooldown();
-      }
       if (!(err instanceof ChessAuthRequiredError)) {
         const supported = await checkSameOriginServerSupported(false);
         if (supported && roomOpSeqRef.current === opSeq) {
@@ -1298,19 +1278,6 @@ export const ChessView: React.FC<ChessViewProps> = ({ activeTheme }) => {
       setWsStatus('connecting');
       activeTransportRef.current = 'firestore';
 
-      if (isFirestoreQuotaCooldownActive() && canUseSameOriginServer()) {
-        const supported = await checkSameOriginServerSupported(false);
-        if (supported && roomOpSeqRef.current === opSeq) {
-          connectAndSendWs({
-            type: 'room:join',
-            code: cleanCode,
-            playerId,
-            playerName: playerName.trim() || 'Player'
-          });
-          return;
-        }
-      }
-
       try {
         const { code, uid, payload } = await joinFirestoreChessRoom({
           code: cleanCode,
@@ -1324,9 +1291,6 @@ export const ChessView: React.FC<ChessViewProps> = ({ activeTheme }) => {
         startFirestoreRoomSubscription(code, uid);
       } catch (err) {
         if (roomOpSeqRef.current !== opSeq) return;
-        if (isFirestoreQuotaError(err) || isFirestoreQuotaCooldownActive()) {
-          markFirestoreQuotaCooldown();
-        }
         if (!(err instanceof ChessAuthRequiredError)) {
           const supported = await checkSameOriginServerSupported(false);
           if (supported && roomOpSeqRef.current === opSeq) {
@@ -1371,7 +1335,7 @@ export const ChessView: React.FC<ChessViewProps> = ({ activeTheme }) => {
         const supported = await checkSameOriginServerSupported(false);
         if (supported) {
           const serverProbe = await checkServerChessRoomExists(cleanCode);
-          if (serverProbe.exists || isFirestoreQuotaCooldownActive()) {
+          if (serverProbe.exists) {
             connectAndSendWs(
               {
                 type: 'room:join',
