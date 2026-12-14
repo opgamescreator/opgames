@@ -29,6 +29,11 @@ import {
   EXTRA_PACK_GAMES,
   EXTRA_UNLIMITED_GAMES
 } from '../data/krillionExtraGames';
+import {
+  REAL_ARCHIVE_GAMES,
+  REAL_UNLIMITED_GAMES
+} from '../data/krillionRealGames';
+import { REAL_PACK_GAMES } from '../data/krillionRealPackGames';
 import { KrillionDescentEngine } from '../utils/krillionEngine';
 import { krillionAudio } from '../utils/krillionAudio';
 import { resolveAssetUrl } from '../services/gamesStore';
@@ -200,7 +205,9 @@ export const KrillionGame: React.FC = () => {
       );
     }
     list.push(...EXTRA_UNLIMITED_GAMES);
+    list.push(...REAL_UNLIMITED_GAMES);
     list.push(...EXTRA_ARCHIVE_GAMES);
+    list.push(...REAL_ARCHIVE_GAMES);
     if (bank?.movies) {
       bank.movies.forEach(g =>
         list.push({
@@ -235,6 +242,7 @@ export const KrillionGame: React.FC = () => {
       );
     }
     list.push(...EXTRA_PACK_GAMES);
+    list.push(...REAL_PACK_GAMES);
     if (bank?.lexicon) {
       bank.lexicon.forEach(g =>
         list.push({
@@ -1280,7 +1288,7 @@ export const KrillionGame: React.FC = () => {
                     <button
                       type="button"
                       className="kr-menu-tile"
-                      aria-current={activeGame && ['movies', 'sports', 'geography', 'lexicon'].includes(activeGame.mode) ? 'page' : undefined}
+                      aria-current={activeGame && ['movies', 'sports', 'geography'].includes(activeGame.mode) ? 'page' : undefined}
                       onClick={() => setModal('packs')}
                     >
                       <span className="text-[22px]">🎬</span>
@@ -1392,7 +1400,7 @@ export const KrillionGame: React.FC = () => {
               {/* THEMED PACKS */}
               {modal === 'packs' && (
                 <div className="flex flex-col gap-4">
-                  {(['movies', 'sports', 'geography', 'lexicon'] as KrillionModeId[]).map(packId => {
+                  {(['movies', 'sports', 'geography'] as KrillionModeId[]).map(packId => {
                     const meta = PACK_META[packId];
                     const packGames = allGames.filter(g => g.mode === packId);
                     const limit = packShowLimit[packId] || 24;
@@ -1457,7 +1465,7 @@ export const KrillionGame: React.FC = () => {
               {modal === 'library' && (
                 <div className="flex flex-col gap-3">
                   <div className="flex flex-wrap gap-1.5">
-                    {(['all', 'daily', 'unlimited', 'archive', 'movies', 'sports', 'geography', 'lexicon'] as const).map(f => (
+                    {(['all', 'daily', 'unlimited', 'archive', 'movies', 'sports', 'geography'] as const).map(f => (
                       <button
                         key={f}
                         type="button"

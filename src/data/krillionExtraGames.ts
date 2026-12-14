@@ -150,11 +150,13 @@ export const EXTRA_ARCHIVE_GAMES: KrillionGameSet[] = [
         ]
       },
       {
-        text: 'Name a word that reads the exact same upside-down on a calculator',
+        text: 'Name a famous ship or vessel from history or fiction',
         a: [
-          ['HELLO', 'p'], ['BOOBS', 't'], ['SHOE', 's'], ['BOSS', 's'], ['SHELL', 's'], ['LOL', 's'], ['BELL', 's'],
-          ['GIGGLE', 'r'], ['IGLOO', 'r'], ['OBOE', 'r'], ['GOOSE', 'd'], ['SLEIGH', 'd'],
-          ['GOGGLES', 'k', 'Flip 5379906 upside down on a classic 7-segment LED screen and it grins right back.']
+          ['Titanic', 'p'], ['Mayflower', 'p'], ['Black Pearl', 'p'], ['Santa Maria', 't'],
+          ['USS Enterprise', 't'], ['Millennium Falcon', 's'], ['Lusitania', 's'], ['HMS Beagle', 's'],
+          ['Bismarck', 's'], ['Queen Anne’s Revenge', 'r'], ['Nautilus', 'r'], ['Pequod', 'r'],
+          ['Endurance', 'd'], ['Fram', 'd'], ['Vasa', 'd'],
+          ['Mary Celeste', 'k', 'Found adrift in the Atlantic in 1872 with its cargo untouched and not a single soul aboard.']
         ]
       },
       {
