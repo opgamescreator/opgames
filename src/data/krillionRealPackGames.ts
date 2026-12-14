@@ -95,7 +95,7 @@ export const REAL_PACK_GAMES: KrillionGameSet[] = [
         ['Five Nights at Freddy’s', 't'], ['Uncharted', 't'], ['Mortal Kombat', 's'], ['Tomb Raider', 's'],
         ['Warcraft', 's'], ['Angry Birds', 's'], ['Resident Evil', 's'], ['Gran Turismo', 'r'], ['Silent Hill', 'r'],
         ['Rampage', 'r'], ['Street Fighter', 'd'],
-        ['Clue', 'k', 'Wait—board game! For a true deep-cut video game flick, try 2021’s indie-heart Werewolves Within.']
+        ['Werewolves Within', 'k', 'Josh Ruben’s charming 2021 snowed-in comedy whodunit adapted from Ubisoft’s VR social deduction game.']
       ]
     }
   ]),
@@ -405,12 +405,12 @@ export const REAL_PACK_GAMES: KrillionGameSet[] = [
       ]
     },
     {
-      text: 'Name a movie with a one-word title',
+      text: 'Name a famous animated movie from the 1990s',
       a: [
-        ['Titanic', 'p'], ['Inception', 'p'], ['Avatar', 'p'], ['Jaws', 'p'], ['Frozen', 'p'], ['Up', 'p'],
-        ['Oppenheimer', 't'], ['Interstellar', 't'], ['Barbie', 't'], ['Parasite', 's'], ['Gladiator', 's'], ['Shrek', 's'],
-        ['Alien', 's'], ['Coco', 's'], ['Dune', 's'], ['Whiplash', 'r'], ['Memento', 'r'], ['Her', 'r'], ['Moonlight', 'r'],
-        ['Stalker', 'k', 'Andrei Tarkovsky’s hypnotic 1979 trek into a forbidden Zone where an abandoned room grants deepest hidden wishes.']
+        ['The Lion King', 'p'], ['Toy Story', 'p'], ['Aladdin', 'p'], ['Beauty and the Beast', 'p'], ['Mulan', 't'],
+        ['Tarzan', 't'], ['A Bug’s Life', 's'], ['Hercules', 's'], ['Pocahontas', 's'], ['The Nightmare Before Christmas', 's'],
+        ['Princess Mononoke', 's'], ['The Iron Giant', 'r'], ['Anastasia', 'r'], ['The Prince of Egypt', 'r'], ['Toy Story 2', 'r'],
+        ['Ghost in the Shell', 'k', 'Mamoru Oshii’s rain-soaked 1995 cyberpunk landmark that directly inspired The Matrix.']
       ]
     },
     {
@@ -613,8 +613,8 @@ export const REAL_PACK_GAMES: KrillionGameSet[] = [
         ['Philadelphia Eagles', 'p'], ['Chicago Bears', 'p'], ['Detroit Lions', 'p'], ['Baltimore Ravens', 't'], ['Miami Dolphins', 't'],
         ['Seattle Seahawks', 's'], ['Cincinnati Bengals', 's'], ['Buffalo Bills', 's'], ['Denver Broncos', 's'],
         ['Indianapolis Colts', 's'], ['Carolina Panthers', 's'], ['Jacksonville Jaguars', 's'], ['Atlanta Falcons', 's'],
-        ['Arizona Cardinals', 'r'], ['Los Angeles Rams', 'r'],
-        ['Cleveland Browns', 'k', 'Wait—named after legendary coach Paul Brown, not an animal! Try Seattle Seahawks or Cincinnati Bengals instead.']
+        ['Arizona Cardinals', 'r'], ['Los Angeles Rams', 'r'], ['Tennessee Titans', 'd'],
+        ['Baltimore Colts', 'k', 'Even classic franchises loved animal mascots—from Buffalo’s bison to Denver’s broncos and Jacksonville’s jaguars.']
       ]
     },
     {
@@ -886,8 +886,7 @@ export const REAL_PACK_GAMES: KrillionGameSet[] = [
         ['Wembley', 'p'], ['Camp Nou', 'p'], ['Santiago Bernabeu', 'p'], ['Old Trafford', 't'], ['Anfield', 't'],
         ['San Siro', 's'], ['Allianz Arena', 's'], ['Emirates Stadium', 's'], ['Stamford Bridge', 's'],
         ['Signal Iduna Park', 'r'], ['Parc des Princes', 'r'], ['Stade de France', 'r'], ['Estadio da Luz', 'd'],
-        ['Maracana', 'd'],
-        ['La Bombonera', 'k', 'Wait—South America! For a true European fortress, try Belgrade’s fiery Rajko Mitić “Marakana” tunnel!']
+        ['Rajko Mitić Stadium', 'k', 'Belgrade’s fiery Red Star fortress, famous across Europe for its booming subterranean player tunnel.']
       ]
     },
     {
@@ -957,7 +956,7 @@ export const REAL_PACK_GAMES: KrillionGameSet[] = [
         ['Skiing', 's'], ['Parkour', 's'], ['Rock Climbing', 's'], ['Skydiving', 's'], ['Wakeboarding', 's'],
         ['Base Jumping', 'r'], ['Wingsuit Flying', 'r'], ['Inline Skating', 'r'], ['Freestyle Motocross', 'r'],
         ['Street Luge', 'd'],
-        ['Buzkashi', 'k', 'Wait—Central Asian horseback chaos! For an extreme board fix, try volcano sandboarding down Nicaragua’s Cerro Negro.']
+        ['Volcano Boarding', 'k', 'Hikers haul plywood sleds up Nicaragua’s black-ash Cerro Negro cone and rocket down at 50 mph.']
       ]
     },
     {
@@ -1025,8 +1024,8 @@ export const REAL_PACK_GAMES: KrillionGameSet[] = [
       a: [
         ['Brazil', 'p'], ['Argentina', 'p'], ['Colombia', 'p'], ['Peru', 'p'], ['Chile', 'p'],
         ['Ecuador', 't'], ['Venezuela', 't'], ['Bolivia', 's'], ['Uruguay', 's'], ['Paraguay', 's'],
-        ['Guyana', 'r'], ['Suriname', 'r'],
-        ['French Guiana', 'k', 'Wait—technically an overseas department of France, leaving twelve independent sovereign nations on the continent!']
+        ['Guyana', 'r'],
+        ['Suriname', 'k', 'South America’s smallest sovereign country—famous for pristine Amazon rainforest covering over 90% of its land.']
       ]
     },
     {
@@ -1048,11 +1047,11 @@ export const REAL_PACK_GAMES: KrillionGameSet[] = [
       ]
     },
     {
-      text: 'Name a country whose name starts with P',
+      text: 'Name a country in Europe located on the Mediterranean Sea',
       a: [
-        ['Portugal', 'p'], ['Poland', 'p'], ['Peru', 'p'], ['Pakistan', 'p'], ['Philippines', 't'], ['Panama', 't'],
-        ['Paraguay', 's'], ['Palestine', 's'], ['Papua New Guinea', 'r'], ['Palau', 'r'],
-        ['Principality of Monaco', 'k', 'Wait—just Portugal, Poland, Peru, Pakistan, Philippines, Panama, Paraguay, Papua New Guinea, Palau, and Palestine!']
+        ['Italy', 'p'], ['Spain', 'p'], ['Greece', 'p'], ['France', 'p'], ['Croatia', 't'], ['Monaco', 't'],
+        ['Malta', 's'], ['Cyprus', 's'], ['Albania', 's'], ['Montenegro', 'r'], ['Slovenia', 'r'],
+        ['Bosnia and Herzegovina', 'k', 'Tucked along the Adriatic for barely 20 kilometers around the coastal town of Neum.']
       ]
     },
     {
@@ -1077,11 +1076,11 @@ export const REAL_PACK_GAMES: KrillionGameSet[] = [
 
   makeGame('geography-4', 'geography', 4, 'Geography #4', [
     {
-      text: 'Name a US state that starts with the letter N',
+      text: 'Name a US state famous for red-rock canyons or major deserts',
       a: [
-        ['New York', 'p'], ['New Jersey', 'p'], ['Nevada', 'p'], ['North Carolina', 'p'], ['New Mexico', 't'],
-        ['Nebraska', 't'], ['New Hampshire', 's'], ['North Dakota', 's'],
-        ['Silver State', 'k', 'Eight US states start with N—matching M for the biggest letter group in the Union!']
+        ['Arizona', 'p'], ['Utah', 'p'], ['Nevada', 'p'], ['New Mexico', 't'], ['California', 't'],
+        ['Texas', 's'], ['Colorado', 's'], ['Idaho', 'r'], ['Oregon', 'r'], ['Wyoming', 'r'],
+        ['Alvord Desert', 'k', 'Oregon’s dry playa sits in the rain shadow of Steens Mountain, flat enough for land-speed record attempts!']
       ]
     },
     {
@@ -1309,12 +1308,12 @@ export const REAL_PACK_GAMES: KrillionGameSet[] = [
       ]
     },
     {
-      text: 'Name a country that starts with the letter S',
+      text: 'Name a country in Africa located entirely south of the Equator',
       a: [
-        ['Spain', 'p'], ['Sweden', 'p'], ['Switzerland', 'p'], ['South Africa', 'p'], ['South Korea', 'p'], ['Saudi Arabia', 't'],
-        ['Singapore', 't'], ['Scotland', 's'], ['Sri Lanka', 's'], ['Syria', 's'], ['Serbia', 's'], ['Slovakia', 's'],
-        ['Slovenia', 's'], ['Somalia', 's'], ['Sudan', 's'], ['Senegal', 'r'], ['Suriname', 'r'], ['Seychelles', 'd'],
-        ['San Marino', 'k', 'Perched high atop Mount Titano—claiming to be the oldest surviving sovereign republic on Earth, founded in 301 CE.']
+        ['South Africa', 'p'], ['Madagascar', 't'], ['Botswana', 's'], ['Namibia', 's'], ['Zimbabwe', 's'],
+        ['Angola', 's'], ['Zambia', 's'], ['Mozambique', 's'], ['Tanzania', 's'], ['Malawi', 'r'], ['Lesotho', 'r'],
+        ['Eswatini', 'r'], ['Rwanda', 'r'], ['Burundi', 'r'], ['Comoros', 'd'],
+        ['Kingdom of Lesotho', 'k', 'The only independent state on Earth whose entire territory sits above 1,000 meters in elevation.']
       ]
     },
     {
@@ -1404,12 +1403,12 @@ export const REAL_PACK_GAMES: KrillionGameSet[] = [
 
   makeGame('geography-9', 'geography', 9, 'Geography #9', [
     {
-      text: 'Name a country whose English name ends in "-land"',
+      text: 'Name a famous river in Africa or South America',
       a: [
-        ['Ireland', 'p'], ['Iceland', 'p'], ['Finland', 'p'], ['Switzerland', 'p'], ['Poland', 'p'],
-        ['Thailand', 't'], ['New Zealand', 't'], ['Netherlands', 's'], ['Scotland', 's'], ['England', 's'],
-        ['Greenland', 's'],
-        ['Somaliland', 'k', 'Wait—Iceland, Ireland, Finland, Poland, Switzerland, Thailand, and New Zealand are the seven sovereign “-land” UN nations!']
+        ['Nile', 'p'], ['Amazon', 'p'], ['Congo', 't'], ['Niger', 't'], ['Orinoco', 's'], ['Zambezi', 's'],
+        ['Parana', 's'], ['Limpopo', 'r'], ['Orange River', 'r'], ['Sao Francisco', 'r'], ['Okavango', 'd'],
+        ['Rio Negro', 'd'],
+        ['Okavango Delta', 'k', 'Instead of reaching the sea, Botswana’s Okavango spills out across Kalahari sands into a vast seasonal oasis.']
       ]
     },
     {

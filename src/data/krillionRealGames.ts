@@ -270,8 +270,9 @@ export const REAL_ARCHIVE_GAMES: KrillionGameSet[] = [
       text: 'Name a planet, dwarf planet, or asteroid named after a Roman god',
       a: [
         ['Mars', 'p'], ['Jupiter', 'p'], ['Venus', 'p'], ['Saturn', 'p'], ['Neptune', 'p'], ['Mercury', 't'], ['Pluto', 't'],
-        ['Ceres', 's'], ['Juno', 'r'], ['Vesta', 'r'], ['Pallas', 'd'], ['Flora', 'd'],
-        ['Quirinus', 'k', 'Wait—most inner bodies took Roman deities while Uranus stayed Greek; Ceres still rules the asteroid belt!']
+        ['Ceres', 's'], ['Juno', 'r'], ['Vesta', 'r'], ['Flora', 'd'],
+        ['Sedna', 'd'],
+        ['Orcus', 'k', 'A distant Kuiper Belt plutino named for the Roman god of the underworld and broken oaths.']
       ]
     },
     {
@@ -361,11 +362,12 @@ export const REAL_ARCHIVE_GAMES: KrillionGameSet[] = [
 
   makeGame('archive-139', 'archive', 139, 'Dive #139', [
     {
-      text: 'Name a country that starts and ends with the same letter (in English)',
+      text: 'Name a country in Europe with NO sea coastline (landlocked)',
       a: [
-        ['Australia', 'p'], ['Argentina', 'p'], ['Austria', 'p'], ['Algeria', 't'], ['Andorra', 't'],
-        ['Armenia', 's'], ['Albania', 's'], ['Angola', 's'], ['Antigua and Barbuda', 'r'], ['Saint Vincent and the Grenadines', 'd'],
-        ['Saint Kitts and Nevis', 'k', 'Begins with S and ends with S—one of the rarest letter-bookend pairs among sovereign states.']
+        ['Switzerland', 'p'], ['Austria', 'p'], ['Hungary', 'p'], ['Czechia', 't'], ['Czech Republic', 't'],
+        ['Luxembourg', 's'], ['Slovakia', 's'], ['Serbia', 's'], ['Belarus', 's'], ['Vatican City', 's'],
+        ['Andorra', 'r'], ['San Marino', 'r'], ['Liechtenstein', 'r'], ['Moldova', 'r'], ['North Macedonia', 'd'],
+        ['Kosovo', 'k', 'Double-check every shore—Andorra, San Marino, Liechtenstein, and Kosovo all tuck neatly between land neighbors.']
       ]
     },
     {
@@ -373,8 +375,8 @@ export const REAL_ARCHIVE_GAMES: KrillionGameSet[] = [
       a: [
         ['Toy Story 3', 'p'], ['Inside Out', 'p'], ['Coco', 'p'], ['Finding Dory', 't'], ['Brave', 't'],
         ['Monsters University', 's'], ['Cars 2', 's'], ['Incredibles 2', 's'], ['Toy Story 4', 's'],
-        ['The Good Dinosaur', 'r'], ['Cars 3', 'd'],
-        ['2010–2019 Pixar', 'k', 'Cars 3 quietly snuck out in 2017 between Finding Dory and Coco without nearly as much fanfare.']
+        ['Cars 3', 'r'],
+        ['The Good Dinosaur', 'k', '2015’s lushly animated alternate-history asteroid miss that quietly became Pixar’s lowest-grossing film.']
       ]
     },
     {
@@ -801,7 +803,7 @@ export const REAL_ARCHIVE_GAMES: KrillionGameSet[] = [
       ]
     },
     {
-      text: 'Name a vitamin (letter or common name)',
+      text: 'Name an essential vitamin for the human body',
       a: [
         ['Vitamin C', 'p'], ['Vitamin D', 'p'], ['Vitamin A', 'p'], ['Vitamin B12', 't'], ['Vitamin E', 't'],
         ['Vitamin K', 's'], ['Vitamin B6', 's'], ['Folic Acid', 's'], ['Biotin', 's'], ['Niacin', 'r'], ['Riboflavin', 'r'],
@@ -827,7 +829,7 @@ export const REAL_ARCHIVE_GAMES: KrillionGameSet[] = [
         ['Switzerland', 'p'], ['Belgium', 'p'], ['Japan', 't'], ['Germany', 't'], ['France', 's'],
         ['Italy', 's'], ['Ivory Coast', 's'], ['Ghana', 's'], ['Ecuador', 's'], ['Mexico', 'r'], ['Peru', 'r'],
         ['Venezuela', 'd'], ['Madagascar', 'd'],
-        ['Glashütte', 'k', 'Wait—Switzerland wins watches, though Germany’s Saxon town of Glashütte makes some of the finest mechanical timepieces alive.']
+        ['São Tomé and Príncipe', 'k', 'Tiny volcanic islands in the Gulf of Guinea once nicknamed Chocolate Island for their single-origin cacao.']
       ]
     },
     {
@@ -986,12 +988,11 @@ export const REAL_ARCHIVE_GAMES: KrillionGameSet[] = [
       ]
     },
     {
-      text: 'Name a US state that has only ONE syllable in its name',
+      text: 'Name a US state located in New England',
       a: [
-        ['Maine', 'p'],
-        ['State of Maine', 't'],
-        ['Pine Tree State', 's'],
-        ['ME', 'k', 'Maine is the only US state whose entire name is a single syllable!']
+        ['Massachusetts', 'p'], ['Maine', 'p'], ['Vermont', 'p'], ['New Hampshire', 't'], ['Connecticut', 's'],
+        ['Rhode Island', 's'],
+        ['Ocean State', 'k', 'All six New England states sit snugly in the northeast corner—Maine alone makes up nearly half the region’s land area!']
       ]
     },
     {
@@ -1603,11 +1604,12 @@ export const REAL_UNLIMITED_GAMES: KrillionGameSet[] = [
       ]
     },
     {
-      text: 'Name a US state that starts with the letter M',
+      text: 'Name a US state that borders the Atlantic Ocean',
       a: [
-        ['Maine', 'p'], ['Michigan', 'p'], ['Minnesota', 'p'], ['Missouri', 't'], ['Maryland', 't'],
-        ['Massachusetts', 's'], ['Mississippi', 's'], ['Montana', 's'],
-        ['Commonwealth of Massachusetts', 'k', 'Eight US states start with M—more than any other letter in the alphabet!']
+        ['Florida', 'p'], ['New York', 'p'], ['Massachusetts', 'p'], ['Virginia', 't'],
+        ['North Carolina', 't'], ['South Carolina', 's'], ['Georgia', 's'], ['New Jersey', 's'], ['Maryland', 's'],
+        ['Maine', 's'], ['Connecticut', 'r'], ['Rhode Island', 'r'], ['Delaware', 'r'],
+        ['New Hampshire', 'k', 'New Hampshire squeezes in the shortest ocean coastline of any Atlantic state—barely 18 miles!']
       ]
     },
     {

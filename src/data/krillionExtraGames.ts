@@ -46,13 +46,12 @@ export const EXTRA_ARCHIVE_GAMES: KrillionGameSet[] = [
         ]
       },
       {
-        text: 'Name an element whose chemical symbol has only 1 letter',
+        text: 'Name a chemical element that is a gas or liquid at room temperature',
         a: [
-          ['Hydrogen', 'p'], ['Oxygen', 'p'], ['Carbon', 'p'], ['Nitrogen', 'p'],
-          ['Potassium', 't'], ['Tungsten', 't'], ['Potassium (K)', 't'],
-          ['Sulfur', 's'], ['Phosphorus', 's'], ['Fluorine', 's'], ['Boron', 's'], ['Iodine', 's'], ['Uranium', 's'],
-          ['Vanadium', 'd'],
-          ['Yttrium', 'k', 'One of just four elements discovered in Ytterby, Sweden—and the only single-letter symbol starting with Y.']
+          ['Oxygen', 'p'], ['Nitrogen', 'p'], ['Hydrogen', 'p'], ['Helium', 'p'], ['Mercury', 't'],
+          ['Neon', 's'], ['Argon', 's'], ['Chlorine', 's'], ['Bromine', 's'], ['Fluorine', 's'],
+          ['Krypton', 'r'], ['Xenon', 'r'], ['Radon', 'd'],
+          ['Oganesson', 'k', 'Wait—relativistic effects likely make element 118 a solid, though standard tables list Bromine and Mercury as the only two room-temp liquids!']
         ]
       },
       {
@@ -246,12 +245,12 @@ export const EXTRA_ARCHIVE_GAMES: KrillionGameSet[] = [
         ]
       },
       {
-        text: 'Name a punctuation mark other than a period or comma',
+        text: 'Name a classic arcade video game from the 1970s or 1980s',
         a: [
-          ['Question Mark', 'p'], ['Exclamation Mark', 'p'], ['Colon', 'p'], ['Semicolon', 't'],
-          ['Apostrophe', 's'], ['Quotation Mark', 's'], ['Hyphen', 's'], ['Dash', 's'], ['Ellipsis', 's'], ['Parentheses', 's'],
-          ['Em Dash', 'r'], ['En Dash', 'r'], ['Tilde', 'r'], ['Ampersand', 'r'], ['Asterisk', 'd'],
-          ['Interrobang', 'k', 'Invented in 1962 to marry an exclamation point and a question mark in one glyph: ‽']
+          ['Pac-Man', 'p'], ['Donkey Kong', 'p'], ['Space Invaders', 'p'], ['Galaga', 't'], ['Frogger', 't'],
+          ['Asteroids', 's'], ['Centipede', 's'], ['Dig Dug', 's'], ['Q*bert', 's'], ['Joust', 's'], ['Ms. Pac-Man', 's'],
+          ['Defender', 'r'], ['Tempest', 'r'], ['Tron', 'r'], ['Polybius', 'd'], ['Robotron: 2084', 'd'],
+          ['Sinistar', 'k', '“Beware, I live!”—Williams Electronics’ 1982 space shooter famous for its terrifying synthesized voice.']
         ]
       }
     ],
@@ -320,12 +319,12 @@ export const EXTRA_ARCHIVE_GAMES: KrillionGameSet[] = [
         ]
       },
       {
-        text: 'Name a Greek letter',
+        text: 'Name a famous monster or creature from Greek mythology',
         a: [
-          ['Alpha', 'p'], ['Beta', 'p'], ['Omega', 'p'], ['Delta', 'p'], ['Sigma', 'p'], ['Pi', 'p'],
-          ['Gamma', 't'], ['Theta', 't'], ['Lambda', 's'], ['Epsilon', 's'], ['Zeta', 's'], ['Mu', 's'], ['Tau', 's'], ['Phi', 's'],
-          ['Kappa', 'r'], ['Rho', 'r'], ['Upsilon', 'r'], ['Chi', 'r'], ['Psi', 'r'], ['Xi', 'd'],
-          ['Digamma', 'k', 'An archaic Greek letter that disappeared from the classical alphabet—looking just like an F.']
+          ['Medusa', 'p'], ['Minotaur', 'p'], ['Cyclops', 'p'], ['Cerberus', 't'], ['Pegasus', 't'],
+          ['Hydra', 's'], ['Centaur', 's'], ['Siren', 's'], ['Chimera', 's'], ['Sphinx', 's'], ['Harpy', 's'],
+          ['Griffin', 'r'], ['Manticore', 'r'], ['Typhon', 'd'], ['Echidna', 'd'],
+          ['Orthrus', 'k', 'Cerberus’s lesser-known two-headed brother who guarded the red cattle of Geryon.']
         ]
       }
     ],
@@ -345,13 +344,12 @@ export const EXTRA_UNLIMITED_GAMES: KrillionGameSet[] = [
       ]
     },
     {
-      text: 'Name a color that does not contain the letter E or A',
+      text: 'Name a shade of blue',
       a: [
-        ['Blue', 'p'], ['Pink', 'p'], ['Brown', 'p'], ['Gold', 't'], ['Plum', 't'],
-        ['Ivory', 's'], ['Indigo', 's'], ['Ruby', 's'], ['Rust', 's'], ['Mint', 's'],
-        ['Bistre', 'r'], ['Puce', 'r'], ['Onyx', 'r'], ['Lapis', 'r'], ['Fuchsia', 'p'],
-        ['Zomp', 'd'], ['Blush', 'd'], ['Flesh', 's'],
-        ['Byzantium', 'k', 'A deep royal purple with zero Es and zero As anywhere in sight.']
+        ['Navy', 'p'], ['Sky Blue', 'p'], ['Royal Blue', 'p'], ['Cobalt', 't'], ['Turquoise', 't'],
+        ['Cyan', 's'], ['Teal', 's'], ['Indigo', 's'], ['Azure', 's'], ['Sapphire', 's'], ['Baby Blue', 's'],
+        ['Cerulean', 'r'], ['Periwinkle', 'r'], ['Prussian Blue', 'r'], ['Ultramarine', 'r'], ['Cornflower', 'd'],
+        ['YInMn Blue', 'k', 'Discovered accidentally in an Oregon State chemistry lab in 2009—the first new inorganic blue pigment in two centuries.']
       ]
     },
     {

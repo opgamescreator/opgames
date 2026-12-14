@@ -33,7 +33,12 @@ import {
   REAL_ARCHIVE_GAMES,
   REAL_UNLIMITED_GAMES
 } from '../data/krillionRealGames';
+import {
+  REAL_ARCHIVE_GAMES_2,
+  REAL_UNLIMITED_GAMES_2
+} from '../data/krillionRealGames2';
 import { REAL_PACK_GAMES } from '../data/krillionRealPackGames';
+import { REAL_PACK_GAMES_2 } from '../data/krillionRealPackGames2';
 import { KrillionDescentEngine } from '../utils/krillionEngine';
 import { krillionAudio } from '../utils/krillionAudio';
 import { resolveAssetUrl } from '../services/gamesStore';
@@ -206,8 +211,10 @@ export const KrillionGame: React.FC = () => {
     }
     list.push(...EXTRA_UNLIMITED_GAMES);
     list.push(...REAL_UNLIMITED_GAMES);
+    list.push(...REAL_UNLIMITED_GAMES_2);
     list.push(...EXTRA_ARCHIVE_GAMES);
     list.push(...REAL_ARCHIVE_GAMES);
+    list.push(...REAL_ARCHIVE_GAMES_2);
     if (bank?.movies) {
       bank.movies.forEach(g =>
         list.push({
@@ -243,6 +250,7 @@ export const KrillionGame: React.FC = () => {
     }
     list.push(...EXTRA_PACK_GAMES);
     list.push(...REAL_PACK_GAMES);
+    list.push(...REAL_PACK_GAMES_2);
     if (bank?.lexicon) {
       bank.lexicon.forEach(g =>
         list.push({
