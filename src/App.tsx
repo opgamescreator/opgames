@@ -47,6 +47,7 @@ const MultiplayerArcadeView = lazy(() => import('./components/MultiplayerArcadeV
 const LeaderboardView = lazy(() => import('./components/LeaderboardView').then(m => ({ default: m.LeaderboardView })));
 const ProxyBrowserView = lazy(() => import('./components/ProxyBrowserView').then(m => ({ default: m.ProxyBrowserView })));
 const CloudGamesView = lazy(() => import('./components/CloudGamesView').then(m => ({ default: m.CloudGamesView })));
+const KrillionGame = lazy(() => import('./components/KrillionGame').then(m => ({ default: m.KrillionGame })));
 import { GameAuthGate } from './components/GameAuthGate';
 import { isLikelyUrlInput } from './utils/proxyUrl';
 import { Heart, Gamepad2, ExternalLink, RotateCcw, Search, Sparkles, Flame, Globe, Bot, X, Shuffle, Lock, LogIn, ShieldAlert, LogOut } from 'lucide-react';
@@ -160,7 +161,7 @@ const APP_CATEGORIES = [
   'Casual'
 ];
 
-type SpaceType = 'home' | 'games' | 'cloud' | 'proxy' | 'apps' | 'music' | 'chess' | 'rooms' | 'leaderboard' | 'tools' | 'saved';
+type SpaceType = 'home' | 'games' | 'krillion' | 'cloud' | 'proxy' | 'apps' | 'music' | 'chess' | 'rooms' | 'leaderboard' | 'tools' | 'saved';
 
 export default function App() {
   const {
@@ -251,6 +252,7 @@ export default function App() {
   const [tabs, setTabs] = useState<TabItem[]>([
     { id: 'tab_home', title: 'Home', spaceType: 'home', icon: '🏠' },
     { id: 'tab_games', title: 'Games', spaceType: 'games', icon: '🎮' },
+    { id: 'tab_krillion', title: 'Krillion', spaceType: 'krillion', icon: '🦐' },
     { id: 'tab_cloud', title: 'Game Cloud', spaceType: 'cloud', icon: '☁️' },
     { id: 'tab_proxy', title: 'Web Proxy', spaceType: 'proxy', icon: '🌐' },
     { id: 'tab_chess', title: 'Chess', spaceType: 'chess', icon: '♟️' },
@@ -426,6 +428,7 @@ export default function App() {
       const spaceEmojiMap: Record<SpaceType, string> = {
         home: '🏠',
         games: '🎮',
+        krillion: '🦐',
         cloud: '☁️',
         proxy: '🌐',
         apps: '📱',
@@ -439,6 +442,7 @@ export default function App() {
       const spaceNameMap: Record<SpaceType, string> = {
         home: 'Home',
         games: 'Games',
+        krillion: 'Krillion',
         cloud: 'Game Cloud',
         proxy: 'Web Proxy',
         apps: 'Apps',
@@ -717,6 +721,23 @@ export default function App() {
           onClaimAllClearBonus={handleClaimAllClearBonus}
           onLaunchMissionTarget={handleLaunchMissionTarget}
         />
+      );
+    }
+
+    if (space === 'krillion') {
+      return (
+        <div
+          className="flex-1 min-h-0 h-full w-full relative flex flex-col overflow-hidden"
+          style={{ backgroundColor: activeTheme.bgPrimary }}
+        >
+          <Suspense fallback={<div className="flex-1 flex items-center justify-center p-8 text-xs text-slate-400">Diving into Krillion...</div>}>
+            <KrillionGame
+              ambientFaded
+              surroundColor={activeTheme.bgPrimary}
+              surroundAccent={activeTheme.accent}
+            />
+          </Suspense>
+        </div>
       );
     }
 
@@ -1140,6 +1161,7 @@ export default function App() {
               [
                 { id: 'home', label: 'Home' },
                 { id: 'games', label: 'Games' },
+                { id: 'krillion', label: 'Krillion' },
                 { id: 'cloud', label: 'Game Cloud' },
                 { id: 'proxy', label: 'Web Proxy' },
                 { id: 'chess', label: 'Chess' },
@@ -1245,6 +1267,8 @@ export default function App() {
             className={
               splitTabId
                 ? 'w-1/2 h-full min-h-0 overflow-y-auto flex flex-col border-r'
+                : activeSpace === 'krillion'
+                ? 'w-full h-full min-h-0 flex flex-col overflow-hidden'
                 : 'w-full min-h-full flex flex-col'
             }
             style={{ borderColor: activeTheme.border, WebkitOverflowScrolling: 'touch' }}

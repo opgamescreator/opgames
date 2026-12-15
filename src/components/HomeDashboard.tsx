@@ -23,7 +23,7 @@ import { DailyMissionDef, DailyMissionsState } from '../services/missionsService
 import { isLikelyUrlInput } from '../utils/proxyUrl';
 
 interface HomeDashboardProps {
-  onNavigateTab: (tab: 'home' | 'games' | 'cloud' | 'proxy' | 'apps' | 'music' | 'chess' | 'rooms' | 'leaderboard' | 'tools' | 'saved') => void;
+  onNavigateTab: (tab: 'home' | 'games' | 'krillion' | 'cloud' | 'proxy' | 'apps' | 'music' | 'chess' | 'rooms' | 'leaderboard' | 'tools' | 'saved') => void;
   onSelectGame: (game: Game) => void;
   featuredGames: Game[];
   trendingGames: Game[];
@@ -205,7 +205,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         </div>
 
         {/* Quick Spaces Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 md:gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-9 gap-3 md:gap-4">
           <button
             onClick={() => onNavigateTab('games')}
             className="group p-4 md:p-5 rounded-2xl border transition-all duration-300 flex flex-col items-center text-center gap-2.5 cursor-pointer shadow-lg hover:-translate-y-1"
@@ -222,6 +222,20 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             </div>
             <span className="text-xs md:text-sm font-bold text-white group-hover:text-emerald-300">Games</span>
             <span className="text-[10px] text-slate-400">800+ Unblocked</span>
+          </button>
+
+          <button
+            onClick={() => onNavigateTab('krillion')}
+            className="group p-4 md:p-5 rounded-2xl transition-all duration-300 flex flex-col items-center text-center gap-2.5 cursor-pointer hover:-translate-y-1"
+            style={{
+              background: `radial-gradient(ellipse at 50% 45%, rgba(77, 227, 255, 0.14) 0%, color-mix(in srgb, ${cardBg} 65%, transparent) 68%, transparent 100%)`
+            }}
+          >
+            <div className="w-12 h-12 rounded-2xl bg-cyan-500/15 text-cyan-300 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
+              🦐
+            </div>
+            <span className="text-xs md:text-sm font-bold text-white group-hover:text-cyan-300">Krillion</span>
+            <span className="text-[10px] text-slate-400">6,000+ Prompts</span>
           </button>
 
           <button

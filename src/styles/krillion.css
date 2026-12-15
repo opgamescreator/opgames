@@ -1386,3 +1386,75 @@
   .kr-shell .ds-mute { top: 82px; right: 14px; }
   .kr-menu-trigger[data-diving="true"] { top: 76px; }
 }
+
+/* Seamless edge-fade integration when mounted in its dedicated top-level Krillion tab */
+.kr-shell.kr-faded {
+  min-height: 100%;
+  background: transparent;
+}
+
+.kr-shell.kr-faded .ds-root {
+  background: radial-gradient(
+    ellipse 95% 88% at 50% 48%,
+    rgba(5, 10, 20, 0.85) 0%,
+    color-mix(in srgb, var(--kr-surround, #050a14) 70%, #050a14) 72%,
+    var(--kr-surround, #050a14) 100%
+  );
+}
+
+.kr-shell.kr-faded .ds-vignette {
+  opacity: 0.72;
+  background: radial-gradient(
+    ellipse 86% 84% at 50% 48%,
+    rgba(0, 0, 0, 0) 48%,
+    color-mix(in srgb, var(--kr-surround, #050a14) 55%, transparent) 82%,
+    var(--kr-surround, #050a14) 100%
+  );
+}
+
+.kr-shell.kr-faded .kr-surround-fade {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      180deg,
+      var(--kr-surround, #050a14) 0%,
+      color-mix(in srgb, var(--kr-surround, #050a14) 68%, transparent) 3.5%,
+      transparent 13%,
+      transparent 88%,
+      color-mix(in srgb, var(--kr-surround, #050a14) 72%, transparent) 96.5%,
+      var(--kr-surround, #050a14) 100%
+    ),
+    linear-gradient(
+      90deg,
+      var(--kr-surround, #050a14) 0%,
+      color-mix(in srgb, var(--kr-surround, #050a14) 60%, transparent) 2%,
+      transparent 7%,
+      transparent 93%,
+      color-mix(in srgb, var(--kr-surround, #050a14) 60%, transparent) 98%,
+      var(--kr-surround, #050a14) 100%
+    );
+}
+
+.kr-shell.kr-faded .ds-intro {
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    color-mix(in srgb, var(--kr-surround, #050a14) 72%, transparent) 32%,
+    var(--kr-surround, #050a14) 100%
+  );
+}
+
+.kr-shell.kr-faded .kr-menu-trigger:before {
+  background: color-mix(in srgb, var(--kr-surround, #050a14) 72%, rgba(16, 29, 51, 0.5));
+  box-shadow: 0 0 14px color-mix(in srgb, var(--kr-surround-accent, #4de3ff) 18%, transparent);
+}
+
+.kr-shell.kr-faded .ds-crt {
+  opacity: 0.28;
+  mask-image: radial-gradient(ellipse 88% 86% at 50% 50%, #000 55%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 88% 86% at 50% 50%, #000 55%, transparent 100%);
+}
+

@@ -103,7 +103,17 @@ function loadStats(): KrillionStats {
 type ModalScreen = 'none' | 'menu' | 'settings' | 'packs' | 'archive' | 'buddies' | 'faq' | 'library';
 type DivePhase = 'intro' | 'preview' | 'answering' | 'feedback' | 'done';
 
-export const KrillionGame: React.FC = () => {
+export interface KrillionGameProps {
+  ambientFaded?: boolean;
+  surroundColor?: string;
+  surroundAccent?: string;
+}
+
+export const KrillionGame: React.FC<KrillionGameProps> = ({
+  ambientFaded = false,
+  surroundColor,
+  surroundAccent
+}) => {
   const stageHostRef = useRef<HTMLDivElement>(null);
   const engineRef = useRef<KrillionDescentEngine | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -462,7 +472,7 @@ export const KrillionGame: React.FC = () => {
   const hydrateRound = useCallback(
     (r: KrillionPromptRound): KrillionPromptRound => {
       if (r.a.length > 0 || !r.packed || !megaBank?.pool) return r;
-      return { ...r, a: decodePackedAnswers(r.packed, megaBank.pool) };
+      return { ...r, a: enrichRoundAnswers(r.text, decodePackedAnswers(r.packed, megaBank.pool)) };
     },
     [megaBank]
   );
@@ -787,10 +797,21 @@ export const KrillionGame: React.FC = () => {
   const avgScore = stats.gamesPlayed > 0 ? Math.round(stats.totalScore / stats.gamesPlayed) : 0;
 
   return (
-    <div className={`kr-shell${prefs.colorblind ? ' colorblind' : ''}`}>
+    <div
+      className={`kr-shell${prefs.colorblind ? ' colorblind' : ''}${ambientFaded ? ' kr-faded' : ''}`}
+      style={
+        ambientFaded
+          ? ({
+              '--kr-surround': surroundColor || '#050a14',
+              '--kr-surround-accent': surroundAccent || '#4de3ff'
+            } as React.CSSProperties)
+          : undefined
+      }
+    >
       <div className="ds-root" data-phase={phase === 'done' ? 'done' : phase}>
         {/* Deep-sea Engine Mount */}
         <div ref={stageHostRef} style={{ position: 'absolute', inset: 0 }} />
+        {ambientFaded && <div className="kr-surround-fade" aria-hidden="true" />}
 
         {/* Hamburger Menu Button */}
         <button

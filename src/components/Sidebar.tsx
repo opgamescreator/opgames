@@ -19,7 +19,8 @@ import {
   UserPlus,
   Lock,
   Shield,
-  Globe
+  Globe,
+  Waves
 } from 'lucide-react';
 import { ThemeConfig } from '../services/themeStore';
 import { triggerPanic } from '../data/cloakPresets';
@@ -31,13 +32,13 @@ export interface TabItem {
   id: string;
   title: string;
   icon?: string;
-  spaceType: 'home' | 'games' | 'cloud' | 'proxy' | 'apps' | 'music' | 'chess' | 'rooms' | 'leaderboard' | 'tools' | 'saved';
+  spaceType: 'home' | 'games' | 'krillion' | 'cloud' | 'proxy' | 'apps' | 'music' | 'chess' | 'rooms' | 'leaderboard' | 'tools' | 'saved';
   url?: string;
 }
 
 interface OwenSidebarProps {
-  activeSpace: 'home' | 'games' | 'cloud' | 'proxy' | 'apps' | 'music' | 'chess' | 'rooms' | 'leaderboard' | 'tools' | 'saved';
-  onSelectSpace: (space: 'home' | 'games' | 'cloud' | 'proxy' | 'apps' | 'music' | 'chess' | 'rooms' | 'leaderboard' | 'tools' | 'saved') => void;
+  activeSpace: 'home' | 'games' | 'krillion' | 'cloud' | 'proxy' | 'apps' | 'music' | 'chess' | 'rooms' | 'leaderboard' | 'tools' | 'saved';
+  onSelectSpace: (space: 'home' | 'games' | 'krillion' | 'cloud' | 'proxy' | 'apps' | 'music' | 'chess' | 'rooms' | 'leaderboard' | 'tools' | 'saved') => void;
   tabs: TabItem[];
   activeTabId: string;
   onSelectTab: (id: string) => void;
@@ -83,6 +84,7 @@ export const Sidebar: React.FC<OwenSidebarProps> = ({
   const NAV_ITEMS = [
     { id: 'home', label: 'Home', icon: Home, emoji: '🏠' },
     { id: 'games', label: 'Games', icon: Gamepad2, emoji: '🎮' },
+    { id: 'krillion', label: 'Krillion', icon: Waves, emoji: '🦐' },
     { id: 'cloud', label: 'Game Cloud', icon: Cloud, emoji: '☁️' },
     { id: 'proxy', label: 'Web Proxy', icon: Globe, emoji: '🌐' },
     { id: 'chess', label: 'Chess', icon: Crown, emoji: '♟️' },
@@ -159,32 +161,47 @@ export const Sidebar: React.FC<OwenSidebarProps> = ({
         <div className="flex flex-col gap-0.5">
           {NAV_ITEMS.map(item => {
             const isActive = activeSpace === item.id;
+            const isKrillion = item.id === 'krillion';
             const Icon = item.icon;
             return (
               <button
                 key={item.id}
                 onClick={() => onSelectSpace(item.id)}
                 className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer relative group ${
-                  isActive
+                  isKrillion
+                    ? isActive
+                      ? 'text-white'
+                      : 'text-slate-300/90 hover:text-white'
+                    : isActive
                     ? 'text-white border shadow-md'
                     : 'text-slate-400 hover:text-white hover:bg-white/5 border border-transparent'
                 }`}
-                style={{
-                  backgroundColor: isActive ? activeTheme.accentBadge : undefined,
-                  borderColor: isActive ? activeTheme.borderActive : 'transparent'
-                }}
+                style={
+                  isKrillion
+                    ? {
+                        background: isActive
+                          ? `linear-gradient(90deg, transparent 0%, color-mix(in srgb, ${activeTheme.accent} 22%, transparent) 32%, color-mix(in srgb, ${activeTheme.accent} 14%, transparent) 72%, transparent 100%)`
+                          : `linear-gradient(90deg, transparent 0%, rgba(77, 227, 255, 0.05) 45%, transparent 100%)`,
+                        borderColor: 'transparent',
+                        boxShadow: isActive ? `inset 0 -1px 0 color-mix(in srgb, ${activeTheme.accent} 28%, transparent)` : undefined
+                      }
+                    : {
+                        backgroundColor: isActive ? activeTheme.accentBadge : undefined,
+                        borderColor: isActive ? activeTheme.borderActive : 'transparent'
+                      }
+                }
                 title={item.label}
               >
                 <div className="flex items-center justify-center shrink-0">
                   <Icon 
                     className="w-4 h-4 transition-colors" 
-                    style={{ color: isActive ? activeTheme.accent : undefined }} 
+                    style={{ color: isActive ? activeTheme.accent : isKrillion ? '#4de3ff' : undefined }} 
                   />
                 </div>
                 {!isCollapsed && (
                   <span className="truncate">{item.label}</span>
                 )}
-                {isActive && (
+                {isActive && !isKrillion && (
                   <span 
                     className="absolute right-2 w-1.5 h-1.5 rounded-full" 
                     style={{ backgroundColor: activeTheme.accent, boxShadow: `0 0 8px ${activeTheme.accent}` }}
@@ -218,19 +235,30 @@ export const Sidebar: React.FC<OwenSidebarProps> = ({
           {tabs.map(tab => {
             const isTabActive = tab.id === activeTabId;
             const isSplit = tab.id === splitTabId;
+            const isKrillionTab = tab.spaceType === 'krillion';
             return (
               <div
                 key={tab.id}
                 onClick={() => onSelectTab(tab.id)}
-                className={`group flex items-center justify-between px-2.5 py-2 rounded-xl text-xs transition-all cursor-pointer border ${
-                  isTabActive
-                    ? 'text-white shadow-md'
-                    : 'text-slate-400 hover:text-white hover:bg-white/5'
+                className={`group flex items-center justify-between px-2.5 py-2 rounded-xl text-xs transition-all cursor-pointer ${
+                  isKrillionTab
+                    ? isTabActive
+                      ? 'text-white'
+                      : 'text-slate-300/85 hover:text-white'
+                    : `border ${isTabActive ? 'text-white shadow-md' : 'text-slate-400 hover:text-white hover:bg-white/5'}`
                 }`}
-                style={{
-                  backgroundColor: isTabActive ? activeTheme.bgCard : activeTheme.bgSecondary,
-                  borderColor: isTabActive ? activeTheme.borderActive : activeTheme.border
-                }}
+                style={
+                  isKrillionTab
+                    ? {
+                        background: isTabActive
+                          ? `linear-gradient(90deg, transparent 0%, color-mix(in srgb, ${activeTheme.accent} 20%, transparent) 30%, color-mix(in srgb, ${activeTheme.accent} 12%, transparent) 75%, transparent 100%)`
+                          : 'transparent'
+                      }
+                    : {
+                        backgroundColor: isTabActive ? activeTheme.bgCard : activeTheme.bgSecondary,
+                        borderColor: isTabActive ? activeTheme.borderActive : activeTheme.border
+                      }
+                }
                 title={tab.title}
               >
                 <div className="flex items-center gap-2 truncate">
