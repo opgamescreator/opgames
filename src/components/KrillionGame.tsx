@@ -39,6 +39,9 @@ import {
 } from '../data/krillionRealGames2';
 import { REAL_PACK_GAMES } from '../data/krillionRealPackGames';
 import { REAL_PACK_GAMES_2 } from '../data/krillionRealPackGames2';
+import { MORE_ARCHIVE_GAMES, MORE_UNLIMITED_GAMES } from '../data/krillionMoreRealGames';
+import { MORE_PACK_GAMES } from '../data/krillionMorePackGames';
+import { enrichRoundAnswers } from '../data/krillionNicheEnricher';
 import { KrillionDescentEngine } from '../utils/krillionEngine';
 import { krillionAudio } from '../utils/krillionAudio';
 import { resolveAssetUrl } from '../services/gamesStore';
@@ -183,6 +186,15 @@ export const KrillionGame: React.FC = () => {
   // Build unified catalog of all playable 7-round games
   const allGames = useMemo<KrillionGameSet[]>(() => {
     const list: KrillionGameSet[] = [];
+    const enrichGames = (games: KrillionGameSet[]): KrillionGameSet[] =>
+      games.map(g => ({
+        ...g,
+        rounds: g.rounds.map(r => ({
+          ...r,
+          a: enrichRoundAnswers(r.text, r.a)
+        }))
+      }));
+
     if (bank?.today) {
       list.push({
         id: `daily-${bank.today.dayNumber}`,
@@ -194,7 +206,7 @@ export const KrillionGame: React.FC = () => {
           id: `p${i + 1}`,
           text: r.text,
           note: r.note,
-          a: r.a
+          a: enrichRoundAnswers(r.text, r.a)
         }))
       });
     }
@@ -205,16 +217,18 @@ export const KrillionGame: React.FC = () => {
           mode: 'unlimited',
           gameNumber: g.game,
           title: `Unlimited #${g.game}`,
-          rounds: g.rounds.map((r, i) => ({ id: `r${i + 1}`, text: r.text, note: r.note, a: r.a }))
+          rounds: g.rounds.map((r, i) => ({ id: `r${i + 1}`, text: r.text, note: r.note, a: enrichRoundAnswers(r.text, r.a) }))
         })
       );
     }
-    list.push(...EXTRA_UNLIMITED_GAMES);
-    list.push(...REAL_UNLIMITED_GAMES);
-    list.push(...REAL_UNLIMITED_GAMES_2);
-    list.push(...EXTRA_ARCHIVE_GAMES);
-    list.push(...REAL_ARCHIVE_GAMES);
-    list.push(...REAL_ARCHIVE_GAMES_2);
+    list.push(...enrichGames(EXTRA_UNLIMITED_GAMES));
+    list.push(...enrichGames(REAL_UNLIMITED_GAMES));
+    list.push(...enrichGames(REAL_UNLIMITED_GAMES_2));
+    list.push(...enrichGames(MORE_UNLIMITED_GAMES));
+    list.push(...enrichGames(MORE_ARCHIVE_GAMES));
+    list.push(...enrichGames(EXTRA_ARCHIVE_GAMES));
+    list.push(...enrichGames(REAL_ARCHIVE_GAMES));
+    list.push(...enrichGames(REAL_ARCHIVE_GAMES_2));
     if (bank?.movies) {
       bank.movies.forEach(g =>
         list.push({
@@ -222,7 +236,7 @@ export const KrillionGame: React.FC = () => {
           mode: 'movies',
           gameNumber: g.game,
           title: `At the Movies #${g.game}`,
-          rounds: g.rounds.map((r, i) => ({ id: `r${i + 1}`, text: r.text, note: r.note, a: r.a }))
+          rounds: g.rounds.map((r, i) => ({ id: `r${i + 1}`, text: r.text, note: r.note, a: enrichRoundAnswers(r.text, r.a) }))
         })
       );
     }
@@ -233,7 +247,7 @@ export const KrillionGame: React.FC = () => {
           mode: 'sports',
           gameNumber: g.game,
           title: `Sports #${g.game}`,
-          rounds: g.rounds.map((r, i) => ({ id: `r${i + 1}`, text: r.text, note: r.note, a: r.a }))
+          rounds: g.rounds.map((r, i) => ({ id: `r${i + 1}`, text: r.text, note: r.note, a: enrichRoundAnswers(r.text, r.a) }))
         })
       );
     }
@@ -244,13 +258,14 @@ export const KrillionGame: React.FC = () => {
           mode: 'geography',
           gameNumber: g.game,
           title: `Geography #${g.game}`,
-          rounds: g.rounds.map((r, i) => ({ id: `r${i + 1}`, text: r.text, note: r.note, a: r.a }))
+          rounds: g.rounds.map((r, i) => ({ id: `r${i + 1}`, text: r.text, note: r.note, a: enrichRoundAnswers(r.text, r.a) }))
         })
       );
     }
-    list.push(...EXTRA_PACK_GAMES);
-    list.push(...REAL_PACK_GAMES);
-    list.push(...REAL_PACK_GAMES_2);
+    list.push(...enrichGames(EXTRA_PACK_GAMES));
+    list.push(...enrichGames(REAL_PACK_GAMES));
+    list.push(...enrichGames(REAL_PACK_GAMES_2));
+    list.push(...enrichGames(MORE_PACK_GAMES));
     if (bank?.lexicon) {
       bank.lexicon.forEach(g =>
         list.push({
@@ -258,7 +273,7 @@ export const KrillionGame: React.FC = () => {
           mode: 'lexicon',
           gameNumber: g.game,
           title: `Lexicon Chapter #${g.game}`,
-          rounds: g.rounds.map((r, i) => ({ id: `r${i + 1}`, text: r.text, note: r.note, a: r.a }))
+          rounds: g.rounds.map((r, i) => ({ id: `r${i + 1}`, text: r.text, note: r.note, a: enrichRoundAnswers(r.text, r.a) }))
         })
       );
     }

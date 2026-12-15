@@ -346,18 +346,439 @@ export function normalizeAnswerText(raw: string): string {
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
+    .replace(/&/g, ' and ')
     .replace(/[’'`".,!?;:()\-–—/]/g, ' ')
     .replace(/^(the|a|an)\s+/i, '')
     .replace(/\s+/g, ' ')
     .trim();
 }
 
-function levenshtein(a: string, b: string): number {
+const ROMAN_TO_NUM: Record<string, string> = {
+  ii: '2',
+  iii: '3',
+  iv: '4',
+  v: '5',
+  vi: '6',
+  vii: '7',
+  viii: '8',
+  ix: '9',
+  x: '10'
+};
+
+const NUM_TO_ROMAN: Record<string, string> = {
+  '2': 'ii',
+  '3': 'iii',
+  '4': 'iv',
+  '5': 'v',
+  '6': 'vi',
+  '7': 'vii',
+  '8': 'viii',
+  '9': 'ix',
+  '10': 'x'
+};
+
+const WORD_TO_NUM: Record<string, string> = {
+  zero: '0',
+  one: '1',
+  two: '2',
+  three: '3',
+  four: '4',
+  five: '5',
+  six: '6',
+  seven: '7',
+  eight: '8',
+  nine: '9',
+  ten: '10',
+  eleven: '11',
+  twelve: '12',
+  thirteen: '13',
+  fourteen: '14',
+  fifteen: '15',
+  sixteen: '16',
+  seventeen: '17',
+  eighteen: '18',
+  nineteen: '19',
+  twenty: '20',
+  first: '1st',
+  second: '2nd',
+  third: '3rd',
+  fourth: '4th',
+  fifth: '5th',
+  sixth: '6th',
+  seventh: '7th',
+  eighth: '8th',
+  ninth: '9th',
+  tenth: '10th',
+  eleventh: '11th',
+  twelfth: '12th',
+  thirteenth: '13th',
+  twentieth: '20th'
+};
+
+const NUM_TO_WORD: Record<string, string> = {
+  '0': 'zero',
+  '1': 'one',
+  '2': 'two',
+  '3': 'three',
+  '4': 'four',
+  '5': 'five',
+  '6': 'six',
+  '7': 'seven',
+  '8': 'eight',
+  '9': 'nine',
+  '10': 'ten',
+  '11': 'eleven',
+  '12': 'twelve',
+  '13': 'thirteen',
+  '14': 'fourteen',
+  '15': 'fifteen',
+  '16': 'sixteen',
+  '17': 'seventeen',
+  '18': 'eighteen',
+  '19': 'nineteen',
+  '20': 'twenty',
+  '1st': 'first',
+  '2nd': 'second',
+  '3rd': 'third',
+  '4th': 'fourth',
+  '5th': 'fifth',
+  '6th': 'sixth',
+  '7th': 'seventh',
+  '8th': 'eighth',
+  '9th': 'ninth',
+  '10th': 'tenth',
+  '11th': 'eleventh',
+  '12th': 'twelfth',
+  '13th': 'thirteenth',
+  '20th': 'twentieth'
+};
+
+// Canonicalize US/UK & common spelling variants to a shared form
+const SPELLING_CANON: Record<string, string> = {
+  colour: 'color', colours: 'colors', coloured: 'colored',
+  flavour: 'flavor', flavours: 'flavors', flavoured: 'flavored',
+  humour: 'humor', humours: 'humors',
+  honour: 'honor', honours: 'honors',
+  favourite: 'favorite', favourites: 'favorites',
+  neighbour: 'neighbor', neighbours: 'neighbors',
+  harbour: 'harbor', harbours: 'harbors',
+  armour: 'armor', armours: 'armors',
+  labour: 'labor', labours: 'labors',
+  behaviour: 'behavior', behaviours: 'behaviors',
+  vapour: 'vapor', odour: 'odor', rumour: 'rumor',
+  saviour: 'savior', parlour: 'parlor', splendour: 'splendor',
+  glamour: 'glamor', vigour: 'vigor', valour: 'valor',
+  grey: 'gray', greys: 'grays',
+  theatre: 'theater', theatres: 'theaters',
+  centre: 'center', centres: 'centers',
+  metre: 'meter', metres: 'meters',
+  kilometre: 'kilometer', kilometres: 'kilometers',
+  centimetre: 'centimeter', centimetres: 'centimeters',
+  millimetre: 'millimeter', millimetres: 'millimeters',
+  litre: 'liter', litres: 'liters',
+  fibre: 'fiber', fibres: 'fibers',
+  spectre: 'specter', sombre: 'somber', calibre: 'caliber',
+  sabre: 'saber', lustre: 'luster',
+  doughnut: 'donut', doughnuts: 'donuts',
+  catsup: 'ketchup',
+  yoghurt: 'yogurt', yoghurts: 'yogurts',
+  aeroplane: 'airplane', aeroplanes: 'airplanes',
+  pyjamas: 'pajamas', pyjama: 'pajama',
+  jewellery: 'jewelry',
+  aluminium: 'aluminum',
+  tyre: 'tire', tyres: 'tires',
+  axe: 'ax',
+  catalogue: 'catalog', catalogues: 'catalogs',
+  dialogue: 'dialog', dialogues: 'dialogs',
+  programme: 'program', programmes: 'programs',
+  plough: 'plow', ploughs: 'plows',
+  mould: 'mold', moulds: 'molds',
+  moustache: 'mustache', moustaches: 'mustaches',
+  cheque: 'check', cheques: 'checks',
+  defence: 'defense', offence: 'offense',
+  licence: 'license', practise: 'practice',
+  analyse: 'analyze', organise: 'organize',
+  realise: 'realize', recognise: 'recognize',
+  marvellous: 'marvelous', woollen: 'woolen',
+  ageing: 'aging', judgement: 'judgment',
+  acknowledgement: 'acknowledgment',
+  storey: 'story', storeys: 'stories',
+  kerb: 'curb', draught: 'draft', gaol: 'jail',
+  sulphur: 'sulfur', manoeuvre: 'maneuver',
+  traveller: 'traveler', travellers: 'travelers'
+};
+
+const IRREGULAR_SINGULAR: Record<string, string> = {
+  teeth: 'tooth', tooth: 'teeth',
+  mice: 'mouse', mouse: 'mice',
+  geese: 'goose', goose: 'geese',
+  men: 'man', man: 'men',
+  women: 'woman', woman: 'women',
+  children: 'child', child: 'children',
+  feet: 'foot', foot: 'feet',
+  leaves: 'leaf', leaf: 'leaves',
+  knives: 'knife', knife: 'knives',
+  wolves: 'wolf', wolf: 'wolves',
+  wives: 'wife', wife: 'wives',
+  lives: 'life', life: 'lives',
+  loaves: 'loaf', loaf: 'loaves',
+  halves: 'half', half: 'halves',
+  scarves: 'scarf', scarf: 'scarves',
+  elves: 'elf', elf: 'elves',
+  calves: 'calf', calf: 'calves',
+  shelves: 'shelf', shelf: 'shelves',
+  thieves: 'thief', thief: 'thieves',
+  cacti: 'cactus', cactus: 'cacti',
+  octopi: 'octopus', octopus: 'octopi',
+  octopuses: 'octopus',
+  fungi: 'fungus', fungus: 'fungi',
+  radii: 'radius', radius: 'radii',
+  nuclei: 'nucleus', nucleus: 'nuclei',
+  antennae: 'antenna', antenna: 'antennae',
+  larvae: 'larva', larva: 'larvae',
+  phenomena: 'phenomenon', phenomenon: 'phenomena',
+  criteria: 'criterion', criterion: 'criteria',
+  people: 'person', person: 'people',
+  dice: 'die', die: 'dice',
+  oxen: 'ox', ox: 'oxen',
+  fries: 'fry', fry: 'fries'
+};
+
+function canonicalizeSpellings(norm: string): string {
+  const words = norm.split(' ');
+  let changed = false;
+  const out = words.map(w => {
+    const rep = SPELLING_CANON[w];
+    if (rep) {
+      changed = true;
+      return rep;
+    }
+    return w;
+  });
+  return changed ? out.join(' ') : norm;
+}
+
+function collectRawSurfaceForms(raw: string): string[] {
+  const forms = new Set<string>();
+  const addRaw = (s: string) => {
+    const n = normalizeAnswerText(s);
+    if (n) forms.add(n);
+  };
+
+  addRaw(raw);
+
+  // Strip parenthetical disambiguation notes: e.g. "Sapphire Tower (Ramat Gan)" -> "Sapphire Tower"
+  if (raw.includes('(')) {
+    const stripped = raw.replace(/\s*\([^)]*\)/g, ' ').trim();
+    if (stripped.length >= 2) addRaw(stripped);
+  }
+
+  // Handle possessives without inserting a space: "McDonald's" -> "McDonalds" & "McDonald"
+  if (/['’]/.test(raw)) {
+    addRaw(raw.replace(/['’]/g, ''));
+    addRaw(raw.replace(/['’]s\b/gi, ''));
+  }
+
+  // Handle slash alternatives like "KXTV/KOVR Tower" -> "KXTV Tower", "KOVR Tower"
+  if (raw.includes('/')) {
+    const slashParts = raw.split(/\s*\/\s*/);
+    if (slashParts.length === 2 && slashParts[0].length >= 2 && slashParts[1].length >= 2) {
+      // Case 1: full phrase A / full phrase B
+      addRaw(slashParts[0]);
+      addRaw(slashParts[1]);
+      // Case 2: "Prefix1/Prefix2 Rest" -> "Prefix1 Rest" & "Prefix2 Rest"
+      const leftWords = slashParts[0].trim().split(/\s+/);
+      const rightWords = slashParts[1].trim().split(/\s+/);
+      if (rightWords.length > 1) {
+        const rest = rightWords.slice(1).join(' ');
+        addRaw(`${slashParts[0]} ${rest}`);
+      }
+      if (leftWords.length > 1) {
+        const prefix = leftWords.slice(0, -1).join(' ');
+        addRaw(`${prefix} ${slashParts[1]}`);
+      }
+    }
+  }
+
+  return Array.from(forms);
+}
+
+function expandAnswerVariants(norm: string, rawSurface?: string): string[] {
+  const set = new Set<string>([norm]);
+  const add = (v: string) => {
+    const clean = v.replace(/\s+/g, ' ').trim();
+    if (clean) set.add(clean);
+  };
+
+  const seeds = rawSurface ? collectRawSurfaceForms(rawSurface) : [norm];
+  const baseList: string[] = [];
+
+  for (const s of seeds) {
+    baseList.push(s);
+    const canon = canonicalizeSpellings(s);
+    if (canon !== s) baseList.push(canon);
+  }
+
+  for (const s of [...baseList]) {
+    if (s.startsWith('mt ')) baseList.push('mount ' + s.slice(3));
+    if (s.startsWith('mount ')) baseList.push('mt ' + s.slice(6));
+    if (s.startsWith('st ')) baseList.push('saint ' + s.slice(3));
+    if (s.startsWith('saint ')) baseList.push('st ' + s.slice(6));
+    if (s.startsWith('ft ')) baseList.push('fort ' + s.slice(3));
+    if (s.startsWith('fort ')) baseList.push('ft ' + s.slice(5));
+    if (s.startsWith('pt ')) baseList.push('point ' + s.slice(3));
+    if (s.startsWith('point ')) baseList.push('pt ' + s.slice(6));
+    if (s.startsWith('dr ')) baseList.push('doctor ' + s.slice(3));
+    if (s.startsWith('doctor ')) baseList.push('dr ' + s.slice(7));
+    if (s.startsWith('mr ')) baseList.push('mister ' + s.slice(3));
+    if (s.startsWith('mister ')) baseList.push('mr ' + s.slice(7));
+
+    if (s === 'usa' || s === 'us' || s === 'u s' || s === 'u s a' || s === 'united states of america') {
+      baseList.push('united states', 'usa', 'us');
+    }
+    if (s === 'uk' || s === 'u k' || s === 'great britain' || s === 'britain') {
+      baseList.push('united kingdom', 'uk');
+    }
+    if (s === 'uae') baseList.push('united arab emirates');
+    if (s === 'united arab emirates') baseList.push('uae');
+    if (s === 'nyc') baseList.push('new york city', 'new york');
+    if (s === 'sf') baseList.push('san francisco');
+    if (s === 'dc' || s === 'washington dc' || s === 'washington d c') {
+      baseList.push('washington d c', 'washington dc');
+    }
+    if (s === 't rex') baseList.push('tyrannosaurus rex', 'tyrannosaurus');
+    if (s === 'tyrannosaurus rex' || s === 'tyrannosaurus') baseList.push('t rex');
+    if (s.includes(' n ')) baseList.push(s.replace(/ n /g, ' and '));
+    if (s.includes(' and ')) baseList.push(s.replace(/ and /g, ' n '));
+    if (s.includes(' vs ')) baseList.push(s.replace(/ vs /g, ' versus '));
+    if (s.includes(' versus ')) baseList.push(s.replace(/ versus /g, ' vs '));
+    if (s.includes(' bros')) baseList.push(s.replace(/\bbros\b/g, 'brothers'));
+    if (s.includes(' brothers')) baseList.push(s.replace(/\bbrothers\b/g, 'bros'));
+  }
+
+function wordsToCompoundNumberString(norm: string): string | null {
+  const SMALL: Record<string, number> = {
+    zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9,
+    ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16,
+    seventeen: 17, eighteen: 18, nineteen: 19
+  };
+  const TENS: Record<string, number> = {
+    twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90
+  };
+  const tokens = norm.split(' ');
+  const out: string[] = [];
+  let i = 0;
+  let changed = false;
+
+  while (i < tokens.length) {
+    let val = 0;
+    let hasNum = false;
+    let j = i;
+
+    if (SMALL[tokens[j]] !== undefined && tokens[j + 1] === 'hundred') {
+      val += SMALL[tokens[j]] * 100;
+      hasNum = true;
+      j += 2;
+      if (tokens[j] === 'and') j++;
+    } else if (tokens[j] === 'a' && tokens[j + 1] === 'hundred') {
+      val += 100;
+      hasNum = true;
+      j += 2;
+      if (tokens[j] === 'and') j++;
+    } else if (tokens[j] === 'hundred') {
+      val += 100;
+      hasNum = true;
+      j += 1;
+      if (tokens[j] === 'and') j++;
+    }
+
+    if (j < tokens.length && TENS[tokens[j]] !== undefined) {
+      val += TENS[tokens[j]];
+      hasNum = true;
+      j++;
+      if (j < tokens.length && SMALL[tokens[j]] !== undefined && SMALL[tokens[j]] < 10) {
+        val += SMALL[tokens[j]];
+        j++;
+      }
+    } else if (hasNum && j < tokens.length && SMALL[tokens[j]] !== undefined) {
+      val += SMALL[tokens[j]];
+      j++;
+    }
+
+    if (hasNum && j > i + 1) {
+      out.push(String(val));
+      changed = true;
+      i = j;
+    } else {
+      out.push(tokens[i]);
+      i++;
+    }
+  }
+
+  return changed ? out.join(' ') : null;
+}
+
+  for (const item of baseList) {
+    add(item);
+    // Compact hyphen/space collapsed form (e.g. "spider man" <-> "spiderman")
+    if (item.includes(' ')) add(item.replace(/\s+/g, ''));
+
+    const words = item.split(' ');
+
+    // Compound English numbers (e.g. "one hundred one dalmatians" -> "101 dalmatians")
+    const compoundNum = wordsToCompoundNumberString(item);
+    if (compoundNum) add(compoundNum);
+
+    // Roman <-> Arabic <-> Word numeral variants
+    const romanReplaced = words.map(w => ROMAN_TO_NUM[w] || w).join(' ');
+    if (romanReplaced !== item) add(romanReplaced);
+    const numToRoman = words.map(w => NUM_TO_ROMAN[w] || w).join(' ');
+    if (numToRoman !== item) add(numToRoman);
+    const wordToNum = words.map(w => WORD_TO_NUM[w] || w).join(' ');
+    if (wordToNum !== item) {
+      add(wordToNum);
+      if (wordToNum.includes(' ')) add(wordToNum.replace(/\s+/g, ''));
+    }
+    const numToWord = words.map(w => NUM_TO_WORD[w] || w).join(' ');
+    if (numToWord !== item) add(numToWord);
+
+    // Strip trailing Jr / Sr / II / III
+    if (words.length > 1 && (words[words.length - 1] === 'jr' || words[words.length - 1] === 'sr')) {
+      add(words.slice(0, -1).join(' '));
+    }
+
+    // Irregular plural toggling on whole string or trailing word
+    if (IRREGULAR_SINGULAR[item]) {
+      add(IRREGULAR_SINGULAR[item]);
+    } else if (words.length > 1) {
+      const last = words[words.length - 1];
+      if (IRREGULAR_SINGULAR[last]) {
+        add([...words.slice(0, -1), IRREGULAR_SINGULAR[last]].join(' '));
+      }
+    }
+
+    // Safe singular / plural variations (apples <-> apple, cherries <-> cherry, boxes <-> box, tomatoes <-> tomato)
+    if (item.length >= 4) {
+      if (item.endsWith('ies')) add(item.slice(0, -3) + 'y');
+      else if (item.endsWith('es') && /(ch|sh|x|z|s|o)es$/.test(item)) add(item.slice(0, -2));
+      else if (item.endsWith('s') && !item.endsWith('ss') && !item.endsWith('us')) add(item.slice(0, -1));
+      else {
+        add(item + 's');
+        if (/(ch|sh|x|z|s|o)$/.test(item)) add(item + 'es');
+        if (item.endsWith('y') && !/[aeiou]y$/.test(item)) add(item.slice(0, -1) + 'ies');
+      }
+    }
+  }
+
+  return Array.from(set);
+}
+
+function levenshtein(a: string, b: string, limit = 3): number {
   if (a === b) return 0;
   if (a.length === 0) return b.length;
   if (b.length === 0) return a.length;
   const maxLen = Math.max(a.length, b.length);
-  if (Math.abs(a.length - b.length) > 2) return maxLen;
+  if (Math.abs(a.length - b.length) > limit) return maxLen;
   const v0 = new Array<number>(b.length + 1);
   const v1 = new Array<number>(b.length + 1);
   for (let i = 0; i <= b.length; i++) v0[i] = i;
@@ -393,23 +814,44 @@ export function matchKrillionAnswer(
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
+    .replace(/&/g, ' and ')
     .replace(/[’'`".,!?;:()\-–—/]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 
-  // 1. Exact normalized match
-  for (const item of candidates) {
-    const [label, code, quip] = item;
+  const inputVariantList = expandAnswerVariants(normInput, rawInput);
+  const inputVariants = new Set(inputVariantList);
+  inputVariants.add(exactNoArticle);
+
+  const cachedLabelVariants: string[][] = [];
+
+  // 1. Exact, plural, parenthetical, slash, possessive, US/UK spelling, number, abbreviation match
+  for (let i = 0; i < candidates.length; i++) {
+    const [label, code, quip] = candidates[i];
     const normLabel = normalizeAnswerText(label);
     const fullLabel = label
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
       .toLowerCase()
+      .replace(/&/g, ' and ')
       .replace(/[’'`".,!?;:()\-–—/]/g, ' ')
       .replace(/\s+/g, ' ')
       .trim();
 
-    if (normLabel === normInput || fullLabel === exactNoArticle) {
+    if (normLabel === normInput || fullLabel === exactNoArticle || inputVariants.has(normLabel)) {
+      const tier = TIER_CODE_MAP[code];
+      return {
+        matched: true,
+        answer: label,
+        tier,
+        score: TIERS[tier].score,
+        quip
+      };
+    }
+
+    const labelVariants = expandAnswerVariants(normLabel, label);
+    cachedLabelVariants.push(labelVariants);
+    if (labelVariants.some(v => inputVariants.has(v))) {
       const tier = TIER_CODE_MAP[code];
       return {
         matched: true,
@@ -421,22 +863,35 @@ export function matchKrillionAnswer(
     }
   }
 
-  // 2. Fuzzy typo match (edit distance 1-2 for words >= 4 chars)
+  // 2. Fuzzy typo match across all normalized/expanded variants (distance 1-3 scaled by length)
   if (!allowFuzzyCorrection || normInput.length < 4) return null;
 
   let best: { item: CompactAnswerTuple; dist: number } | null = null;
-  const maxDist = normInput.length >= 7 ? 2 : 1;
+  const fuzzyInputList = inputVariantList.slice(0, 6);
 
-  for (const item of candidates) {
-    const normLabel = normalizeAnswerText(item[0]);
-    if (Math.abs(normLabel.length - normInput.length) > maxDist) continue;
-    const d = levenshtein(normInput, normLabel);
-    if (d <= maxDist) {
-      if (!best || d < best.dist) {
-        best = { item, dist: d };
-        if (d === 1) break;
+  for (let i = 0; i < candidates.length; i++) {
+    const item = candidates[i];
+    const lVars = cachedLabelVariants[i];
+    const primaryLabel = lVars[0];
+    const maxDist = primaryLabel.length >= 14 ? 3 : primaryLabel.length >= 7 ? 2 : 1;
+
+    for (let a = 0; a < fuzzyInputList.length; a++) {
+      const iv = fuzzyInputList[a];
+      if (iv.length < 4) continue;
+      for (let b = 0; b < lVars.length && b < 4; b++) {
+        const lv = lVars[b];
+        if (Math.abs(lv.length - iv.length) > maxDist) continue;
+        const d = levenshtein(iv, lv, maxDist);
+        if (d <= maxDist && (d < 3 || iv[0] === lv[0])) {
+          if (!best || d < best.dist) {
+            best = { item, dist: d };
+            if (d === 1) break;
+          }
+        }
       }
+      if (best && best.dist === 1) break;
     }
+    if (best && best.dist === 1) break;
   }
 
   if (best) {
