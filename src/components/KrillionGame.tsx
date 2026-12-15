@@ -165,28 +165,42 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
   scoreRef.current = totalScore;
   inputValRef.current = inputVal;
 
-  // Load official + 20,000+ mega Krillion banks cleanly
+  // Load official + 5,264+ mega Krillion banks cleanly (chunked import bypasses any stale browser cache on mega-bank.json)
   useEffect(() => {
     let cancelled = false;
-    fetch(resolveAssetUrl('krillion/official-bank.json'))
-      .then(r => r.json())
-      .then((data: KrillionOfficialBank) => {
-        if (cancelled) return;
-        setBank(data);
-        setBankLoading(false);
-      })
-      .catch(() => {
-        if (!cancelled) setBankLoading(false);
-      });
 
-    fetch(resolveAssetUrl('krillion/mega-bank.json'))
+    const loadOfficial = fetch(resolveAssetUrl('krillion/official-bank.json'))
       .then(r => (r.ok ? r.json() : null))
+      .then((data: KrillionOfficialBank | null) => {
+        if (!cancelled && data) {
+          setBank(data);
+        }
+      })
+      .catch(() => {});
+
+    const loadMega = import('../data/krillionMegaBank.json')
+      .then(mod => (mod?.default || mod) as KrillionMegaBank)
+      .catch(() => null)
+      .then(async (data: KrillionMegaBank | null) => {
+        if (data && Array.isArray(data.prompts) && data.prompts.length > 0) {
+          return data;
+        }
+        try {
+          const res = await fetch(resolveAssetUrl('krillion/mega-bank.json?v=6006'), { cache: 'no-store' });
+          if (res.ok) return (await res.json()) as KrillionMegaBank;
+        } catch {}
+        return null;
+      })
       .then((data: KrillionMegaBank | null) => {
-        if (!cancelled && data && Array.isArray(data.prompts)) {
+        if (!cancelled && data && Array.isArray(data.prompts) && data.prompts.length > 0) {
           setMegaBank(data);
         }
       })
       .catch(() => {});
+
+    Promise.allSettled([loadOfficial, loadMega]).finally(() => {
+      if (!cancelled) setBankLoading(false);
+    });
 
     return () => {
       cancelled = true;
