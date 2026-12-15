@@ -691,14 +691,105 @@ async function startServer() {
     return job;
   };
 
+  const decodeMusicTarget = (rawToken: string): string => {
+    const trimmed = rawToken.trim();
+    if (!trimmed) return '';
+    if (!trimmed.startsWith('v1_')) return trimmed;
+    try {
+      const b64 = trimmed.slice(3).replace(/-/g, '+').replace(/_/g, '/');
+      const pad = b64.length % 4 === 0 ? '' : '='.repeat(4 - (b64.length % 4));
+      const buf = Buffer.from(b64 + pad, 'base64');
+      const key = 'op44w';
+      const out = Buffer.alloc(buf.length);
+      for (let i = 0; i < buf.length; i++) {
+        out[i] = buf[i] ^ key.charCodeAt(i % key.length);
+      }
+      return out.toString('utf8');
+    } catch {
+      return '';
+    }
+  };
+
+  const archiveSearchFallbackCache = new Map<string, string | null>();
+  const findArchiveFullAudioUrl = async (artist: string, title: string): Promise<string | null> => {
+    const normalizedArtist = /tyler,\s*the creator/i.test(artist)
+      ? 'Tyler The Creator'
+      : artist.replace(/\([^)]*\)/g, '').split(',')[0];
+    const cleanArtist = normalizedArtist.split('&')[0].trim();
+    const cleanTitle = title
+      .replace(/\([^)]*feat[^)]*\)/gi, '')
+      .replace(/\[[^\]]*\]/g, '')
+      .replace(/\([^)]*remaster[^)]*\)/gi, '')
+      .trim();
+    if (!cleanTitle) return null;
+    const cacheKey = `${cleanArtist}::${cleanTitle}`.toLowerCase();
+    if (archiveSearchFallbackCache.has(cacheKey)) {
+      return archiveSearchFallbackCache.get(cacheKey) || null;
+    }
+
+    try {
+      const safeTitle = cleanTitle.replace(/["'()]/g, ' ').replace(/\s+/g, ' ').trim();
+      const safeArtist = cleanArtist.replace(/[.,"'()]/g, ' ').replace(/\s+/g, ' ').trim();
+      const titleWords = cleanTitle.toLowerCase().split(/\s+/).filter(w => w.length > 2);
+
+      const searchQueries = [
+        { q: `title:("${safeTitle}") AND (${safeArtist}) AND mediatype:(audio)`, requireTitleMatch: false },
+        { q: `(${safeTitle}) AND (${safeArtist}) AND mediatype:(audio)`, requireTitleMatch: true }
+      ];
+
+      for (const { q, requireTitleMatch } of searchQueries) {
+        const searchRes = await fetch(
+          `https://archive.org/advancedsearch.php?q=${encodeURIComponent(q)}&fl[]=identifier&rows=6&output=json`,
+          { signal: AbortSignal.timeout(9000) }
+        );
+        if (!searchRes.ok) continue;
+        const searchJson: any = await searchRes.json();
+        const docs: any[] = searchJson?.response?.docs || [];
+
+        for (const doc of docs) {
+          const id = doc?.identifier;
+          if (!id) continue;
+          const metaRes = await fetch(`https://archive.org/metadata/${encodeURIComponent(id)}/files`, {
+            signal: AbortSignal.timeout(8000)
+          });
+          if (!metaRes.ok) continue;
+          const metaJson: any = await metaRes.json();
+          const files: any[] = Array.isArray(metaJson?.result) ? metaJson.result : [];
+          const mp3s = files.filter(
+            f =>
+              typeof f?.name === 'string' &&
+              /\.(mp3|m4a|ogg)$/i.test(f.name) &&
+              Number(f.size || 0) > 1_000_000
+          );
+          const matchedFile = mp3s.find(f => {
+            const fn = String(f.name).toLowerCase();
+            return titleWords.length > 0 && titleWords.every(w => fn.includes(w));
+          });
+          const bestFile = requireTitleMatch ? matchedFile : (matchedFile || mp3s[0]);
+          if (bestFile?.name) {
+            const url = `https://archive.org/download/${encodeURIComponent(id)}/${bestFile.name.split('/').map(encodeURIComponent).join('/')}`;
+            archiveSearchFallbackCache.set(cacheKey, url);
+            return url;
+          }
+        }
+      }
+    } catch {}
+
+    archiveSearchFallbackCache.set(cacheKey, null);
+    return null;
+  };
+
   const handleMusicProxyRequest = async (req: express.Request, res: express.Response) => {
     setAudioCorsHeaders(res);
 
-    const remoteUrl = String(req.query.url || '').trim();
+    const encodedToken = String(req.query.t || '').trim();
+    const decodedToken = encodedToken ? decodeMusicTarget(encodedToken) : '';
+    const remoteUrl = decodedToken || String(req.query.url || '').trim();
     const local = String(req.query.local || '').trim();
     const artist = String(req.query.artist || '').trim();
     const title = String(req.query.title || '').trim();
     const allowPreview = req.query.allowPreview === '1';
+    const forceSearchFallback = req.query.retry === '1';
     const isHead = req.method === 'HEAD';
 
     if (local) {
@@ -720,34 +811,52 @@ async function startServer() {
 
       const clientRange = req.headers.range;
       const fetchHeaders: Record<string, string> = {
-        'User-Agent': 'Mozilla/5.0 (iPad; CPU OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1',
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
         'Accept': '*/*'
       };
       if (clientRange) {
         fetchHeaders['Range'] = clientRange;
       }
 
-      const connectAc = new AbortController();
-      const connectTimer = setTimeout(() => connectAc.abort(), 14000);
-      const onReqClose = () => {
-        try { connectAc.abort(); } catch {}
-      };
-      req.on('close', onReqClose);
+      let remoteRes: Response | null = null;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        if (res.writableEnded || res.destroyed) return true;
+        const connectAc = new AbortController();
+        const connectTimer = setTimeout(() => connectAc.abort(), 22000);
+        const onResClose = () => {
+          if (!res.writableEnded) {
+            try { connectAc.abort(); } catch {}
+          }
+        };
+        res.on('close', onResClose);
 
-      let remoteRes: Response;
-      try {
-        remoteRes = await fetch(targetUrl, {
-          method: isHead ? 'HEAD' : 'GET',
-          headers: fetchHeaders,
-          redirect: 'follow',
-          signal: connectAc.signal
-        });
-      } finally {
-        clearTimeout(connectTimer);
-        req.off('close', onReqClose);
+        try {
+          const candidate = await fetch(targetUrl, {
+            method: isHead ? 'HEAD' : 'GET',
+            headers: fetchHeaders,
+            redirect: 'follow',
+            signal: connectAc.signal
+          });
+          if (candidate.ok || candidate.status === 206) {
+            remoteRes = candidate;
+            break;
+          }
+          try { await candidate.body?.cancel(); } catch {}
+          if (![429, 500, 502, 503, 504].includes(candidate.status)) {
+            break;
+          }
+        } catch {
+          // Retry once on transient network timeout/reset
+        } finally {
+          clearTimeout(connectTimer);
+          res.off('close', onResClose);
+        }
+        if (attempt === 0) {
+          await new Promise(r => setTimeout(r, 350));
+        }
       }
 
-      if (!remoteRes.ok && remoteRes.status !== 206) {
+      if (!remoteRes || (!remoteRes.ok && remoteRes.status !== 206)) {
         return false;
       }
 
@@ -761,6 +870,15 @@ async function startServer() {
           return true;
         }
         return false;
+      }
+
+      // Warm local disk cache in the background for non-preview full tracks so seeks & replays never drop mid-song
+      if (
+        !isHead &&
+        !targetUrl.includes('audio-ssl.itunes.apple.com') &&
+        pendingRemoteCaches.size < 4
+      ) {
+        cacheRemoteUrlToDisk(targetUrl).catch(() => {});
       }
 
       const contentType = inferAudioContentType(targetUrl, remoteRes.headers.get('content-type'));
@@ -783,17 +901,20 @@ async function startServer() {
       res.flushHeaders?.();
       if (remoteRes.body) {
         const nodeStream = Readable.fromWeb(remoteRes.body as any);
+        const destroyStream = () => {
+          try { nodeStream.destroy(); } catch {}
+        };
         nodeStream.on('error', () => {
           if (!res.headersSent) {
             res.status(502).end();
+          } else {
+            try { res.end(); } catch {}
           }
         });
-        req.on('close', () => {
-          try { nodeStream.destroy(); } catch {}
+        res.on('close', () => {
+          if (!res.writableEnded) destroyStream();
         });
-        res.on('error', () => {
-          try { nodeStream.destroy(); } catch {}
-        });
+        res.on('error', destroyStream);
         nodeStream.pipe(res);
         return true;
       }
@@ -824,6 +945,17 @@ async function startServer() {
         console.warn('Direct proxy failed for URL:', remoteUrl);
       }
 
+      // Secondary full-length Archive.org catalog lookup if primary URL is dead/unavailable
+      if (title && (forceSearchFallback || !remoteUrl.includes('audio-ssl.itunes.apple.com'))) {
+        try {
+          const altArchiveUrl = await findArchiveFullAudioUrl(artist, title);
+          if (altArchiveUrl && altArchiveUrl !== remoteUrl) {
+            const altOk = await streamRemote(altArchiveUrl);
+            if (altOk) return;
+          }
+        } catch {}
+      }
+
       // Only downgrade to 30-second Apple CDN preview when explicitly requested by client
       if (allowPreview && title) {
         try {
@@ -841,11 +973,17 @@ async function startServer() {
       return;
     }
 
-    // If only artist & title supplied (no remoteUrl), resolve & stream Apple CDN only when explicitly requested
-    if (allowPreview && title) {
-      const appleUrl = await findUnblockedAppleStream(artist, title);
-      if (appleUrl && (await streamRemote(appleUrl))) {
+    // If only artist & title supplied (no remoteUrl), try full Archive.org match first before Apple preview
+    if (title) {
+      const altArchiveUrl = await findArchiveFullAudioUrl(artist, title);
+      if (altArchiveUrl && (await streamRemote(altArchiveUrl))) {
         return;
+      }
+      if (allowPreview) {
+        const appleUrl = await findUnblockedAppleStream(artist, title);
+        if (appleUrl && (await streamRemote(appleUrl))) {
+          return;
+        }
       }
     }
 

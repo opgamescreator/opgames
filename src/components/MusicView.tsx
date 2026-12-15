@@ -399,8 +399,15 @@ export const MusicView: React.FC<MusicViewProps> = ({ activeTheme }) => {
                   <p className="text-sm md:text-base font-semibold text-slate-300">
                     {currentTrack.artist}
                   </p>
-                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-mono font-bold flex items-center gap-1">
-                    <span>✓</span> Real MP3 Audio
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold flex items-center gap-1 border ${
+                      activeStreamSource === 'apple'
+                        ? 'bg-amber-500/20 text-amber-300 border-amber-500/30'
+                        : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
+                    }`}
+                  >
+                    <span>{activeStreamSource === 'apple' ? '⚡' : '✓'}</span>
+                    {activeStreamSource === 'apple' ? '30s Preview Fallback' : 'Full MP3 Audio'}
                   </span>
                   <span className="px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/20 text-[10px] font-mono">
                     🎮 Plays in Background While Gaming
