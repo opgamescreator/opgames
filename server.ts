@@ -358,10 +358,15 @@ async function startServer() {
   }, express.static(coversDir));
 
   const primaryMusicDir = path.resolve('public/music');
+  const tracksMusicDir = path.resolve('music_library');
+  const tmpTracksMusicDir = '/tmp/music_library';
   const fallbackMusicDir = path.resolve('dist/music');
   const cacheMusicDir = path.resolve('public/music/cache');
-  if (!fs.existsSync(cacheMusicDir)) {
-    fs.mkdirSync(cacheMusicDir, { recursive: true });
+  const MAX_TMP_TRACKS_BYTES = 450 * 1024 * 1024;
+  for (const dir of [tracksMusicDir, tmpTracksMusicDir, cacheMusicDir]) {
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
   }
 
   // Active transcode map to avoid duplicate simultaneous conversions
@@ -369,11 +374,18 @@ async function startServer() {
 
   // Cache of known archive.org URLs for each catalog filename
   let albumSourceUrlsMap: Record<string, string> = {};
+  let trackSourcesMap: Record<string, { url: string; artist: string; title: string; durationSec?: number }> = {};
   const loadSourceUrls = () => {
     try {
       const urlsPath = path.resolve('src/data/albumSourceUrls.json');
       if (fs.existsSync(urlsPath)) {
         albumSourceUrlsMap = JSON.parse(fs.readFileSync(urlsPath, 'utf8'));
+      }
+    } catch {}
+    try {
+      const trackSourcesPath = path.resolve('server/trackSources.json');
+      if (fs.existsSync(trackSourcesPath)) {
+        trackSourcesMap = JSON.parse(fs.readFileSync(trackSourcesPath, 'utf8'));
       }
     } catch {}
   };
@@ -408,42 +420,143 @@ async function startServer() {
     return 'audio/mpeg';
   };
 
-  const appleFallbackCache = new Map<string, string | null>();
-  const findUnblockedAppleStream = async (artist: string, title: string): Promise<string | null> => {
-    const cleanArtist = artist.replace(/\([^)]*\)/g, '').split(',')[0].split('&')[0].trim();
-    const cleanTitle = title
-      .replace(/\([^)]*feat[^)]*\)/gi, '')
-      .replace(/\[[^\]]*\]/g, '')
-      .replace(/\([^)]*remaster[^)]*\)/gi, '')
-      .trim();
-    const key = `${cleanArtist}::${cleanTitle}`.toLowerCase();
-    if (appleFallbackCache.has(key)) {
-      return appleFallbackCache.get(key) || null;
-    }
+  const pendingTrackDownloads = new Map<string, Promise<string | null>>();
+
+  const pruneTmpMusicCache = (keepFilename?: string) => {
     try {
-      const q = `${cleanArtist} ${cleanTitle}`.trim();
-      const r = await fetch(
-        `https://itunes.apple.com/search?term=${encodeURIComponent(q)}&entity=song&limit=6`,
-        { signal: AbortSignal.timeout(7000) }
-      );
-      if (r.ok) {
-        const j: any = await r.json();
-        const results: any[] = Array.isArray(j.results) ? j.results : [];
-        const lowerTitle = cleanTitle.toLowerCase();
-        const best =
-          results.find(
-            x =>
-              x.previewUrl &&
-              String(x.trackName || '').toLowerCase().includes(lowerTitle)
-          ) || results.find(x => x.previewUrl);
-        if (best?.previewUrl) {
-          appleFallbackCache.set(key, best.previewUrl);
-          return best.previewUrl;
-        }
+      if (!fs.existsSync(tmpTracksMusicDir)) return;
+      const entries = fs
+        .readdirSync(tmpTracksMusicDir)
+        .filter(f => f.endsWith('.mp3') && !f.endsWith('.tmp'))
+        .map(f => {
+          const full = path.join(tmpTracksMusicDir, f);
+          const st = fs.statSync(full);
+          return { name: f, full, size: st.size, mtimeMs: st.mtimeMs };
+        });
+      let total = entries.reduce((acc, e) => acc + e.size, 0);
+      if (total <= MAX_TMP_TRACKS_BYTES) return;
+      entries.sort((a, b) => a.mtimeMs - b.mtimeMs);
+      for (const e of entries) {
+        if (total <= MAX_TMP_TRACKS_BYTES * 0.85) break;
+        if (e.name === keepFilename) continue;
+        try {
+          fs.unlinkSync(e.full);
+          total -= e.size;
+        } catch {}
       }
     } catch {}
-    appleFallbackCache.set(key, null);
-    return null;
+  };
+
+  const downloadFromCandidateUrls = async (
+    urls: string[],
+    destPath: string
+  ): Promise<string | null> => {
+    const tmpPath = `${destPath}.${process.pid}.${Date.now()}.tmp`;
+    const tmpOutPath = `${destPath}.${process.pid}.${Date.now()}.out.mp3`;
+    try {
+      for (const candidateUrl of urls) {
+        if (!candidateUrl) continue;
+        for (let attempt = 0; attempt < 2; attempt++) {
+          const ac = new AbortController();
+          const timer = setTimeout(() => ac.abort(), 35000);
+          try {
+            const res = await fetch(candidateUrl, {
+              headers: {
+                'User-Agent': 'Mozilla/5.0 (iPad; CPU OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1',
+                'Accept': '*/*'
+              },
+              redirect: 'follow',
+              signal: ac.signal
+            });
+            clearTimeout(timer);
+            if (!res.ok) {
+              try { await res.body?.cancel(); } catch {}
+              if (![429, 500, 502, 503, 504].includes(res.status)) break;
+              await new Promise(r => setTimeout(r, 300));
+              continue;
+            }
+            const buf = Buffer.from(await res.arrayBuffer());
+            if (buf.byteLength < 10000) continue;
+            fs.writeFileSync(tmpPath, buf);
+            const isMp4Box = buf.byteLength > 8 && buf.subarray(4, 8).toString('ascii') === 'ftyp';
+            const needsTranscode = isMp4Box || !candidateUrl.toLowerCase().includes('.mp3');
+            if (needsTranscode) {
+              await execFileAsync('ffmpeg', [
+                '-y', '-v', 'error',
+                '-i', tmpPath,
+                '-vn',
+                '-c:a', 'libmp3lame',
+                '-b:a', '128k',
+                '-ar', '44100',
+                '-ac', '2',
+                '-write_xing', '1',
+                tmpOutPath
+              ], { timeout: 60000 });
+              fs.renameSync(tmpOutPath, destPath);
+            } else {
+              fs.renameSync(tmpPath, destPath);
+            }
+            pruneTmpMusicCache(path.basename(destPath));
+            return destPath;
+          } catch {
+            clearTimeout(timer);
+            await new Promise(r => setTimeout(r, 300));
+          }
+        }
+      }
+      return null;
+    } finally {
+      try {
+        if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath);
+      } catch {}
+      try {
+        if (fs.existsSync(tmpOutPath)) fs.unlinkSync(tmpOutPath);
+      } catch {}
+    }
+  };
+
+  const ensureTrackDownloaded = async (cleanFilename: string): Promise<string | null> => {
+    for (const dir of [tracksMusicDir, tmpTracksMusicDir, primaryMusicDir, cacheMusicDir, fallbackMusicDir]) {
+      const candidate = path.join(dir, cleanFilename);
+      try {
+        if (fs.existsSync(candidate) && fs.statSync(candidate).size > 10000) {
+          return candidate;
+        }
+      } catch {}
+    }
+
+    const existing = pendingTrackDownloads.get(cleanFilename);
+    if (existing) return existing;
+
+    const job = (async (): Promise<string | null> => {
+      try {
+        if (!trackSourcesMap[cleanFilename] && !albumSourceUrlsMap[cleanFilename]) {
+          loadSourceUrls();
+        }
+        const meta = trackSourcesMap[cleanFilename];
+        const primaryUrl = meta?.url || albumSourceUrlsMap[cleanFilename] || '';
+        const destPath = path.join(tmpTracksMusicDir, cleanFilename);
+
+        const urls: string[] = [];
+        if (primaryUrl) urls.push(primaryUrl);
+        let saved = await downloadFromCandidateUrls(urls, destPath);
+        if (saved) return saved;
+
+        if (meta?.title) {
+          const altUrl = await findArchiveFullAudioUrl(meta.artist || '', meta.title);
+          if (altUrl && altUrl !== primaryUrl) {
+            saved = await downloadFromCandidateUrls([altUrl], destPath);
+            if (saved) return saved;
+          }
+        }
+        return null;
+      } finally {
+        pendingTrackDownloads.delete(cleanFilename);
+      }
+    })();
+
+    pendingTrackDownloads.set(cleanFilename, job);
+    return job;
   };
 
   // Serve static real MP3/M4A music with byte-range streaming support (compatible with iOS iPad Safari & Chrome)
@@ -459,92 +572,31 @@ async function startServer() {
 
     if (!path.isAbsolute(filePath)) {
       const cleanFilename = path.basename(filenameOrPath);
-      filePath = path.join(primaryMusicDir, cleanFilename);
-      if (!isFileValid(filePath)) {
-        filePath = path.join(cacheMusicDir, cleanFilename);
+      for (const dir of [tracksMusicDir, tmpTracksMusicDir, primaryMusicDir, cacheMusicDir, fallbackMusicDir]) {
+        const candidate = path.join(dir, cleanFilename);
+        if (isFileValid(candidate)) {
+          filePath = candidate;
+          break;
+        }
       }
       if (!isFileValid(filePath)) {
-        filePath = path.join(fallbackMusicDir, cleanFilename);
+        const downloadedPath = await ensureTrackDownloaded(cleanFilename);
+        if (downloadedPath && isFileValid(downloadedPath)) {
+          filePath = downloadedPath;
+        }
       }
     }
 
     if (!isFileValid(filePath)) {
-      const cleanFilename = path.basename(filenameOrPath);
-      let sourceUrl = albumSourceUrlsMap[cleanFilename];
-      if (!sourceUrl) {
-        loadSourceUrls();
-        sourceUrl = albumSourceUrlsMap[cleanFilename];
-      }
-
-      if (sourceUrl) {
-        const targetDiskPath = path.join(primaryMusicDir, cleanFilename);
-        const connectAc = new AbortController();
-        const connectTimer = setTimeout(() => connectAc.abort(), 15000);
-        req.on('close', () => connectAc.abort());
-        try {
-          const clientRange = req.headers.range;
-          const fetchHeaders: Record<string, string> = {
-            'User-Agent': 'Mozilla/5.0 (iPad; CPU OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1',
-            'Accept': '*/*'
-          };
-          if (clientRange) fetchHeaders['Range'] = clientRange;
-
-          const remoteRes = await fetch(sourceUrl, {
-            headers: fetchHeaders,
-            redirect: 'follow',
-            signal: connectAc.signal
-          });
-          clearTimeout(connectTimer);
-
-          if (remoteRes.ok || remoteRes.status === 206) {
-            const contentType = inferAudioContentType(sourceUrl, remoteRes.headers.get('content-type'));
-            res.status(remoteRes.status);
-            res.setHeader('Content-Type', contentType);
-            res.setHeader('Accept-Ranges', 'bytes');
-            res.setHeader('Access-Control-Allow-Origin', '*');
-            res.setHeader('Access-Control-Expose-Headers', 'Content-Range, Content-Length, Accept-Ranges, Content-Type');
-            res.setHeader('Cache-Control', 'public, max-age=86400');
-            if (remoteRes.headers.get('content-length')) {
-              res.setHeader('Content-Length', remoteRes.headers.get('content-length')!);
-            }
-            if (remoteRes.headers.get('content-range')) {
-              res.setHeader('Content-Range', remoteRes.headers.get('content-range')!);
-            }
-            res.flushHeaders?.();
-
-            if (remoteRes.body) {
-              const nodeStream = Readable.fromWeb(remoteRes.body as any);
-              req.on('close', () => {
-                try { nodeStream.destroy(); } catch {}
-              });
-              nodeStream.on('error', () => {
-                if (!res.headersSent) res.status(502).end();
-              });
-              nodeStream.pipe(res);
-
-              if (!fs.existsSync(targetDiskPath)) {
-                fetch(sourceUrl, {
-                  headers: { 'User-Agent': 'Mozilla/5.0' },
-                  redirect: 'follow'
-                })
-                  .then(r => r.arrayBuffer())
-                  .then(buf => {
-                    if (buf.byteLength > 100000) {
-                      fs.writeFileSync(targetDiskPath, Buffer.from(buf));
-                    }
-                  })
-                  .catch(() => {});
-              }
-              return;
-            }
-          }
-        } catch (err: any) {
-          clearTimeout(connectTimer);
-          console.warn(`[STREAM FALLBACK ERROR] for ${cleanFilename}:`, err.message);
-        }
-      }
-
       return res.status(404).send('Audio file not found: ' + filenameOrPath);
+    }
+
+    // Touch mtime for LRU retention if served from /tmp/music_library
+    if (filePath.startsWith(tmpTracksMusicDir)) {
+      try {
+        const now = new Date();
+        fs.utimesSync(filePath, now, now);
+      } catch {}
     }
 
     const stat = fs.statSync(filePath);
@@ -573,16 +625,19 @@ async function startServer() {
       }
 
       const chunkSize = end - start + 1;
-      const fileStream = fs.createReadStream(filePath, { start, end });
       res.writeHead(206, {
         'Content-Range': `bytes ${start}-${end}/${fileSize}`,
         'Accept-Ranges': 'bytes',
         'Content-Length': chunkSize,
         'Content-Type': contentType,
       });
+      if (req.method === 'HEAD') {
+        return res.end();
+      }
+      const fileStream = fs.createReadStream(filePath, { start, end });
       fileStream.pipe(res);
-      req.on('close', () => {
-        fileStream.destroy();
+      res.on('close', () => {
+        if (!res.writableEnded) fileStream.destroy();
       });
     } else {
       res.writeHead(200, {
@@ -590,10 +645,13 @@ async function startServer() {
         'Accept-Ranges': 'bytes',
         'Content-Type': contentType,
       });
+      if (req.method === 'HEAD') {
+        return res.end();
+      }
       const fileStream = fs.createReadStream(filePath);
       fileStream.pipe(res);
-      req.on('close', () => {
-        fileStream.destroy();
+      res.on('close', () => {
+        if (!res.writableEnded) fileStream.destroy();
       });
     }
   };
@@ -606,23 +664,9 @@ async function startServer() {
     res.setHeader('Accept-Ranges', 'bytes');
   };
 
-  app.options(['/api/music/proxy', '/api/music/stream', '/api/music/resolve'], (_req, res) => {
+  app.options(['/api/music/proxy', '/api/music/stream'], (_req, res) => {
     setAudioCorsHeaders(res);
     res.status(204).end();
-  });
-
-  app.get('/api/music/resolve', async (req, res) => {
-    setAudioCorsHeaders(res);
-    const artist = String(req.query.artist || '').trim();
-    const title = String(req.query.title || '').trim();
-    if (!title) {
-      return res.status(400).json({ error: 'title is required' });
-    }
-    const streamUrl = await findUnblockedAppleStream(artist, title);
-    if (!streamUrl) {
-      return res.status(404).json({ error: 'No unblocked stream found' });
-    }
-    return res.json({ streamUrl, source: 'apple-cdn' });
   });
 
   const pendingRemoteCaches = new Map<string, Promise<string | null>>();
@@ -788,15 +832,16 @@ async function startServer() {
     const local = String(req.query.local || '').trim();
     const artist = String(req.query.artist || '').trim();
     const title = String(req.query.title || '').trim();
-    const allowPreview = req.query.allowPreview === '1';
     const forceSearchFallback = req.query.retry === '1';
     const isHead = req.method === 'HEAD';
 
     if (local) {
       const cleanFilename = path.basename(local);
-      const localPath = path.join(primaryMusicDir, cleanFilename);
-      if (fs.existsSync(localPath)) {
-        return streamAudioFile(cleanFilename, req, res);
+      for (const dir of [tracksMusicDir, tmpTracksMusicDir, primaryMusicDir, cacheMusicDir, fallbackMusicDir]) {
+        const candidatePath = path.join(dir, cleanFilename);
+        if (fs.existsSync(candidatePath) && fs.statSync(candidatePath).size > 1000) {
+          return streamAudioFile(candidatePath, req, res);
+        }
       }
     }
 
@@ -956,34 +1001,17 @@ async function startServer() {
         } catch {}
       }
 
-      // Only downgrade to 30-second Apple CDN preview when explicitly requested by client
-      if (allowPreview && title) {
-        try {
-          const appleUrl = await findUnblockedAppleStream(artist, title);
-          if (appleUrl) {
-            const appleOk = await streamRemote(appleUrl);
-            if (appleOk) return;
-          }
-        } catch {}
-      }
-
       if (!res.headersSent) {
         return res.status(502).send('Audio stream temporarily unavailable');
       }
       return;
     }
 
-    // If only artist & title supplied (no remoteUrl), try full Archive.org match first before Apple preview
+    // If only artist & title supplied (no remoteUrl), try full Archive.org match
     if (title) {
       const altArchiveUrl = await findArchiveFullAudioUrl(artist, title);
       if (altArchiveUrl && (await streamRemote(altArchiveUrl))) {
         return;
-      }
-      if (allowPreview) {
-        const appleUrl = await findUnblockedAppleStream(artist, title);
-        if (appleUrl && (await streamRemote(appleUrl))) {
-          return;
-        }
       }
     }
 
@@ -1120,6 +1148,22 @@ Example format:
   app.get('/api/music/lyrics', handleLyricsRequest);
   app.get('/api/lyrics', handleLyricsRequest);
 
+  app.head('/music/tracks/:filename', (req, res) => {
+    streamAudioFile(req.params.filename, req, res);
+  });
+
+  app.get('/music/tracks/:filename', (req, res) => {
+    streamAudioFile(req.params.filename, req, res);
+  });
+
+  app.head('/api/music/tracks/:filename', (req, res) => {
+    streamAudioFile(req.params.filename, req, res);
+  });
+
+  app.get('/api/music/tracks/:filename', (req, res) => {
+    streamAudioFile(req.params.filename, req, res);
+  });
+
   app.get('/music/:filename', (req, res) => {
     streamAudioFile(req.params.filename, req, res);
   });
@@ -1209,6 +1253,18 @@ Example format:
 
   httpServer.listen(PORT, chosenHost, () => {
     console.log(`opgames44 Server running on http://${chosenHost}:${PORT}`);
+    // Gently pre-warm top 25 catalog tracks into /tmp/music_library so first playback is instant
+    setTimeout(() => {
+      const topSlugs = Object.keys(trackSourcesMap).slice(0, 25);
+      let idx = 0;
+      const runNext = async () => {
+        while (idx < topSlugs.length) {
+          const slug = topSlugs[idx++];
+          await ensureTrackDownloaded(slug).catch(() => {});
+        }
+      };
+      Promise.all([runNext(), runNext(), runNext()]).catch(() => {});
+    }, 1500);
   });
 }
 

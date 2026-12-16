@@ -412,7 +412,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 220,
     "cover": "./music/covers/new_west_those_eyes.jpg",
     "genre": "Indie Pop / Dream Pop",
-    "audioSrc": "https://archive.org/download/new-west-those-eyes-lyrics-mp-3-160-k.mp-3_202609/New%20West%20-%20Those%20Eyes%20(Lyrics)(MP3_160K).mp3.mpeg",
+    "audioSrc": "./music/tracks/album-those-eyes-track-1.mp3",
     "spotifyId": "5V2qgB03dY31bQ6y0h3EwE",
     "albumId": "album-those-eyes",
     "trackNumber": 1,
@@ -428,7 +428,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 180,
     "cover": "./music/covers/tyler_flower_boy.jpg",
     "genre": "Hip Hop / Neo Soul",
-    "audioSrc": "https://archive.org/download/flowerboy2017_202504/04%20See%20You%20Again.mp3",
+    "audioSrc": "./music/tracks/track-tyler-see-you-again.mp3",
     "spotifyId": "7KA4W4McWYRpgf0fWsTG9i",
     "albumId": "album-flower-boy",
     "trackNumber": 4,
@@ -444,7 +444,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 298,
     "cover": "./music/covers/drake_more_life.jpg",
     "genre": "Dancehall / R&B",
-    "audioSrc": "https://archive.org/download/views-by-drake/SpotiDownloader.com%20-%20Views/One%20Dance.mp3",
+    "audioSrc": "./music/tracks/track-drake-passionfruit.mp3",
     "spotifyId": "5mCPDffwhirusUrfd2v23G",
     "albumId": "album-more-life",
     "trackNumber": 3,
@@ -460,7 +460,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 194,
     "cover": "./music/covers/tyler_flower_boy.jpg",
     "genre": "Hip Hop / Neo Soul",
-    "audioSrc": "https://archive.org/download/flowerboy2017_202504/01%20Foreword.mp3",
+    "audioSrc": "./music/tracks/album-flower-boy-track-1.mp3",
     "albumId": "album-flower-boy",
     "trackNumber": 1,
     "hasLocalAudio": true
@@ -475,7 +475,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 194,
     "cover": "./music/covers/tyler_flower_boy.jpg",
     "genre": "Hip Hop / Neo Soul",
-    "audioSrc": "https://archive.org/download/flowerboy2017_202504/02%20Where%20This%20Flower%20Blooms.mp3",
+    "audioSrc": "./music/tracks/album-flower-boy-track-2.mp3",
     "albumId": "album-flower-boy",
     "trackNumber": 2,
     "hasLocalAudio": true
@@ -490,7 +490,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 36,
     "cover": "./music/covers/tyler_flower_boy.jpg",
     "genre": "Hip Hop / Neo Soul",
-    "audioSrc": "https://archive.org/download/flowerboy2017_202504/03%20Sometimes....mp3",
+    "audioSrc": "./music/tracks/album-flower-boy-track-3.mp3",
     "albumId": "album-flower-boy",
     "trackNumber": 3,
     "hasLocalAudio": true
@@ -505,7 +505,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 180,
     "cover": "./music/covers/tyler_flower_boy.jpg",
     "genre": "Hip Hop / Neo Soul",
-    "audioSrc": "https://archive.org/download/flowerboy2017_202504/04%20See%20You%20Again.mp3",
+    "audioSrc": "./music/tracks/track-tyler-see-you-again.mp3",
     "albumId": "album-flower-boy",
     "trackNumber": 4,
     "hasLocalAudio": true
@@ -520,7 +520,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 205,
     "cover": "./music/covers/tyler_flower_boy.jpg",
     "genre": "Hip Hop / Neo Soul",
-    "audioSrc": "https://archive.org/download/flowerboy2017_202504/05%20Who%20Dat%20Boy.mp3",
+    "audioSrc": "./music/tracks/album-flower-boy-track-5.mp3",
     "albumId": "album-flower-boy",
     "trackNumber": 5,
     "hasLocalAudio": true
@@ -535,7 +535,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 237,
     "cover": "./music/covers/tyler_flower_boy.jpg",
     "genre": "Hip Hop / Neo Soul",
-    "audioSrc": "https://archive.org/download/flowerboy2017_202504/06%20Pothole.mp3",
+    "audioSrc": "./music/tracks/album-flower-boy-track-6.mp3",
     "albumId": "album-flower-boy",
     "trackNumber": 6,
     "hasLocalAudio": true
@@ -550,7 +550,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 223,
     "cover": "./music/covers/tyler_flower_boy.jpg",
     "genre": "Hip Hop / Neo Soul",
-    "audioSrc": "https://archive.org/download/flowerboy2017_202504/07%20Garden%20Shed.mp3",
+    "audioSrc": "./music/tracks/album-flower-boy-track-7.mp3",
     "albumId": "album-flower-boy",
     "trackNumber": 7,
     "hasLocalAudio": true
@@ -565,7 +565,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 320,
     "cover": "./music/covers/tyler_flower_boy.jpg",
     "genre": "Hip Hop / Neo Soul",
-    "audioSrc": "https://archive.org/download/flowerboy2017_202504/08%20Boredom.mp3",
+    "audioSrc": "./music/tracks/album-flower-boy-track-8.mp3",
     "albumId": "album-flower-boy",
     "trackNumber": 8,
     "hasLocalAudio": true
@@ -580,7 +580,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 206,
     "cover": "./music/covers/tyler_flower_boy.jpg",
     "genre": "Hip Hop / Neo Soul",
-    "audioSrc": "https://archive.org/download/flowerboy2017_202504/09%20I%20Ain%27t%20Got%20Time!.mp3",
+    "audioSrc": "./music/tracks/album-flower-boy-track-9.mp3",
     "albumId": "album-flower-boy",
     "trackNumber": 9,
     "hasLocalAudio": true
@@ -595,7 +595,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 255,
     "cover": "./music/covers/tyler_flower_boy.jpg",
     "genre": "Hip Hop / Neo Soul",
-    "audioSrc": "https://archive.org/download/flowerboy2017_202504/10%20911%20_%20Mr.%20Lonely.mp3",
+    "audioSrc": "./music/tracks/album-flower-boy-track-10.mp3",
     "albumId": "album-flower-boy",
     "trackNumber": 10,
     "hasLocalAudio": true
@@ -610,7 +610,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 60,
     "cover": "./music/covers/tyler_flower_boy.jpg",
     "genre": "Hip Hop / Neo Soul",
-    "audioSrc": "https://archive.org/download/flowerboy2017_202504/11%20Droppin%27%20Seeds.mp3",
+    "audioSrc": "./music/tracks/album-flower-boy-track-11.mp3",
     "albumId": "album-flower-boy",
     "trackNumber": 11,
     "hasLocalAudio": true
@@ -625,7 +625,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 225,
     "cover": "./music/covers/tyler_flower_boy.jpg",
     "genre": "Hip Hop / Neo Soul",
-    "audioSrc": "https://archive.org/download/flowerboy2017_202504/12%20November.mp3",
+    "audioSrc": "./music/tracks/album-flower-boy-track-12.mp3",
     "albumId": "album-flower-boy",
     "trackNumber": 12,
     "hasLocalAudio": true
@@ -640,7 +640,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 224,
     "cover": "./music/covers/tyler_flower_boy.jpg",
     "genre": "Hip Hop / Neo Soul",
-    "audioSrc": "https://archive.org/download/flowerboy2017_202504/13%20Glitter.mp3",
+    "audioSrc": "./music/tracks/album-flower-boy-track-13.mp3",
     "albumId": "album-flower-boy",
     "trackNumber": 13,
     "hasLocalAudio": true
@@ -655,7 +655,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 235,
     "cover": "./music/covers/tyler_flower_boy.jpg",
     "genre": "Hip Hop / Neo Soul",
-    "audioSrc": "https://archive.org/download/flowerboy2017_202504/14%20Enjoy%20Right%20Now%2C%20Today.mp3",
+    "audioSrc": "./music/tracks/album-flower-boy-track-14.mp3",
     "albumId": "album-flower-boy",
     "trackNumber": 14,
     "hasLocalAudio": true
@@ -670,10 +670,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 200,
     "cover": "./music/covers/tyler_igor.jpg",
     "genre": "Experimental Hip Hop / Funk",
-    "audioSrc": "https://archive.org/download/igor2019_202504/01%20IGOR%27S%20THEME.mp3",
+    "audioSrc": "./music/tracks/album-igor-track-1.mp3",
     "albumId": "album-igor",
     "trackNumber": 1,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-igor-track-2",
@@ -685,10 +685,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 190,
     "cover": "./music/covers/tyler_igor.jpg",
     "genre": "Experimental Hip Hop / Funk",
-    "audioSrc": "https://archive.org/download/igor2019_202504/02%20EARFQUAKE.mp3",
+    "audioSrc": "./music/tracks/album-igor-track-2.mp3",
     "albumId": "album-igor",
     "trackNumber": 2,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-igor-track-3",
@@ -700,10 +700,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 212,
     "cover": "./music/covers/tyler_igor.jpg",
     "genre": "Experimental Hip Hop / Funk",
-    "audioSrc": "https://archive.org/download/igor2019_202504/03%20I%20THINK.mp3",
+    "audioSrc": "./music/tracks/album-igor-track-3.mp3",
     "albumId": "album-igor",
     "trackNumber": 3,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-igor-track-4",
@@ -715,10 +715,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 14,
     "cover": "./music/covers/tyler_igor.jpg",
     "genre": "Experimental Hip Hop / Funk",
-    "audioSrc": "https://archive.org/download/igor2019_202504/02%20EARFQUAKE.mp3",
+    "audioSrc": "./music/tracks/album-igor-track-2.mp3",
     "albumId": "album-igor",
     "trackNumber": 4,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-igor-track-5",
@@ -730,10 +730,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 177,
     "cover": "./music/covers/tyler_igor.jpg",
     "genre": "Experimental Hip Hop / Funk",
-    "audioSrc": "https://archive.org/download/igor2019_202504/05%20RUNNING%20OUT%20OF%20TIME.mp3",
+    "audioSrc": "./music/tracks/album-igor-track-5.mp3",
     "albumId": "album-igor",
     "trackNumber": 5,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-igor-track-6",
@@ -745,10 +745,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 195,
     "cover": "./music/covers/tyler_igor.jpg",
     "genre": "Experimental Hip Hop / Funk",
-    "audioSrc": "https://archive.org/download/igor2019_202504/06%20NEW%20MAGIC%20WAND.mp3",
+    "audioSrc": "./music/tracks/album-igor-track-6.mp3",
     "albumId": "album-igor",
     "trackNumber": 6,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-igor-track-7",
@@ -760,10 +760,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 210,
     "cover": "./music/covers/tyler_igor.jpg",
     "genre": "Experimental Hip Hop / Funk",
-    "audioSrc": "https://archive.org/download/igor2019_202504/07%20A%20BOY%20IS%20A%20GUN.mp3",
+    "audioSrc": "./music/tracks/album-igor-track-7.mp3",
     "albumId": "album-igor",
     "trackNumber": 7,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-igor-track-8",
@@ -775,10 +775,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 179,
     "cover": "./music/covers/tyler_igor.jpg",
     "genre": "Experimental Hip Hop / Funk",
-    "audioSrc": "https://archive.org/download/igor2019_202504/08%20PUPPET.mp3",
+    "audioSrc": "./music/tracks/album-igor-track-8.mp3",
     "albumId": "album-igor",
     "trackNumber": 8,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-igor-track-9",
@@ -790,10 +790,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 205,
     "cover": "./music/covers/tyler_igor.jpg",
     "genre": "Experimental Hip Hop / Funk",
-    "audioSrc": "https://archive.org/download/igor2019_202504/09%20WHAT%27S%20GOOD.mp3",
+    "audioSrc": "./music/tracks/album-igor-track-9.mp3",
     "albumId": "album-igor",
     "trackNumber": 9,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-igor-track-10",
@@ -805,10 +805,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 375,
     "cover": "./music/covers/tyler_igor.jpg",
     "genre": "Experimental Hip Hop / Funk",
-    "audioSrc": "https://archive.org/download/igor2019_202504/10%20GONE%20GONE%20-%20THANK%20YOU.mp3",
+    "audioSrc": "./music/tracks/album-igor-track-10.mp3",
     "albumId": "album-igor",
     "trackNumber": 10,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-igor-track-11",
@@ -820,10 +820,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 161,
     "cover": "./music/covers/tyler_igor.jpg",
     "genre": "Experimental Hip Hop / Funk",
-    "audioSrc": "https://archive.org/download/igor2019_202504/11%20I%20DON%27T%20LOVE%20YOU%20ANYMORE.mp3",
+    "audioSrc": "./music/tracks/album-igor-track-11.mp3",
     "albumId": "album-igor",
     "trackNumber": 11,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-igor-track-12",
@@ -835,10 +835,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 265,
     "cover": "./music/covers/tyler_igor.jpg",
     "genre": "Experimental Hip Hop / Funk",
-    "audioSrc": "https://archive.org/download/igor2019_202504/12%20ARE%20WE%20STILL%20FRIENDS.mp3",
+    "audioSrc": "./music/tracks/album-igor-track-12.mp3",
     "albumId": "album-igor",
     "trackNumber": 12,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-cmiygl-track-1",
@@ -850,10 +850,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 88,
     "cover": "./music/covers/tyler_cmiygl.jpg",
     "genre": "Hip Hop / Rap",
-    "audioSrc": "https://archive.org/download/call-me-if-you-get-lost_20250821/CALL%20ME%20IF%20YOU%20GET%20LOST_%20The%20Estate%20Sale%20%5BAlbum%5D/01%20-%20SIR%20BAUDELAIRE%20feat.%20DJ%20Drama.mp3",
+    "audioSrc": "./music/tracks/album-cmiygl-track-1.mp3",
     "albumId": "album-cmiygl",
     "trackNumber": 1,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-cmiygl-track-2",
@@ -865,10 +865,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 146,
     "cover": "./music/covers/tyler_cmiygl.jpg",
     "genre": "Hip Hop / Rap",
-    "audioSrc": "https://archive.org/download/call-me-if-you-get-lost_20250821/CALL%20ME%20IF%20YOU%20GET%20LOST_%20The%20Estate%20Sale%20%5BAlbum%5D/02%20-%20CORSO.mp3",
+    "audioSrc": "./music/tracks/album-cmiygl-track-2.mp3",
     "albumId": "album-cmiygl",
     "trackNumber": 2,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-cmiygl-track-3",
@@ -880,10 +880,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 130,
     "cover": "./music/covers/tyler_cmiygl.jpg",
     "genre": "Hip Hop / Rap",
-    "audioSrc": "https://archive.org/download/call-me-if-you-get-lost_20250821/CALL%20ME%20IF%20YOU%20GET%20LOST_%20The%20Estate%20Sale%20%5BAlbum%5D/03%20-%20LEMONHEAD%20feat.%2042%20Dugg.mp3",
+    "audioSrc": "./music/tracks/album-cmiygl-track-3.mp3",
     "albumId": "album-cmiygl",
     "trackNumber": 3,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-cmiygl-track-4",
@@ -895,10 +895,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 121,
     "cover": "./music/covers/tyler_cmiygl.jpg",
     "genre": "Hip Hop / Rap",
-    "audioSrc": "https://archive.org/download/call-me-if-you-get-lost_20250821/CALL%20ME%20IF%20YOU%20GET%20LOST_%20The%20Estate%20Sale%20%5BAlbum%5D/04%20-%20WUSYANAME%20feat.%20YoungBoy%20Never%20Broke%20Again%20%26%20Ty%20Dolla%20%24ign.mp3",
+    "audioSrc": "./music/tracks/album-cmiygl-track-4.mp3",
     "albumId": "album-cmiygl",
     "trackNumber": 4,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-cmiygl-track-5",
@@ -910,10 +910,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 138,
     "cover": "./music/covers/tyler_cmiygl.jpg",
     "genre": "Hip Hop / Rap",
-    "audioSrc": "https://archive.org/download/call-me-if-you-get-lost_20250821/CALL%20ME%20IF%20YOU%20GET%20LOST_%20The%20Estate%20Sale%20%5BAlbum%5D/05%20-%20LUMBERJACK.mp3",
+    "audioSrc": "./music/tracks/album-cmiygl-track-5.mp3",
     "albumId": "album-cmiygl",
     "trackNumber": 5,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-cmiygl-track-6",
@@ -925,10 +925,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 155,
     "cover": "./music/covers/tyler_cmiygl.jpg",
     "genre": "Hip Hop / Rap",
-    "audioSrc": "https://archive.org/download/call-me-if-you-get-lost_20250821/CALL%20ME%20IF%20YOU%20GET%20LOST_%20The%20Estate%20Sale%20%5BAlbum%5D/06%20-%20HOT%20WIND%20BLOWS%20feat.%20Lil%20Wayne.mp3",
+    "audioSrc": "./music/tracks/album-cmiygl-track-6.mp3",
     "albumId": "album-cmiygl",
     "trackNumber": 6,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-cmiygl-track-7",
@@ -940,10 +940,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 223,
     "cover": "./music/covers/tyler_cmiygl.jpg",
     "genre": "Hip Hop / Rap",
-    "audioSrc": "https://archive.org/download/call-me-if-you-get-lost_20250821/CALL%20ME%20IF%20YOU%20GET%20LOST_%20The%20Estate%20Sale%20%5BAlbum%5D/07%20-%20MASSA.mp3",
+    "audioSrc": "./music/tracks/album-cmiygl-track-7.mp3",
     "albumId": "album-cmiygl",
     "trackNumber": 7,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-cmiygl-track-8",
@@ -955,10 +955,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 229,
     "cover": "./music/covers/tyler_cmiygl.jpg",
     "genre": "Hip Hop / Rap",
-    "audioSrc": "https://archive.org/download/call-me-if-you-get-lost_20250821/CALL%20ME%20IF%20YOU%20GET%20LOST_%20The%20Estate%20Sale%20%5BAlbum%5D/08%20-%20RUNITUP%20feat.%20Teezo%20Touchdown.mp3",
+    "audioSrc": "./music/tracks/album-cmiygl-track-8.mp3",
     "albumId": "album-cmiygl",
     "trackNumber": 8,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-cmiygl-track-9",
@@ -970,10 +970,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 175,
     "cover": "./music/covers/tyler_cmiygl.jpg",
     "genre": "Hip Hop / Rap",
-    "audioSrc": "https://archive.org/download/call-me-if-you-get-lost_20250821/CALL%20ME%20IF%20YOU%20GET%20LOST_%20The%20Estate%20Sale%20%5BAlbum%5D/09%20-%20MANIFESTO%20feat.%20Domo%20Genesis.mp3",
+    "audioSrc": "./music/tracks/album-cmiygl-track-9.mp3",
     "albumId": "album-cmiygl",
     "trackNumber": 9,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-cmiygl-track-10",
@@ -985,10 +985,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 588,
     "cover": "./music/covers/tyler_cmiygl.jpg",
     "genre": "Hip Hop / Rap",
-    "audioSrc": "https://archive.org/download/call-me-if-you-get-lost_20250821/CALL%20ME%20IF%20YOU%20GET%20LOST_%20The%20Estate%20Sale%20%5BAlbum%5D/10%20-%20SWEET%20_%20I%20THOUGHT%20YOU%20WANTED%20TO%20DANCE%20feat.%20Brent%20Faiyaz%20%26%20Fana%20Hues.mp3",
+    "audioSrc": "./music/tracks/album-cmiygl-track-10.mp3",
     "albumId": "album-cmiygl",
     "trackNumber": 10,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-cmiygl-track-11",
@@ -1000,10 +1000,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 70,
     "cover": "./music/covers/tyler_cmiygl.jpg",
     "genre": "Hip Hop / Rap",
-    "audioSrc": "https://archive.org/download/call-me-if-you-get-lost_20250821/CALL%20ME%20IF%20YOU%20GET%20LOST_%20The%20Estate%20Sale%20%5BAlbum%5D/11%20-%20MOMMA%20TALK.mp3",
+    "audioSrc": "./music/tracks/album-cmiygl-track-11.mp3",
     "albumId": "album-cmiygl",
     "trackNumber": 11,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-cmiygl-track-12",
@@ -1015,10 +1015,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 203,
     "cover": "./music/covers/tyler_cmiygl.jpg",
     "genre": "Hip Hop / Rap",
-    "audioSrc": "https://archive.org/download/call-me-if-you-get-lost_20250821/CALL%20ME%20IF%20YOU%20GET%20LOST_%20The%20Estate%20Sale%20%5BAlbum%5D/12%20-%20RISE!%20feat.%20DAISY%20WORLD.mp3",
+    "audioSrc": "./music/tracks/album-cmiygl-track-12.mp3",
     "albumId": "album-cmiygl",
     "trackNumber": 12,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-cmiygl-track-13",
@@ -1030,10 +1030,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 161,
     "cover": "./music/covers/tyler_cmiygl.jpg",
     "genre": "Hip Hop / Rap",
-    "audioSrc": "https://archive.org/download/call-me-if-you-get-lost_20250821/CALL%20ME%20IF%20YOU%20GET%20LOST_%20The%20Estate%20Sale%20%5BAlbum%5D/21%20-%20DOGTOOTH.mp3",
+    "audioSrc": "./music/tracks/album-cmiygl-track-13.mp3",
     "albumId": "album-cmiygl",
     "trackNumber": 13,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-cmiygl-track-14",
@@ -1045,10 +1045,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 146,
     "cover": "./music/covers/tyler_cmiygl.jpg",
     "genre": "Hip Hop / Rap",
-    "audioSrc": "https://archive.org/download/call-me-if-you-get-lost_20250821/CALL%20ME%20IF%20YOU%20GET%20LOST_%20The%20Estate%20Sale%20%5BAlbum%5D/14%20-%20JUGGERNAUT%20feat.%20Lil%20Uzi%20Vert%20%26%20Pharrell%20Williams.mp3",
+    "audioSrc": "./music/tracks/album-cmiygl-track-14.mp3",
     "albumId": "album-cmiygl",
     "trackNumber": 14,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-cmiygl-track-15",
@@ -1060,7 +1060,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 515,
     "cover": "./music/covers/tyler_cmiygl.jpg",
     "genre": "Hip Hop / Rap",
-    "audioSrc": "https://archive.org/download/call-me-if-you-get-lost_20250821/CALL%20ME%20IF%20YOU%20GET%20LOST_%20The%20Estate%20Sale%20%5BAlbum%5D/15%20-%20WILSHIRE.mp3",
+    "audioSrc": "./music/tracks/album-cmiygl-track-15.mp3",
     "albumId": "album-cmiygl",
     "trackNumber": 15,
     "hasLocalAudio": true
@@ -1075,10 +1075,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 177,
     "cover": "./music/covers/tyler_cmiygl.jpg",
     "genre": "Hip Hop / Rap",
-    "audioSrc": "https://archive.org/download/call-me-if-you-get-lost_20250821/CALL%20ME%20IF%20YOU%20GET%20LOST_%20The%20Estate%20Sale%20%5BAlbum%5D/16%20-%20SAFARI.mp3",
+    "audioSrc": "./music/tracks/album-cmiygl-track-16.mp3",
     "albumId": "album-cmiygl",
     "trackNumber": 16,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-trick-track-1",
@@ -1090,7 +1090,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 169,
     "cover": "./music/covers/alex_g_trick.jpg",
     "genre": "Indie Rock / Lo-Fi",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2012%20-%20Trick/01%20-%20Memory.mp3",
+    "audioSrc": "./music/tracks/album-trick-track-1.mp3",
     "albumId": "album-trick",
     "trackNumber": 1,
     "hasLocalAudio": true
@@ -1105,7 +1105,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 147,
     "cover": "./music/covers/alex_g_trick.jpg",
     "genre": "Indie Rock / Lo-Fi",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2012%20-%20Trick/02%20-%20Forever.mp3",
+    "audioSrc": "./music/tracks/album-trick-track-2.mp3",
     "albumId": "album-trick",
     "trackNumber": 2,
     "hasLocalAudio": true
@@ -1120,7 +1120,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 171,
     "cover": "./music/covers/alex_g_trick.jpg",
     "genre": "Indie Rock / Lo-Fi",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2012%20-%20Trick/03%20-%20Animals.mp3",
+    "audioSrc": "./music/tracks/album-trick-track-3.mp3",
     "albumId": "album-trick",
     "trackNumber": 3,
     "hasLocalAudio": true
@@ -1135,7 +1135,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 176,
     "cover": "./music/covers/alex_g_trick.jpg",
     "genre": "Indie Rock / Lo-Fi",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2012%20-%20Trick/04%20-%20String.mp3",
+    "audioSrc": "./music/tracks/album-trick-track-4.mp3",
     "albumId": "album-trick",
     "trackNumber": 4,
     "hasLocalAudio": true
@@ -1150,7 +1150,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 181,
     "cover": "./music/covers/alex_g_trick.jpg",
     "genre": "Indie Rock / Lo-Fi",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2012%20-%20Trick/05%20-%20Advice.mp3",
+    "audioSrc": "./music/tracks/album-trick-track-5.mp3",
     "albumId": "album-trick",
     "trackNumber": 5,
     "hasLocalAudio": true
@@ -1165,7 +1165,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 157,
     "cover": "./music/covers/alex_g_trick.jpg",
     "genre": "Indie Rock / Lo-Fi",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2012%20-%20Trick/06%20-%20People.mp3",
+    "audioSrc": "./music/tracks/album-trick-track-6.mp3",
     "albumId": "album-trick",
     "trackNumber": 6,
     "hasLocalAudio": true
@@ -1180,7 +1180,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 104,
     "cover": "./music/covers/alex_g_trick.jpg",
     "genre": "Indie Rock / Lo-Fi",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2012%20-%20Trick/07%20-%20Whale.mp3",
+    "audioSrc": "./music/tracks/album-trick-track-7.mp3",
     "albumId": "album-trick",
     "trackNumber": 7,
     "hasLocalAudio": true
@@ -1195,7 +1195,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 82,
     "cover": "./music/covers/alex_g_trick.jpg",
     "genre": "Indie Rock / Lo-Fi",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2012%20-%20Trick/08%20-%20Trick.mp3",
+    "audioSrc": "./music/tracks/album-trick-track-8.mp3",
     "albumId": "album-trick",
     "trackNumber": 8,
     "hasLocalAudio": true
@@ -1210,7 +1210,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 100,
     "cover": "./music/covers/alex_g_trick.jpg",
     "genre": "Indie Rock / Lo-Fi",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2012%20-%20Trick/09%20-%20Kute.mp3",
+    "audioSrc": "./music/tracks/album-trick-track-9.mp3",
     "albumId": "album-trick",
     "trackNumber": 9,
     "hasLocalAudio": true
@@ -1225,10 +1225,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 124,
     "cover": "./music/covers/alex_g_trick.jpg",
     "genre": "Indie Rock / Lo-Fi",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2012%20-%20Trick/10%20-%20So.mp3",
+    "audioSrc": "./music/tracks/album-trick-track-10.mp3",
     "albumId": "album-trick",
     "trackNumber": 10,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-trick-track-11",
@@ -1240,10 +1240,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 124,
     "cover": "./music/covers/alex_g_trick.jpg",
     "genre": "Indie Rock / Lo-Fi",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2012%20-%20Trick/11%20-%20Mary.mp3",
+    "audioSrc": "./music/tracks/album-trick-track-11.mp3",
     "albumId": "album-trick",
     "trackNumber": 11,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-trick-track-12",
@@ -1255,10 +1255,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 194,
     "cover": "./music/covers/alex_g_trick.jpg",
     "genre": "Indie Rock / Lo-Fi",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2012%20-%20Trick/12%20-%20Change.mp3",
+    "audioSrc": "./music/tracks/album-trick-track-12.mp3",
     "albumId": "album-trick",
     "trackNumber": 12,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-trick-track-13",
@@ -1270,10 +1270,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 88,
     "cover": "./music/covers/alex_g_trick.jpg",
     "genre": "Indie Rock / Lo-Fi",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2012%20-%20Trick/13%20-%20Clouds.mp3",
+    "audioSrc": "./music/tracks/album-trick-track-13.mp3",
     "albumId": "album-trick",
     "trackNumber": 13,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-trick-track-14",
@@ -1285,7 +1285,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 143,
     "cover": "./music/covers/alex_g_trick.jpg",
     "genre": "Indie Rock / Lo-Fi",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2012%20-%20Trick/14%20-%20Adam.mp3",
+    "audioSrc": "./music/tracks/album-trick-track-14.mp3",
     "albumId": "album-trick",
     "trackNumber": 14,
     "hasLocalAudio": true
@@ -1300,7 +1300,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 161,
     "cover": "./music/covers/alex_g_trick.jpg",
     "genre": "Indie Rock / Lo-Fi",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2012%20-%20Trick/15%20-%20Sarah.mp3",
+    "audioSrc": "./music/tracks/album-trick-track-15.mp3",
     "albumId": "album-trick",
     "trackNumber": 15,
     "hasLocalAudio": true
@@ -1315,7 +1315,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 182,
     "cover": "./music/covers/alex_g_trick.jpg",
     "genre": "Indie Rock / Lo-Fi",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2012%20-%20Trick/16%20-%2016%20Mirrors.mp3",
+    "audioSrc": "./music/tracks/album-trick-track-16.mp3",
     "albumId": "album-trick",
     "trackNumber": 16,
     "hasLocalAudio": true
@@ -1330,7 +1330,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 246,
     "cover": "./music/covers/alex_g_house_of_sugar.jpg",
     "genre": "Art Pop / Experimental Indie",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2019%20-%20House%20Of%20Sugar/01%20-%20Walk%20Away.mp3",
+    "audioSrc": "./music/tracks/album-house-of-sugar-track-1.mp3",
     "albumId": "album-house-of-sugar",
     "trackNumber": 1,
     "hasLocalAudio": true
@@ -1345,7 +1345,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 158,
     "cover": "./music/covers/alex_g_house_of_sugar.jpg",
     "genre": "Art Pop / Experimental Indie",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2019%20-%20House%20Of%20Sugar/02%20-%20Hope.mp3",
+    "audioSrc": "./music/tracks/album-house-of-sugar-track-2.mp3",
     "albumId": "album-house-of-sugar",
     "trackNumber": 2,
     "hasLocalAudio": true
@@ -1360,7 +1360,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 193,
     "cover": "./music/covers/alex_g_house_of_sugar.jpg",
     "genre": "Art Pop / Experimental Indie",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2019%20-%20House%20Of%20Sugar/03%20-%20Southern%20Sky.mp3",
+    "audioSrc": "./music/tracks/album-house-of-sugar-track-3.mp3",
     "albumId": "album-house-of-sugar",
     "trackNumber": 3,
     "hasLocalAudio": true
@@ -1375,7 +1375,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 190,
     "cover": "./music/covers/alex_g_house_of_sugar.jpg",
     "genre": "Art Pop / Experimental Indie",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2019%20-%20House%20Of%20Sugar/04%20-%20Gretel.mp3",
+    "audioSrc": "./music/tracks/album-house-of-sugar-track-4.mp3",
     "albumId": "album-house-of-sugar",
     "trackNumber": 4,
     "hasLocalAudio": true
@@ -1390,7 +1390,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 136,
     "cover": "./music/covers/alex_g_house_of_sugar.jpg",
     "genre": "Art Pop / Experimental Indie",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2019%20-%20House%20Of%20Sugar/05%20-%20Taking.mp3",
+    "audioSrc": "./music/tracks/album-house-of-sugar-track-5.mp3",
     "albumId": "album-house-of-sugar",
     "trackNumber": 5,
     "hasLocalAudio": true
@@ -1405,7 +1405,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 130,
     "cover": "./music/covers/alex_g_house_of_sugar.jpg",
     "genre": "Art Pop / Experimental Indie",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2019%20-%20House%20Of%20Sugar/06%20-%20Near.mp3",
+    "audioSrc": "./music/tracks/album-house-of-sugar-track-6.mp3",
     "albumId": "album-house-of-sugar",
     "trackNumber": 6,
     "hasLocalAudio": true
@@ -1420,7 +1420,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 145,
     "cover": "./music/covers/alex_g_house_of_sugar.jpg",
     "genre": "Art Pop / Experimental Indie",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2019%20-%20House%20Of%20Sugar/07%20-%20Project%202.mp3",
+    "audioSrc": "./music/tracks/album-house-of-sugar-track-7.mp3",
     "albumId": "album-house-of-sugar",
     "trackNumber": 7,
     "hasLocalAudio": true
@@ -1435,7 +1435,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 112,
     "cover": "./music/covers/alex_g_house_of_sugar.jpg",
     "genre": "Art Pop / Experimental Indie",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2019%20-%20House%20Of%20Sugar/08%20-%20Bad%20Man.mp3",
+    "audioSrc": "./music/tracks/album-house-of-sugar-track-8.mp3",
     "albumId": "album-house-of-sugar",
     "trackNumber": 8,
     "hasLocalAudio": true
@@ -1450,7 +1450,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 174,
     "cover": "./music/covers/alex_g_house_of_sugar.jpg",
     "genre": "Art Pop / Experimental Indie",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2019%20-%20House%20Of%20Sugar/09%20-%20Sugar.mp3",
+    "audioSrc": "./music/tracks/album-house-of-sugar-track-9.mp3",
     "albumId": "album-house-of-sugar",
     "trackNumber": 9,
     "hasLocalAudio": true
@@ -1465,7 +1465,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 163,
     "cover": "./music/covers/alex_g_house_of_sugar.jpg",
     "genre": "Art Pop / Experimental Indie",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2019%20-%20House%20Of%20Sugar/10%20-%20In%20My%20Arms.mp3",
+    "audioSrc": "./music/tracks/album-house-of-sugar-track-10.mp3",
     "albumId": "album-house-of-sugar",
     "trackNumber": 10,
     "hasLocalAudio": true
@@ -1480,7 +1480,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 165,
     "cover": "./music/covers/alex_g_house_of_sugar.jpg",
     "genre": "Art Pop / Experimental Indie",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2019%20-%20House%20Of%20Sugar/11%20-%20Cow.mp3",
+    "audioSrc": "./music/tracks/album-house-of-sugar-track-11.mp3",
     "albumId": "album-house-of-sugar",
     "trackNumber": 11,
     "hasLocalAudio": true
@@ -1495,7 +1495,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 238,
     "cover": "./music/covers/alex_g_house_of_sugar.jpg",
     "genre": "Art Pop / Experimental Indie",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2019%20-%20House%20Of%20Sugar/12%20-%20Crime.mp3",
+    "audioSrc": "./music/tracks/album-house-of-sugar-track-12.mp3",
     "albumId": "album-house-of-sugar",
     "trackNumber": 12,
     "hasLocalAudio": true
@@ -1510,7 +1510,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 210,
     "cover": "./music/covers/alex_g_house_of_sugar.jpg",
     "genre": "Art Pop / Experimental Indie",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2019%20-%20House%20Of%20Sugar/13%20-%20SugarHouse%20(Live).mp3",
+    "audioSrc": "./music/tracks/album-house-of-sugar-track-13.mp3",
     "albumId": "album-house-of-sugar",
     "trackNumber": 13,
     "hasLocalAudio": true
@@ -1525,7 +1525,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 192,
     "cover": "./music/covers/alex_g_house_of_sugar.jpg",
     "genre": "Art Pop / Experimental Indie",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2019%20-%20House%20Of%20Sugar/13%20-%20SugarHouse%20(Live).mp3",
+    "audioSrc": "./music/tracks/album-house-of-sugar-track-13.mp3",
     "albumId": "album-house-of-sugar",
     "trackNumber": 14,
     "hasLocalAudio": true
@@ -1540,7 +1540,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 199,
     "cover": "./music/covers/alex_g_god_save.jpg",
     "genre": "Indie Pop / Experimental",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2022%20-%20God%20Save%20The%20Animals/01.%20After%20All.mp3",
+    "audioSrc": "./music/tracks/album-god-save-the-animals-track-1.mp3",
     "albumId": "album-god-save-the-animals",
     "trackNumber": 1,
     "hasLocalAudio": true
@@ -1555,7 +1555,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 156,
     "cover": "./music/covers/alex_g_god_save.jpg",
     "genre": "Indie Pop / Experimental",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2022%20-%20God%20Save%20The%20Animals/02.%20Runner.mp3",
+    "audioSrc": "./music/tracks/album-god-save-the-animals-track-2.mp3",
     "albumId": "album-god-save-the-animals",
     "trackNumber": 2,
     "hasLocalAudio": true
@@ -1570,7 +1570,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 185,
     "cover": "./music/covers/alex_g_god_save.jpg",
     "genre": "Indie Pop / Experimental",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2022%20-%20God%20Save%20The%20Animals/03.%20Mission.mp3",
+    "audioSrc": "./music/tracks/album-god-save-the-animals-track-3.mp3",
     "albumId": "album-god-save-the-animals",
     "trackNumber": 3,
     "hasLocalAudio": true
@@ -1585,7 +1585,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 170,
     "cover": "./music/covers/alex_g_god_save.jpg",
     "genre": "Indie Pop / Experimental",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2022%20-%20God%20Save%20The%20Animals/04.%20S.D.O.S.mp3",
+    "audioSrc": "./music/tracks/album-god-save-the-animals-track-4.mp3",
     "albumId": "album-god-save-the-animals",
     "trackNumber": 4,
     "hasLocalAudio": true
@@ -1600,7 +1600,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 218,
     "cover": "./music/covers/alex_g_god_save.jpg",
     "genre": "Indie Pop / Experimental",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2022%20-%20God%20Save%20The%20Animals/05.%20No%20Bitterness.mp3",
+    "audioSrc": "./music/tracks/album-god-save-the-animals-track-5.mp3",
     "albumId": "album-god-save-the-animals",
     "trackNumber": 5,
     "hasLocalAudio": true
@@ -1615,7 +1615,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 175,
     "cover": "./music/covers/alex_g_god_save.jpg",
     "genre": "Indie Pop / Experimental",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2022%20-%20God%20Save%20The%20Animals/06.%20Ain't%20It%20Easy.mp3",
+    "audioSrc": "./music/tracks/album-god-save-the-animals-track-6.mp3",
     "albumId": "album-god-save-the-animals",
     "trackNumber": 6,
     "hasLocalAudio": true
@@ -1630,7 +1630,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 216,
     "cover": "./music/covers/alex_g_god_save.jpg",
     "genre": "Indie Pop / Experimental",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2022%20-%20God%20Save%20The%20Animals/07.%20Cross%20the%20Sea.mp3",
+    "audioSrc": "./music/tracks/album-god-save-the-animals-track-7.mp3",
     "albumId": "album-god-save-the-animals",
     "trackNumber": 7,
     "hasLocalAudio": true
@@ -1645,7 +1645,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 195,
     "cover": "./music/covers/alex_g_god_save.jpg",
     "genre": "Indie Pop / Experimental",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2022%20-%20God%20Save%20The%20Animals/08.%20Blessing.mp3",
+    "audioSrc": "./music/tracks/album-god-save-the-animals-track-8.mp3",
     "albumId": "album-god-save-the-animals",
     "trackNumber": 8,
     "hasLocalAudio": true
@@ -1660,7 +1660,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 243,
     "cover": "./music/covers/alex_g_god_save.jpg",
     "genre": "Indie Pop / Experimental",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2022%20-%20God%20Save%20The%20Animals/09.%20Early%20Morning%20Waiting.mp3",
+    "audioSrc": "./music/tracks/album-god-save-the-animals-track-9.mp3",
     "albumId": "album-god-save-the-animals",
     "trackNumber": 9,
     "hasLocalAudio": true
@@ -1675,7 +1675,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 230,
     "cover": "./music/covers/alex_g_god_save.jpg",
     "genre": "Indie Pop / Experimental",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2022%20-%20God%20Save%20The%20Animals/10.%20Immunity.mp3",
+    "audioSrc": "./music/tracks/album-god-save-the-animals-track-10.mp3",
     "albumId": "album-god-save-the-animals",
     "trackNumber": 10,
     "hasLocalAudio": true
@@ -1690,7 +1690,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 173,
     "cover": "./music/covers/alex_g_god_save.jpg",
     "genre": "Indie Pop / Experimental",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2022%20-%20God%20Save%20The%20Animals/11.%20Headroom%20Piano.mp3",
+    "audioSrc": "./music/tracks/album-god-save-the-animals-track-11.mp3",
     "albumId": "album-god-save-the-animals",
     "trackNumber": 11,
     "hasLocalAudio": true
@@ -1705,7 +1705,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 224,
     "cover": "./music/covers/alex_g_god_save.jpg",
     "genre": "Indie Pop / Experimental",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2022%20-%20God%20Save%20The%20Animals/12.%20Miracles.mp3",
+    "audioSrc": "./music/tracks/album-god-save-the-animals-track-12.mp3",
     "albumId": "album-god-save-the-animals",
     "trackNumber": 12,
     "hasLocalAudio": true
@@ -1720,7 +1720,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 267,
     "cover": "./music/covers/alex_g_god_save.jpg",
     "genre": "Indie Pop / Experimental",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2022%20-%20God%20Save%20The%20Animals/13.%20Forgive.mp3",
+    "audioSrc": "./music/tracks/album-god-save-the-animals-track-13.mp3",
     "albumId": "album-god-save-the-animals",
     "trackNumber": 13,
     "hasLocalAudio": true
@@ -1735,7 +1735,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 195,
     "cover": "./music/covers/kanye_graduation.jpg",
     "genre": "Hip Hop / Synthpop",
-    "audioSrc": "https://archive.org/download/iGraduation-CD/01%20-%20Kanye%20West%20-%20Good%20Morning.mp3",
+    "audioSrc": "./music/tracks/album-graduation-track-1.mp3",
     "albumId": "album-graduation",
     "trackNumber": 1,
     "hasLocalAudio": true
@@ -1750,7 +1750,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 167,
     "cover": "./music/covers/kanye_graduation.jpg",
     "genre": "Hip Hop / Synthpop",
-    "audioSrc": "https://archive.org/download/iGraduation-CD/02%20-%20Kanye%20West%20-%20Champion.mp3",
+    "audioSrc": "./music/tracks/album-graduation-track-2.mp3",
     "albumId": "album-graduation",
     "trackNumber": 2,
     "hasLocalAudio": true
@@ -1765,7 +1765,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 312,
     "cover": "./music/covers/kanye_graduation.jpg",
     "genre": "Hip Hop / Synthpop",
-    "audioSrc": "https://archive.org/download/iGraduation-CD/03%20-%20Kanye%20West%20-%20Stronger.mp3",
+    "audioSrc": "./music/tracks/album-graduation-track-3.mp3",
     "albumId": "album-graduation",
     "trackNumber": 3,
     "hasLocalAudio": true
@@ -1780,7 +1780,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 243,
     "cover": "./music/covers/kanye_graduation.jpg",
     "genre": "Hip Hop / Synthpop",
-    "audioSrc": "https://archive.org/download/iGraduation-CD/04%20-%20Kanye%20West%20-%20I%20Wonder.mp3",
+    "audioSrc": "./music/tracks/album-graduation-track-4.mp3",
     "albumId": "album-graduation",
     "trackNumber": 4,
     "hasLocalAudio": true
@@ -1795,7 +1795,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 207,
     "cover": "./music/covers/kanye_graduation.jpg",
     "genre": "Hip Hop / Synthpop",
-    "audioSrc": "https://archive.org/download/iGraduation-CD/05%20-%20Kanye%20West%20-%20Good%20Life%20(feat.%20T-Pain).mp3",
+    "audioSrc": "./music/tracks/album-graduation-track-5.mp3",
     "albumId": "album-graduation",
     "trackNumber": 5,
     "hasLocalAudio": true
@@ -1810,7 +1810,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 271,
     "cover": "./music/covers/kanye_graduation.jpg",
     "genre": "Hip Hop / Synthpop",
-    "audioSrc": "https://archive.org/download/iGraduation-CD/06%20-%20Kanye%20West%20-%20Can%27t%20Tell%20Me%20Nothing.mp3",
+    "audioSrc": "./music/tracks/album-graduation-track-6.mp3",
     "albumId": "album-graduation",
     "trackNumber": 6,
     "hasLocalAudio": true
@@ -1825,7 +1825,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 204,
     "cover": "./music/covers/kanye_graduation.jpg",
     "genre": "Hip Hop / Synthpop",
-    "audioSrc": "https://archive.org/download/iGraduation-CD/07%20-%20Kanye%20West%20-%20Barry%20Bonds%20(feat.%20Lil%20Wayne).mp3",
+    "audioSrc": "./music/tracks/album-graduation-track-7.mp3",
     "albumId": "album-graduation",
     "trackNumber": 7,
     "hasLocalAudio": true
@@ -1840,7 +1840,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 237,
     "cover": "./music/covers/kanye_graduation.jpg",
     "genre": "Hip Hop / Synthpop",
-    "audioSrc": "https://archive.org/download/iGraduation-CD/09%20-%20Kanye%20West%20-%20Flashing%20Lights%20(feat.%20Dwele).mp3",
+    "audioSrc": "./music/tracks/album-graduation-track-8.mp3",
     "albumId": "album-graduation",
     "trackNumber": 8,
     "hasLocalAudio": true
@@ -1855,7 +1855,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 227,
     "cover": "./music/covers/kanye_graduation.jpg",
     "genre": "Hip Hop / Synthpop",
-    "audioSrc": "https://archive.org/download/iGraduation-CD/10%20-%20Kanye%20West%20-%20Everything%20I%20Am%20(feat.%20scratches%20by%20DJ%20Premire).mp3",
+    "audioSrc": "./music/tracks/album-graduation-track-9.mp3",
     "albumId": "album-graduation",
     "trackNumber": 9,
     "hasLocalAudio": true
@@ -1870,7 +1870,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 212,
     "cover": "./music/covers/kanye_graduation.jpg",
     "genre": "Hip Hop / Synthpop",
-    "audioSrc": "https://archive.org/download/iGraduation-CD/11%20-%20Kanye%20West%20-%20The%20Glory.mp3",
+    "audioSrc": "./music/tracks/album-graduation-track-10.mp3",
     "albumId": "album-graduation",
     "trackNumber": 10,
     "hasLocalAudio": true
@@ -1885,7 +1885,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 203,
     "cover": "./music/covers/kanye_graduation.jpg",
     "genre": "Hip Hop / Synthpop",
-    "audioSrc": "https://archive.org/download/iGraduation-CD/12%20-%20Kanye%20West%20-%20Homecoming.mp3",
+    "audioSrc": "./music/tracks/album-graduation-track-11.mp3",
     "albumId": "album-graduation",
     "trackNumber": 11,
     "hasLocalAudio": true
@@ -1900,7 +1900,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 287,
     "cover": "./music/covers/kanye_graduation.jpg",
     "genre": "Hip Hop / Synthpop",
-    "audioSrc": "https://archive.org/download/iGraduation-CD/13%20-%20Kanye%20West%20-%20Big%20Brother.mp3",
+    "audioSrc": "./music/tracks/album-graduation-track-12.mp3",
     "albumId": "album-graduation",
     "trackNumber": 12,
     "hasLocalAudio": true
@@ -1915,7 +1915,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 313,
     "cover": "./music/covers/kanye_graduation.jpg",
     "genre": "Hip Hop / Synthpop",
-    "audioSrc": "https://archive.org/download/iGraduation-CD/08%20-%20Kanye%20West%20-%20Drunk%20and%20Hot%20Girls%20(feat.%20Mos%20Def).mp3",
+    "audioSrc": "./music/tracks/album-graduation-track-13.mp3",
     "albumId": "album-graduation",
     "trackNumber": 13,
     "hasLocalAudio": true
@@ -1930,10 +1930,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 320,
     "cover": "./music/covers/kanye_tlop.jpg",
     "genre": "Hip Hop / Gospel Rap",
-    "audioSrc": "https://archive.org/download/foo_20240918_202409/Kanye%20West%20-%20The%20Life%20Of%20Pablo%20(TLOP)/Kanye%20West%20-%20The%20Life%20Of%20Pablo%20(TLOP)/01.%20Ultralight%20Beam%20(Ft.%20Chance%20The%20Rapper%20%26%20Kirk%20Franklin).mp3",
+    "audioSrc": "./music/tracks/album-the-life-of-pablo-track-1.mp3",
     "albumId": "album-the-life-of-pablo",
     "trackNumber": 1,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-the-life-of-pablo-track-2",
@@ -1945,10 +1945,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 135,
     "cover": "./music/covers/kanye_tlop.jpg",
     "genre": "Hip Hop / Gospel Rap",
-    "audioSrc": "https://archive.org/download/foo_20240918_202409/Kanye%20West%20-%20The%20Life%20Of%20Pablo%20(TLOP)/Kanye%20West%20-%20The%20Life%20Of%20Pablo%20(TLOP)/02.%20Father%20Stretch%20My%20Hands%20Pt.%201%20(Ft.%20Kid%20Cudi).mp3",
+    "audioSrc": "./music/tracks/album-the-life-of-pablo-track-2.mp3",
     "albumId": "album-the-life-of-pablo",
     "trackNumber": 2,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-the-life-of-pablo-track-3",
@@ -1960,10 +1960,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 130,
     "cover": "./music/covers/kanye_tlop.jpg",
     "genre": "Hip Hop / Gospel Rap",
-    "audioSrc": "https://archive.org/download/foo_20240918_202409/Kanye%20West%20-%20The%20Life%20Of%20Pablo%20(TLOP)/Kanye%20West%20-%20The%20Life%20Of%20Pablo%20(TLOP)/03.%20Father%20Stretch%20My%20Hands%20Pt.%202%20(Ft.%20Desiigner).mp3",
+    "audioSrc": "./music/tracks/album-the-life-of-pablo-track-3.mp3",
     "albumId": "album-the-life-of-pablo",
     "trackNumber": 3,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-the-life-of-pablo-track-4",
@@ -1975,10 +1975,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 196,
     "cover": "./music/covers/kanye_tlop.jpg",
     "genre": "Hip Hop / Gospel Rap",
-    "audioSrc": "https://archive.org/download/foo_20240918_202409/Kanye%20West%20-%20The%20Life%20Of%20Pablo%20(TLOP)/Kanye%20West%20-%20The%20Life%20Of%20Pablo%20(TLOP)/04.%20Famous%20(Ft.%20Rihanna).mp3",
+    "audioSrc": "./music/tracks/album-the-life-of-pablo-track-4.mp3",
     "albumId": "album-the-life-of-pablo",
     "trackNumber": 4,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-the-life-of-pablo-track-5",
@@ -1990,10 +1990,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 147,
     "cover": "./music/covers/kanye_tlop.jpg",
     "genre": "Hip Hop / Gospel Rap",
-    "audioSrc": "https://archive.org/download/foo_20240918_202409/Kanye%20West%20-%20The%20Life%20Of%20Pablo%20(TLOP)/Kanye%20West%20-%20The%20Life%20Of%20Pablo%20(TLOP)/05.%20Feedback.mp3",
+    "audioSrc": "./music/tracks/album-the-life-of-pablo-track-5.mp3",
     "albumId": "album-the-life-of-pablo",
     "trackNumber": 5,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-the-life-of-pablo-track-6",
@@ -2005,10 +2005,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 131,
     "cover": "./music/covers/kanye_tlop.jpg",
     "genre": "Hip Hop / Gospel Rap",
-    "audioSrc": "https://archive.org/download/foo_20240918_202409/Kanye%20West%20-%20The%20Life%20Of%20Pablo%20(TLOP)/Kanye%20West%20-%20The%20Life%20Of%20Pablo%20(TLOP)/06.%20Low%20Lights.mp3",
+    "audioSrc": "./music/tracks/album-the-life-of-pablo-track-6.mp3",
     "albumId": "album-the-life-of-pablo",
     "trackNumber": 6,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-the-life-of-pablo-track-7",
@@ -2020,10 +2020,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 199,
     "cover": "./music/covers/kanye_tlop.jpg",
     "genre": "Hip Hop / Gospel Rap",
-    "audioSrc": "https://archive.org/download/foo_20240918_202409/Kanye%20West%20-%20The%20Life%20Of%20Pablo%20(TLOP)/Kanye%20West%20-%20The%20Life%20Of%20Pablo%20(TLOP)/07.%20Highlights%20(Ft.%20Young%20Thug).mp3",
+    "audioSrc": "./music/tracks/album-the-life-of-pablo-track-7.mp3",
     "albumId": "album-the-life-of-pablo",
     "trackNumber": 7,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-the-life-of-pablo-track-8",
@@ -2035,10 +2035,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 123,
     "cover": "./music/covers/kanye_tlop.jpg",
     "genre": "Hip Hop / Gospel Rap",
-    "audioSrc": "https://archive.org/download/foo_20240918_202409/Kanye%20West%20-%20The%20Life%20Of%20Pablo%20(TLOP)/Kanye%20West%20-%20The%20Life%20Of%20Pablo%20(TLOP)/08.%20Freestyle%204%20(Ft.%20Desiigner).mp3",
+    "audioSrc": "./music/tracks/album-the-life-of-pablo-track-8.mp3",
     "albumId": "album-the-life-of-pablo",
     "trackNumber": 8,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-the-life-of-pablo-track-9",
@@ -2050,10 +2050,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 44,
     "cover": "./music/covers/kanye_tlop.jpg",
     "genre": "Hip Hop / Gospel Rap",
-    "audioSrc": "https://archive.org/download/foo_20240918_202409/Kanye%20West%20-%20The%20Life%20Of%20Pablo%20(TLOP)/Kanye%20West%20-%20The%20Life%20Of%20Pablo%20(TLOP)/09.%20I%20Love%20Kanye.mp3",
+    "audioSrc": "./music/tracks/album-the-life-of-pablo-track-9.mp3",
     "albumId": "album-the-life-of-pablo",
     "trackNumber": 9,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-the-life-of-pablo-track-10",
@@ -2065,10 +2065,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 181,
     "cover": "./music/covers/kanye_tlop.jpg",
     "genre": "Hip Hop / Gospel Rap",
-    "audioSrc": "https://archive.org/download/foo_20240918_202409/Kanye%20West%20-%20The%20Life%20Of%20Pablo%20(TLOP)/Kanye%20West%20-%20The%20Life%20Of%20Pablo%20(TLOP)/10.%20Waves%20(Ft.%20Chris%20Brown).mp3",
+    "audioSrc": "./music/tracks/album-the-life-of-pablo-track-10.mp3",
     "albumId": "album-the-life-of-pablo",
     "trackNumber": 10,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-the-life-of-pablo-track-11",
@@ -2080,10 +2080,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 236,
     "cover": "./music/covers/kanye_tlop.jpg",
     "genre": "Hip Hop / Gospel Rap",
-    "audioSrc": "https://archive.org/download/foo_20240918_202409/Kanye%20West%20-%20The%20Life%20Of%20Pablo%20(TLOP)/Kanye%20West%20-%20The%20Life%20Of%20Pablo%20(TLOP)/11.%20FML%20(Ft.%20The%20Weeknd).mp3",
+    "audioSrc": "./music/tracks/album-the-life-of-pablo-track-11.mp3",
     "albumId": "album-the-life-of-pablo",
     "trackNumber": 11,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-the-life-of-pablo-track-12",
@@ -2095,10 +2095,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 251,
     "cover": "./music/covers/kanye_tlop.jpg",
     "genre": "Hip Hop / Gospel Rap",
-    "audioSrc": "https://archive.org/download/foo_20240918_202409/Kanye%20West%20-%20The%20Life%20Of%20Pablo%20(TLOP)/Kanye%20West%20-%20The%20Life%20Of%20Pablo%20(TLOP)/12.%20Real%20Friends%20(Ft.%20Ty%20Dolla%20Sign).mp3",
+    "audioSrc": "./music/tracks/album-the-life-of-pablo-track-12.mp3",
     "albumId": "album-the-life-of-pablo",
     "trackNumber": 12,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-the-life-of-pablo-track-13",
@@ -2110,10 +2110,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 301,
     "cover": "./music/covers/kanye_tlop.jpg",
     "genre": "Hip Hop / Gospel Rap",
-    "audioSrc": "https://archive.org/download/foo_20240918_202409/Kanye%20West%20-%20The%20Life%20Of%20Pablo%20(TLOP)/Kanye%20West%20-%20The%20Life%20Of%20Pablo%20(TLOP)/13.%20Wolves%20(Ft.%20Frank%20Ocean%20%26%20Caroline%20Shaw).mp3",
+    "audioSrc": "./music/tracks/album-the-life-of-pablo-track-13.mp3",
     "albumId": "album-the-life-of-pablo",
     "trackNumber": 13,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-the-life-of-pablo-track-14",
@@ -2125,10 +2125,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 38,
     "cover": "./music/covers/kanye_tlop.jpg",
     "genre": "Hip Hop / Gospel Rap",
-    "audioSrc": "https://archive.org/download/comp-d1363efa-2959-46e4-998d-dcca0c1e60e8/013-23c753a7-14_Frank_s_Track__ft._Frank_Ocean_.mp3",
+    "audioSrc": "./music/tracks/album-the-life-of-pablo-track-14.mp3",
     "albumId": "album-the-life-of-pablo",
     "trackNumber": 14,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-the-life-of-pablo-track-15",
@@ -2140,7 +2140,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 56,
     "cover": "./music/covers/kanye_tlop.jpg",
     "genre": "Hip Hop / Gospel Rap",
-    "audioSrc": "https://archive.org/download/foo_20240918_202409/Kanye%20West%20-%20The%20Life%20Of%20Pablo%20(TLOP)/Kanye%20West%20-%20The%20Life%20Of%20Pablo%20(TLOP)/14.%20Silver%20Surfer%20Intermission.mp3",
+    "audioSrc": "./music/tracks/album-the-life-of-pablo-track-15.mp3",
     "albumId": "album-the-life-of-pablo",
     "trackNumber": 15,
     "hasLocalAudio": true
@@ -2155,10 +2155,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 323,
     "cover": "./music/covers/kanye_tlop.jpg",
     "genre": "Hip Hop / Gospel Rap",
-    "audioSrc": "https://archive.org/download/foo_20240918_202409/Kanye%20West%20-%20The%20Life%20Of%20Pablo%20(TLOP)/Kanye%20West%20-%20The%20Life%20Of%20Pablo%20(TLOP)/15.%2030%20Hours%20(Ft.%20Andre%203000).mp3",
+    "audioSrc": "./music/tracks/album-the-life-of-pablo-track-16.mp3",
     "albumId": "album-the-life-of-pablo",
     "trackNumber": 16,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-the-life-of-pablo-track-17",
@@ -2170,10 +2170,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 374,
     "cover": "./music/covers/kanye_tlop.jpg",
     "genre": "Hip Hop / Gospel Rap",
-    "audioSrc": "https://archive.org/download/foo_20240918_202409/Kanye%20West%20-%20The%20Life%20Of%20Pablo%20(TLOP)/Kanye%20West%20-%20The%20Life%20Of%20Pablo%20(TLOP)/16.%20No%20More%20Parties%20In%20LA%20(Ft.%20Kendrick%20Lamar).mp3",
+    "audioSrc": "./music/tracks/album-the-life-of-pablo-track-17.mp3",
     "albumId": "album-the-life-of-pablo",
     "trackNumber": 17,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-the-life-of-pablo-track-18",
@@ -2185,10 +2185,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 200,
     "cover": "./music/covers/kanye_tlop.jpg",
     "genre": "Hip Hop / Gospel Rap",
-    "audioSrc": "https://archive.org/download/foo_20240918_202409/Kanye%20West%20-%20The%20Life%20Of%20Pablo%20(TLOP)/Kanye%20West%20-%20The%20Life%20Of%20Pablo%20(TLOP)/17.%20Facts%20(Charlie%20Heat%20Version).mp3",
+    "audioSrc": "./music/tracks/album-the-life-of-pablo-track-18.mp3",
     "albumId": "album-the-life-of-pablo",
     "trackNumber": 18,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-the-life-of-pablo-track-19",
@@ -2200,10 +2200,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 193,
     "cover": "./music/covers/kanye_tlop.jpg",
     "genre": "Hip Hop / Gospel Rap",
-    "audioSrc": "https://archive.org/download/foo_20240918_202409/Kanye%20West%20-%20The%20Life%20Of%20Pablo%20(TLOP)/Kanye%20West%20-%20The%20Life%20Of%20Pablo%20(TLOP)/18.%20Fade%20(Ft.%20Post%20Malone%20%26%20Ty%20Dolla%20Sign).mp3",
+    "audioSrc": "./music/tracks/album-the-life-of-pablo-track-19.mp3",
     "albumId": "album-the-life-of-pablo",
     "trackNumber": 19,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-the-life-of-pablo-track-20",
@@ -2215,10 +2215,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 372,
     "cover": "./music/covers/kanye_tlop.jpg",
     "genre": "Hip Hop / Gospel Rap",
-    "audioSrc": "https://archive.org/download/comp-075878a8-bb7e-4f77-a588-db9d6414cf60/000-06bdb2cb-SAINT_PABLO__Sak_s_VERSION_.mp3",
+    "audioSrc": "./music/tracks/album-the-life-of-pablo-track-20.mp3",
     "albumId": "album-the-life-of-pablo",
     "trackNumber": 20,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-808s-track-1",
@@ -2230,10 +2230,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 378,
     "cover": "./music/covers/kanye_808s.jpg",
     "genre": "Electropop / R&B",
-    "audioSrc": "https://archive.org/download/Kanye_West_-_Live_from_VH1_Storytellers-2009/06-Say%20You%20Will%20%28Live%20From%20VH1%20Storytellers%29.mp3",
+    "audioSrc": "./music/tracks/album-808s-track-1.mp3",
     "albumId": "album-808s",
     "trackNumber": 1,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-808s-track-2",
@@ -2245,10 +2245,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 263,
     "cover": "./music/covers/kanye_808s.jpg",
     "genre": "Electropop / R&B",
-    "audioSrc": "https://archive.org/download/Exclusive_Tunes_41_-_Biggy_Jiggy_Mixtapes/10%20Kanye%20West%20-%20Welcome%20To%20The%20Heartbreak%20%28Feat.%20Kid%20Cudi%29.mp3",
+    "audioSrc": "./music/tracks/album-808s-track-2.mp3",
     "albumId": "album-808s",
     "trackNumber": 2,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-808s-track-3",
@@ -2260,10 +2260,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 211,
     "cover": "./music/covers/kanye_808s.jpg",
     "genre": "Electropop / R&B",
-    "audioSrc": "https://archive.org/download/djspinzrhythmandswag3thanksgivingedition/VA-DJ_Spinz-Rhythm_And_Swag_3_%28Thanksgiving_Edition%29-%28Bootleg%29-2008-RAGEMP3/19-kanye_west-heartless.mp3",
+    "audioSrc": "./music/tracks/album-808s-track-3.mp3",
     "albumId": "album-808s",
     "trackNumber": 3,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-808s-track-4",
@@ -2275,10 +2275,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 238,
     "cover": "./music/covers/kanye_808s.jpg",
     "genre": "Electropop / R&B",
-    "audioSrc": "https://archive.org/download/Kanye_West_-_Live_from_VH1_Storytellers-2009/04-Amazing%20%28Live%20From%20VH1%20Storytellers%29.mp3",
+    "audioSrc": "./music/tracks/album-808s-track-4.mp3",
     "albumId": "album-808s",
     "trackNumber": 4,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-808s-track-5",
@@ -2290,10 +2290,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 270,
     "cover": "./music/covers/kanye_808s.jpg",
     "genre": "Electropop / R&B",
-    "audioSrc": "https://archive.org/download/Kanye_West_-_Live_from_VH1_Storytellers-2009/10-Love%20Lockdown%20%28Live%20from%20VH1%20Storytellers%29.mp3",
+    "audioSrc": "./music/tracks/album-808s-track-5.mp3",
     "albumId": "album-808s",
     "trackNumber": 5,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-808s-track-6",
@@ -2305,10 +2305,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 278,
     "cover": "./music/covers/kanye_808s.jpg",
     "genre": "Electropop / R&B",
-    "audioSrc": "https://archive.org/download/Exclusive_Tunes_41_-_Biggy_Jiggy_Mixtapes/06%20Kanye%20West%20-%20Paranoid.mp3",
+    "audioSrc": "./music/tracks/album-808s-track-6.mp3",
     "albumId": "album-808s",
     "trackNumber": 6,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-808s-track-7",
@@ -2320,10 +2320,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 274,
     "cover": "./music/covers/kanye_808s.jpg",
     "genre": "Electropop / R&B",
-    "audioSrc": "https://archive.org/download/Kanye_West_-_Live_from_VH1_Storytellers-2009/02-Robocop%20%28Live%20from%20VH1%20Storytellers%29.mp3",
+    "audioSrc": "./music/tracks/album-808s-track-7.mp3",
     "albumId": "album-808s",
     "trackNumber": 7,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-808s-track-8",
@@ -2335,10 +2335,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 190,
     "cover": "./music/covers/kanye_808s.jpg",
     "genre": "Electropop / R&B",
-    "audioSrc": "https://archive.org/download/808shbslrv/08-08.%20Street%20Lights.mp3",
+    "audioSrc": "./music/tracks/album-808s-track-8.mp3",
     "albumId": "album-808s",
     "trackNumber": 8,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-808s-track-9",
@@ -2350,10 +2350,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 239,
     "cover": "./music/covers/kanye_808s.jpg",
     "genre": "Electropop / R&B",
-    "audioSrc": "https://archive.org/download/808shbslrv/09-09.%20Bad%20News.mp3",
+    "audioSrc": "./music/tracks/album-808s-track-9.mp3",
     "albumId": "album-808s",
     "trackNumber": 9,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-808s-track-10",
@@ -2365,10 +2365,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 258,
     "cover": "./music/covers/kanye_808s.jpg",
     "genre": "Electropop / R&B",
-    "audioSrc": "https://archive.org/download/Kanye_West_-_Live_from_VH1_Storytellers-2009/01-See%20You%20In%20My%20Nightmares%20%28Live%20From%20VH1%20Storytellers%29.mp3",
+    "audioSrc": "./music/tracks/album-808s-track-10.mp3",
     "albumId": "album-808s",
     "trackNumber": 10,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-808s-track-11",
@@ -2380,10 +2380,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 164,
     "cover": "./music/covers/kanye_808s.jpg",
     "genre": "Electropop / R&B",
-    "audioSrc": "https://archive.org/download/xxxl-2012/XXXL%20%D0%9B%D1%83%D1%87%D1%88%D0%B0%D1%8F%20%D0%BC%D1%83%D0%B7%D1%8B%D0%BA%D0%B0%20%D0%B4%D0%BB%D1%8F%20%D1%81%D0%B5%D0%BA%D1%81%D0%B0%20%282012%29/33.%20Kanye%20West%20-%20Coldest%20Winter.mp3",
+    "audioSrc": "./music/tracks/album-808s-track-11.mp3",
     "albumId": "album-808s",
     "trackNumber": 11,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-808s-track-12",
@@ -2395,10 +2395,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 363,
     "cover": "./music/covers/kanye_808s.jpg",
     "genre": "Electropop / R&B",
-    "audioSrc": "https://archive.org/download/808s-heartbreak-live-at-hollywood-bowl/808%C2%B4s%20%26%20Heartbreak%20%28Live%20at%20Hollywood%20Bowl%29.zip/808%D1%8Fs%20%26%20Heartbreak%20%28Live%20at%20Hollywood%20Bowl%29%2F12%20Pinnochio%20Story.mp3",
+    "audioSrc": "./music/tracks/album-808s-track-12.mp3",
     "albumId": "album-808s",
     "trackNumber": 12,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-views-track-1",
@@ -2410,7 +2410,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 328,
     "cover": "./music/covers/drake_views.jpg",
     "genre": "Hip Hop / Dancehall / R&B",
-    "audioSrc": "https://archive.org/download/views-by-drake/SpotiDownloader.com%20-%20Views/Keep%20The%20Family%20Close.mp3",
+    "audioSrc": "./music/tracks/album-views-track-1.mp3",
     "albumId": "album-views",
     "trackNumber": 1,
     "hasLocalAudio": true
@@ -2425,7 +2425,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 255,
     "cover": "./music/covers/drake_views.jpg",
     "genre": "Hip Hop / Dancehall / R&B",
-    "audioSrc": "https://archive.org/download/views-by-drake/SpotiDownloader.com%20-%20Views/9.mp3",
+    "audioSrc": "./music/tracks/album-views-track-2.mp3",
     "albumId": "album-views",
     "trackNumber": 2,
     "hasLocalAudio": true
@@ -2440,7 +2440,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 297,
     "cover": "./music/covers/drake_views.jpg",
     "genre": "Hip Hop / Dancehall / R&B",
-    "audioSrc": "https://archive.org/download/views-by-drake/SpotiDownloader.com%20-%20Views/U%20With%20Me_.mp3",
+    "audioSrc": "./music/tracks/album-views-track-3.mp3",
     "albumId": "album-views",
     "trackNumber": 3,
     "hasLocalAudio": true
@@ -2455,7 +2455,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 240,
     "cover": "./music/covers/drake_views.jpg",
     "genre": "Hip Hop / Dancehall / R&B",
-    "audioSrc": "https://archive.org/download/views-by-drake/SpotiDownloader.com%20-%20Views/Feel%20No%20Ways.mp3",
+    "audioSrc": "./music/tracks/album-views-track-4.mp3",
     "albumId": "album-views",
     "trackNumber": 4,
     "hasLocalAudio": true
@@ -2470,7 +2470,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 209,
     "cover": "./music/covers/drake_views.jpg",
     "genre": "Hip Hop / Dancehall / R&B",
-    "audioSrc": "https://archive.org/download/views-by-drake/SpotiDownloader.com%20-%20Views/Hype.mp3",
+    "audioSrc": "./music/tracks/album-views-track-5.mp3",
     "albumId": "album-views",
     "trackNumber": 5,
     "hasLocalAudio": true
@@ -2485,10 +2485,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 253,
     "cover": "./music/covers/drake_views.jpg",
     "genre": "Hip Hop / Dancehall / R&B",
-    "audioSrc": "https://archive.org/download/views-by-drake/SpotiDownloader.com%20-%20Views/Weston%20Road%20Flows.mp3",
+    "audioSrc": "./music/tracks/album-views-track-6.mp3",
     "albumId": "album-views",
     "trackNumber": 6,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-views-track-7",
@@ -2500,10 +2500,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 333,
     "cover": "./music/covers/drake_views.jpg",
     "genre": "Hip Hop / Dancehall / R&B",
-    "audioSrc": "https://archive.org/download/views-by-drake/SpotiDownloader.com%20-%20Views/Redemption.mp3",
+    "audioSrc": "./music/tracks/album-views-track-7.mp3",
     "albumId": "album-views",
     "trackNumber": 7,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-views-track-8",
@@ -2515,10 +2515,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 195,
     "cover": "./music/covers/drake_views.jpg",
     "genre": "Hip Hop / Dancehall / R&B",
-    "audioSrc": "https://archive.org/download/views-by-drake/SpotiDownloader.com%20-%20Views/With%20You.mp3",
+    "audioSrc": "./music/tracks/album-views-track-8.mp3",
     "albumId": "album-views",
     "trackNumber": 8,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-views-track-9",
@@ -2530,10 +2530,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 290,
     "cover": "./music/covers/drake_views.jpg",
     "genre": "Hip Hop / Dancehall / R&B",
-    "audioSrc": "https://archive.org/download/views-by-drake/SpotiDownloader.com%20-%20Views/Faithful.mp3",
+    "audioSrc": "./music/tracks/album-views-track-9.mp3",
     "albumId": "album-views",
     "trackNumber": 9,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-views-track-10",
@@ -2545,10 +2545,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 189,
     "cover": "./music/covers/drake_views.jpg",
     "genre": "Hip Hop / Dancehall / R&B",
-    "audioSrc": "https://archive.org/download/views-by-drake/SpotiDownloader.com%20-%20Views/Still%20Here.mp3",
+    "audioSrc": "./music/tracks/album-views-track-10.mp3",
     "albumId": "album-views",
     "trackNumber": 10,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-views-track-11",
@@ -2560,10 +2560,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 245,
     "cover": "./music/covers/drake_views.jpg",
     "genre": "Hip Hop / Dancehall / R&B",
-    "audioSrc": "https://archive.org/download/views-by-drake/SpotiDownloader.com%20-%20Views/Controlla.mp3",
+    "audioSrc": "./music/tracks/album-views-track-11.mp3",
     "albumId": "album-views",
     "trackNumber": 11,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-views-track-12",
@@ -2575,10 +2575,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 174,
     "cover": "./music/covers/drake_views.jpg",
     "genre": "Hip Hop / Dancehall / R&B",
-    "audioSrc": "https://archive.org/download/views-by-drake/SpotiDownloader.com%20-%20Views/One%20Dance.mp3",
+    "audioSrc": "./music/tracks/track-drake-passionfruit.mp3",
     "albumId": "album-views",
     "trackNumber": 12,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-views-track-13",
@@ -2590,10 +2590,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 220,
     "cover": "./music/covers/drake_views.jpg",
     "genre": "Hip Hop / Dancehall / R&B",
-    "audioSrc": "https://archive.org/download/views-by-drake/SpotiDownloader.com%20-%20Views/Grammys.mp3",
+    "audioSrc": "./music/tracks/album-views-track-13.mp3",
     "albumId": "album-views",
     "trackNumber": 13,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-views-track-14",
@@ -2605,10 +2605,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 241,
     "cover": "./music/covers/drake_views.jpg",
     "genre": "Hip Hop / Dancehall / R&B",
-    "audioSrc": "https://archive.org/download/views-by-drake/SpotiDownloader.com%20-%20Views/Childs%20Play.mp3",
+    "audioSrc": "./music/tracks/album-views-track-14.mp3",
     "albumId": "album-views",
     "trackNumber": 14,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-views-track-15",
@@ -2620,10 +2620,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 212,
     "cover": "./music/covers/drake_views.jpg",
     "genre": "Hip Hop / Dancehall / R&B",
-    "audioSrc": "https://archive.org/download/views-by-drake/SpotiDownloader.com%20-%20Views/Pop%20Style.mp3",
+    "audioSrc": "./music/tracks/album-views-track-15.mp3",
     "albumId": "album-views",
     "trackNumber": 15,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-views-track-16",
@@ -2635,10 +2635,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 263,
     "cover": "./music/covers/drake_views.jpg",
     "genre": "Hip Hop / Dancehall / R&B",
-    "audioSrc": "https://archive.org/download/views-by-drake/SpotiDownloader.com%20-%20Views/Too%20Good.mp3",
+    "audioSrc": "./music/tracks/album-views-track-16.mp3",
     "albumId": "album-views",
     "trackNumber": 16,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-views-track-17",
@@ -2650,10 +2650,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 106,
     "cover": "./music/covers/drake_views.jpg",
     "genre": "Hip Hop / Dancehall / R&B",
-    "audioSrc": "https://archive.org/download/views-by-drake/SpotiDownloader.com%20-%20Views/Summers%20Over%20Interlude.mp3",
+    "audioSrc": "./music/tracks/album-views-track-17.mp3",
     "albumId": "album-views",
     "trackNumber": 17,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-views-track-18",
@@ -2665,10 +2665,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 238,
     "cover": "./music/covers/drake_views.jpg",
     "genre": "Hip Hop / Dancehall / R&B",
-    "audioSrc": "https://archive.org/download/views-by-drake/SpotiDownloader.com%20-%20Views/Fire%20%26%20Desire.mp3",
+    "audioSrc": "./music/tracks/album-views-track-18.mp3",
     "albumId": "album-views",
     "trackNumber": 18,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-views-track-19",
@@ -2680,10 +2680,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 311,
     "cover": "./music/covers/drake_views.jpg",
     "genre": "Hip Hop / Dancehall / R&B",
-    "audioSrc": "https://archive.org/download/views-by-drake/SpotiDownloader.com%20-%20Views/Views.mp3",
+    "audioSrc": "./music/tracks/album-views-track-19.mp3",
     "albumId": "album-views",
     "trackNumber": 19,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-views-track-20",
@@ -2695,10 +2695,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 267,
     "cover": "./music/covers/drake_views.jpg",
     "genre": "Hip Hop / Dancehall / R&B",
-    "audioSrc": "https://archive.org/download/views-by-drake/SpotiDownloader.com%20-%20Views/Hotline%20Bling.mp3",
+    "audioSrc": "./music/tracks/album-views-track-20.mp3",
     "albumId": "album-views",
     "trackNumber": 20,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-damn-track-1",
@@ -2710,10 +2710,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 118,
     "cover": "./music/covers/kendrick_damn.jpg",
     "genre": "Hip Hop / Conscious Rap",
-    "audioSrc": "https://archive.org/download/12-fear_202604/01%20BLOOD.m4a",
+    "audioSrc": "./music/tracks/album-damn-track-1.mp3",
     "albumId": "album-damn",
     "trackNumber": 1,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-damn-track-2",
@@ -2725,10 +2725,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 185,
     "cover": "./music/covers/kendrick_damn.jpg",
     "genre": "Hip Hop / Conscious Rap",
-    "audioSrc": "https://archive.org/download/12-fear_202604/02%20DNA.m4a",
+    "audioSrc": "./music/tracks/album-damn-track-2.mp3",
     "albumId": "album-damn",
     "trackNumber": 2,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-damn-track-3",
@@ -2740,10 +2740,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 160,
     "cover": "./music/covers/kendrick_damn.jpg",
     "genre": "Hip Hop / Conscious Rap",
-    "audioSrc": "https://archive.org/download/12-fear_202604/03%20YAH.m4a",
+    "audioSrc": "./music/tracks/album-damn-track-3.mp3",
     "albumId": "album-damn",
     "trackNumber": 3,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-damn-track-4",
@@ -2755,10 +2755,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 208,
     "cover": "./music/covers/kendrick_damn.jpg",
     "genre": "Hip Hop / Conscious Rap",
-    "audioSrc": "https://archive.org/download/12-fear_202604/04%20ELEMENT.m4a",
+    "audioSrc": "./music/tracks/album-damn-track-4.mp3",
     "albumId": "album-damn",
     "trackNumber": 4,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-damn-track-5",
@@ -2770,10 +2770,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 214,
     "cover": "./music/covers/kendrick_damn.jpg",
     "genre": "Hip Hop / Conscious Rap",
-    "audioSrc": "https://archive.org/download/12-fear_202604/05%20FEEL.m4a",
+    "audioSrc": "./music/tracks/album-damn-track-5.mp3",
     "albumId": "album-damn",
     "trackNumber": 5,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-damn-track-6",
@@ -2785,10 +2785,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 227,
     "cover": "./music/covers/kendrick_damn.jpg",
     "genre": "Hip Hop / Conscious Rap",
-    "audioSrc": "https://archive.org/download/12-fear_202604/06%20LOYALTY.m4a",
+    "audioSrc": "./music/tracks/album-damn-track-6.mp3",
     "albumId": "album-damn",
     "trackNumber": 6,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-damn-track-7",
@@ -2800,10 +2800,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 275,
     "cover": "./music/covers/kendrick_damn.jpg",
     "genre": "Hip Hop / Conscious Rap",
-    "audioSrc": "https://archive.org/download/12-fear_202604/07%20PRIDE.m4a",
+    "audioSrc": "./music/tracks/album-damn-track-7.mp3",
     "albumId": "album-damn",
     "trackNumber": 7,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-damn-track-8",
@@ -2815,10 +2815,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 177,
     "cover": "./music/covers/kendrick_damn.jpg",
     "genre": "Hip Hop / Conscious Rap",
-    "audioSrc": "https://archive.org/download/12-fear_202604/08%20HUMBLE.m4a",
+    "audioSrc": "./music/tracks/album-damn-track-8.mp3",
     "albumId": "album-damn",
     "trackNumber": 8,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-damn-track-9",
@@ -2830,10 +2830,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 307,
     "cover": "./music/covers/kendrick_damn.jpg",
     "genre": "Hip Hop / Conscious Rap",
-    "audioSrc": "https://archive.org/download/12-fear_202604/09%20LUST.m4a",
+    "audioSrc": "./music/tracks/album-damn-track-9.mp3",
     "albumId": "album-damn",
     "trackNumber": 9,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-damn-track-10",
@@ -2845,10 +2845,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 213,
     "cover": "./music/covers/kendrick_damn.jpg",
     "genre": "Hip Hop / Conscious Rap",
-    "audioSrc": "https://archive.org/download/12-fear_202604/10%20LOVE.m4a",
+    "audioSrc": "./music/tracks/album-damn-track-10.mp3",
     "albumId": "album-damn",
     "trackNumber": 10,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-damn-track-11",
@@ -2860,10 +2860,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 254,
     "cover": "./music/covers/kendrick_damn.jpg",
     "genre": "Hip Hop / Conscious Rap",
-    "audioSrc": "https://archive.org/download/12-fear_202604/11%20XXX.m4a",
+    "audioSrc": "./music/tracks/album-damn-track-11.mp3",
     "albumId": "album-damn",
     "trackNumber": 11,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-damn-track-12",
@@ -2875,7 +2875,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 460,
     "cover": "./music/covers/kendrick_damn.jpg",
     "genre": "Hip Hop / Conscious Rap",
-    "audioSrc": "https://archive.org/download/12-fear_202604/12%20FEAR.m4a",
+    "audioSrc": "./music/tracks/album-damn-track-12.mp3",
     "albumId": "album-damn",
     "trackNumber": 12,
     "hasLocalAudio": true
@@ -2890,7 +2890,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 248,
     "cover": "./music/covers/kendrick_damn.jpg",
     "genre": "Hip Hop / Conscious Rap",
-    "audioSrc": "https://archive.org/download/12-fear_202604/13%20GOD.m4a",
+    "audioSrc": "./music/tracks/album-damn-track-13.mp3",
     "albumId": "album-damn",
     "trackNumber": 13,
     "hasLocalAudio": true
@@ -2905,7 +2905,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 248,
     "cover": "./music/covers/kendrick_damn.jpg",
     "genre": "Hip Hop / Conscious Rap",
-    "audioSrc": "https://archive.org/download/12-fear_202604/14%20DUCKWORTH.m4a",
+    "audioSrc": "./music/tracks/album-damn-track-14.mp3",
     "albumId": "album-damn",
     "trackNumber": 14,
     "hasLocalAudio": true
@@ -2920,10 +2920,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 273,
     "cover": "./music/covers/kendrick_gkmc.jpg",
     "genre": "Hip Hop / West Coast Rap",
-    "audioSrc": "https://archive.org/download/good-kid-m.a.a.d-city_202508/(2012)%20Good%20Kid%2C%20M.A.A.D%20City%20%5B24-96%5D/01%20-%20Kendrick%20Lamar%20-%20Sherane%20a.k.a%20Master%20Splinter's%20Daughter.mp3",
+    "audioSrc": "./music/tracks/album-gkmc-track-1.mp3",
     "albumId": "album-gkmc",
     "trackNumber": 1,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-gkmc-track-2",
@@ -2935,10 +2935,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 310,
     "cover": "./music/covers/kendrick_gkmc.jpg",
     "genre": "Hip Hop / West Coast Rap",
-    "audioSrc": "https://archive.org/download/good-kid-m.a.a.d-city_202508/(2012)%20Good%20Kid%2C%20M.A.A.D%20City%20%5B24-96%5D/02%20-%20Kendrick%20Lamar%20-%20Bitch%2C%20Don't%20Kill%20My%20Vibe.mp3",
+    "audioSrc": "./music/tracks/album-gkmc-track-2.mp3",
     "albumId": "album-gkmc",
     "trackNumber": 2,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-gkmc-track-3",
@@ -2950,10 +2950,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 212,
     "cover": "./music/covers/kendrick_gkmc.jpg",
     "genre": "Hip Hop / West Coast Rap",
-    "audioSrc": "https://archive.org/download/good-kid-m.a.a.d-city_202508/(2012)%20Good%20Kid%2C%20M.A.A.D%20City%20%5B24-96%5D/03%20-%20Kendrick%20Lamar%20-%20Backseat%20Freestyle.mp3",
+    "audioSrc": "./music/tracks/album-gkmc-track-3.mp3",
     "albumId": "album-gkmc",
     "trackNumber": 3,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-gkmc-track-4",
@@ -2965,10 +2965,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 324,
     "cover": "./music/covers/kendrick_gkmc.jpg",
     "genre": "Hip Hop / West Coast Rap",
-    "audioSrc": "https://archive.org/download/good-kid-m.a.a.d-city_202508/(2012)%20Good%20Kid%2C%20M.A.A.D%20City%20%5B24-96%5D/04%20-%20Kendrick%20Lamar%20-%20The%20Art%20of%20Peer%20Pressure.mp3",
+    "audioSrc": "./music/tracks/album-gkmc-track-4.mp3",
     "albumId": "album-gkmc",
     "trackNumber": 4,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-gkmc-track-5",
@@ -2980,10 +2980,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 386,
     "cover": "./music/covers/kendrick_gkmc.jpg",
     "genre": "Hip Hop / West Coast Rap",
-    "audioSrc": "https://archive.org/download/good-kid-m.a.a.d-city_202508/(2012)%20Good%20Kid%2C%20M.A.A.D%20City%20%5B24-96%5D/05%20-%20Kendrick%20Lamar%20-%20Money%20Trees.mp3",
+    "audioSrc": "./music/tracks/album-gkmc-track-5.mp3",
     "albumId": "album-gkmc",
     "trackNumber": 5,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-gkmc-track-6",
@@ -2995,10 +2995,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 300,
     "cover": "./music/covers/kendrick_gkmc.jpg",
     "genre": "Hip Hop / West Coast Rap",
-    "audioSrc": "https://archive.org/download/good-kid-m.a.a.d-city_202508/(2012)%20Good%20Kid%2C%20M.A.A.D%20City%20%5B24-96%5D/06%20-%20Kendrick%20Lamar%20-%20Poetic%20Justice.mp3",
+    "audioSrc": "./music/tracks/album-gkmc-track-6.mp3",
     "albumId": "album-gkmc",
     "trackNumber": 6,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-gkmc-track-7",
@@ -3010,10 +3010,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 214,
     "cover": "./music/covers/kendrick_gkmc.jpg",
     "genre": "Hip Hop / West Coast Rap",
-    "audioSrc": "https://archive.org/download/good-kid-m.a.a.d-city_202508/(2012)%20Good%20Kid%2C%20M.A.A.D%20City%20%5B24-96%5D/07%20-%20Kendrick%20Lamar%20-%20good%20kid.mp3",
+    "audioSrc": "./music/tracks/album-gkmc-track-7.mp3",
     "albumId": "album-gkmc",
     "trackNumber": 7,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-gkmc-track-8",
@@ -3025,10 +3025,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 350,
     "cover": "./music/covers/kendrick_gkmc.jpg",
     "genre": "Hip Hop / West Coast Rap",
-    "audioSrc": "https://archive.org/download/good-kid-m.a.a.d-city_202508/(2012)%20Good%20Kid%2C%20M.A.A.D%20City%20%5B24-96%5D/08%20-%20Kendrick%20Lamar%20-%20m.A.A.d%20city.mp3",
+    "audioSrc": "./music/tracks/album-gkmc-track-8.mp3",
     "albumId": "album-gkmc",
     "trackNumber": 8,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-gkmc-track-9",
@@ -3040,10 +3040,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 313,
     "cover": "./music/covers/kendrick_gkmc.jpg",
     "genre": "Hip Hop / West Coast Rap",
-    "audioSrc": "https://archive.org/download/good-kid-m.a.a.d-city_202508/(2012)%20Good%20Kid%2C%20M.A.A.D%20City%20%5B24-96%5D/09%20-%20Kendrick%20Lamar%20-%20Swimming%20Pools%20(Drank).mp3",
+    "audioSrc": "./music/tracks/album-gkmc-track-9.mp3",
     "albumId": "album-gkmc",
     "trackNumber": 9,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-gkmc-track-10",
@@ -3055,10 +3055,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 723,
     "cover": "./music/covers/kendrick_gkmc.jpg",
     "genre": "Hip Hop / West Coast Rap",
-    "audioSrc": "https://archive.org/download/good-kid-m.a.a.d-city_202508/(2012)%20Good%20Kid%2C%20M.A.A.D%20City%20%5B24-96%5D/10%20-%20Kendrick%20Lamar%20-%20Sing%20About%20Me%2C%20I'm%20Dying%20of%20Thirst.mp3",
+    "audioSrc": "./music/tracks/album-gkmc-track-10.mp3",
     "albumId": "album-gkmc",
     "trackNumber": 10,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-gkmc-track-11",
@@ -3070,10 +3070,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 443,
     "cover": "./music/covers/kendrick_gkmc.jpg",
     "genre": "Hip Hop / West Coast Rap",
-    "audioSrc": "https://archive.org/download/good-kid-m.a.a.d-city_202508/(2012)%20Good%20Kid%2C%20M.A.A.D%20City%20%5B24-96%5D/11%20-%20Kendrick%20Lamar%20-%20Real.mp3",
+    "audioSrc": "./music/tracks/album-gkmc-track-11.mp3",
     "albumId": "album-gkmc",
     "trackNumber": 11,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-gkmc-track-12",
@@ -3085,10 +3085,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 248,
     "cover": "./music/covers/kendrick_gkmc.jpg",
     "genre": "Hip Hop / West Coast Rap",
-    "audioSrc": "https://archive.org/download/good-kid-m.a.a.d-city_202508/(2012)%20Good%20Kid%2C%20M.A.A.D%20City%20%5B24-96%5D/12%20-%20Kendrick%20Lamar%20-%20Compton.mp3",
+    "audioSrc": "./music/tracks/album-gkmc-track-12.mp3",
     "albumId": "album-gkmc",
     "trackNumber": 12,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-not-like-us-track-1",
@@ -3100,7 +3100,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 274,
     "cover": "./music/covers/kendrick_not_like_us.jpg",
     "genre": "West Coast Hip Hop",
-    "audioSrc": "https://archive.org/download/not-like-us_202603/Not%20Like%20Us.mp3",
+    "audioSrc": "./music/tracks/album-not-like-us-track-1.mp3",
     "albumId": "album-not-like-us",
     "trackNumber": 1,
     "hasLocalAudio": true
@@ -3115,10 +3115,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 270,
     "cover": "./music/covers/travis_astroworld.jpg",
     "genre": "Psychedelic Trap",
-    "audioSrc": "https://archive.org/download/travis-astroworld/STARGAZING.mp3",
+    "audioSrc": "./music/tracks/album-astroworld-track-1.mp3",
     "albumId": "album-astroworld",
     "trackNumber": 1,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-astroworld-track-2",
@@ -3130,10 +3130,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 180,
     "cover": "./music/covers/travis_astroworld.jpg",
     "genre": "Psychedelic Trap",
-    "audioSrc": "https://archive.org/download/travis-astroworld/CAROUSEL.mp3",
+    "audioSrc": "./music/tracks/album-astroworld-track-2.mp3",
     "albumId": "album-astroworld",
     "trackNumber": 2,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-astroworld-track-3",
@@ -3145,10 +3145,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 312,
     "cover": "./music/covers/travis_astroworld.jpg",
     "genre": "Psychedelic Trap",
-    "audioSrc": "https://archive.org/download/travis-astroworld/SICKO%20MODE.mp3",
+    "audioSrc": "./music/tracks/album-astroworld-track-3.mp3",
     "albumId": "album-astroworld",
     "trackNumber": 3,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-astroworld-track-4",
@@ -3160,7 +3160,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 185,
     "cover": "./music/covers/travis_astroworld.jpg",
     "genre": "Psychedelic Trap",
-    "audioSrc": "https://archive.org/download/travis-astroworld/R.I.P.%20SCREW.mp3",
+    "audioSrc": "./music/tracks/album-astroworld-track-4.mp3",
     "albumId": "album-astroworld",
     "trackNumber": 4,
     "hasLocalAudio": true
@@ -3175,10 +3175,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 338,
     "cover": "./music/covers/travis_astroworld.jpg",
     "genre": "Psychedelic Trap",
-    "audioSrc": "https://archive.org/download/travis-astroworld/STOP%20TRYING%20TO%20BE%20GOD.mp3",
+    "audioSrc": "./music/tracks/album-astroworld-track-5.mp3",
     "albumId": "album-astroworld",
     "trackNumber": 5,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-astroworld-track-6",
@@ -3190,10 +3190,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 218,
     "cover": "./music/covers/travis_astroworld.jpg",
     "genre": "Psychedelic Trap",
-    "audioSrc": "https://archive.org/download/travis-astroworld/NO%20BYSTANDERS.mp3",
+    "audioSrc": "./music/tracks/album-astroworld-track-6.mp3",
     "albumId": "album-astroworld",
     "trackNumber": 6,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-astroworld-track-7",
@@ -3205,10 +3205,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 145,
     "cover": "./music/covers/travis_astroworld.jpg",
     "genre": "Psychedelic Trap",
-    "audioSrc": "https://archive.org/download/travis-astroworld/SKELETONS.mp3",
+    "audioSrc": "./music/tracks/album-astroworld-track-7.mp3",
     "albumId": "album-astroworld",
     "trackNumber": 7,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-astroworld-track-8",
@@ -3220,10 +3220,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 231,
     "cover": "./music/covers/travis_astroworld.jpg",
     "genre": "Psychedelic Trap",
-    "audioSrc": "https://archive.org/download/travis-astroworld/WAKE%20UP.mp3",
+    "audioSrc": "./music/tracks/album-astroworld-track-8.mp3",
     "albumId": "album-astroworld",
     "trackNumber": 8,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-astroworld-track-9",
@@ -3235,7 +3235,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 196,
     "cover": "./music/covers/travis_astroworld.jpg",
     "genre": "Psychedelic Trap",
-    "audioSrc": "https://archive.org/download/travis-astroworld/5%25%20TINT.mp3",
+    "audioSrc": "./music/tracks/album-astroworld-track-9.mp3",
     "albumId": "album-astroworld",
     "trackNumber": 9,
     "hasLocalAudio": true
@@ -3250,10 +3250,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 156,
     "cover": "./music/covers/travis_astroworld.jpg",
     "genre": "Psychedelic Trap",
-    "audioSrc": "https://archive.org/download/travis-astroworld/NC-17.mp3",
+    "audioSrc": "./music/tracks/album-astroworld-track-10.mp3",
     "albumId": "album-astroworld",
     "trackNumber": 10,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-astroworld-track-11",
@@ -3265,10 +3265,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 142,
     "cover": "./music/covers/travis_astroworld.jpg",
     "genre": "Psychedelic Trap",
-    "audioSrc": "https://archive.org/download/travis-astroworld/ASTROTHUNDER.mp3",
+    "audioSrc": "./music/tracks/album-astroworld-track-11.mp3",
     "albumId": "album-astroworld",
     "trackNumber": 11,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-astroworld-track-12",
@@ -3280,10 +3280,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 150,
     "cover": "./music/covers/travis_astroworld.jpg",
     "genre": "Psychedelic Trap",
-    "audioSrc": "https://archive.org/download/travis-astroworld/YOSEMITE.mp3",
+    "audioSrc": "./music/tracks/album-astroworld-track-12.mp3",
     "albumId": "album-astroworld",
     "trackNumber": 12,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-astroworld-track-13",
@@ -3295,10 +3295,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 198,
     "cover": "./music/covers/travis_astroworld.jpg",
     "genre": "Psychedelic Trap",
-    "audioSrc": "https://archive.org/download/travis-astroworld/CAN'T%20SAY.mp3",
+    "audioSrc": "./music/tracks/album-astroworld-track-13.mp3",
     "albumId": "album-astroworld",
     "trackNumber": 13,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-astroworld-track-14",
@@ -3310,10 +3310,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 176,
     "cover": "./music/covers/travis_astroworld.jpg",
     "genre": "Psychedelic Trap",
-    "audioSrc": "https://archive.org/download/travis-astroworld/WHO%20WHAT!.mp3",
+    "audioSrc": "./music/tracks/album-astroworld-track-14.mp3",
     "albumId": "album-astroworld",
     "trackNumber": 14,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-astroworld-track-15",
@@ -3325,10 +3325,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 190,
     "cover": "./music/covers/travis_astroworld.jpg",
     "genre": "Psychedelic Trap",
-    "audioSrc": "https://archive.org/download/travis-astroworld/BUTTERFLY%20EFFECT.mp3",
+    "audioSrc": "./music/tracks/album-astroworld-track-15.mp3",
     "albumId": "album-astroworld",
     "trackNumber": 15,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-astroworld-track-16",
@@ -3340,7 +3340,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 217,
     "cover": "./music/covers/travis_astroworld.jpg",
     "genre": "Psychedelic Trap",
-    "audioSrc": "https://archive.org/download/travis-astroworld/HOUSTONFORNICATION.mp3",
+    "audioSrc": "./music/tracks/album-astroworld-track-16.mp3",
     "albumId": "album-astroworld",
     "trackNumber": 16,
     "hasLocalAudio": true
@@ -3355,7 +3355,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 209,
     "cover": "./music/covers/travis_astroworld.jpg",
     "genre": "Psychedelic Trap",
-    "audioSrc": "https://archive.org/download/travis-astroworld/COFFEE%20BEAN.mp3",
+    "audioSrc": "./music/tracks/album-astroworld-track-17.mp3",
     "albumId": "album-astroworld",
     "trackNumber": 17,
     "hasLocalAudio": true
@@ -3370,10 +3370,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 222,
     "cover": "./music/covers/travis_utopia.jpg",
     "genre": "Rage / Industrial Trap",
-    "audioSrc": "https://archive.org/download/utopia_202607/01%20-%20HYAENA%20%5BExplicit%5D.mp3",
+    "audioSrc": "./music/tracks/album-utopia-track-1.mp3",
     "albumId": "album-utopia",
     "trackNumber": 1,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-utopia-track-2",
@@ -3385,10 +3385,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 184,
     "cover": "./music/covers/travis_utopia.jpg",
     "genre": "Rage / Industrial Trap",
-    "audioSrc": "https://archive.org/download/utopia_202607/02%20-%20THANK%20GOD%20%5BExplicit%5D.mp3",
+    "audioSrc": "./music/tracks/album-utopia-track-2.mp3",
     "albumId": "album-utopia",
     "trackNumber": 2,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-utopia-track-3",
@@ -3400,10 +3400,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 255,
     "cover": "./music/covers/travis_utopia.jpg",
     "genre": "Rage / Industrial Trap",
-    "audioSrc": "https://archive.org/download/utopia_202607/03%20-%20MODERN%20JAM%20%5BExplicit%5D.mp3",
+    "audioSrc": "./music/tracks/album-utopia-track-3.mp3",
     "albumId": "album-utopia",
     "trackNumber": 3,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-utopia-track-4",
@@ -3415,7 +3415,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 251,
     "cover": "./music/covers/travis_utopia.jpg",
     "genre": "Rage / Industrial Trap",
-    "audioSrc": "https://archive.org/download/utopia_202607/04%20-%20MY%20EYES%20%5BExplicit%5D.mp3",
+    "audioSrc": "./music/tracks/album-utopia-track-4.mp3",
     "albumId": "album-utopia",
     "trackNumber": 4,
     "hasLocalAudio": true
@@ -3430,7 +3430,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 127,
     "cover": "./music/covers/travis_utopia.jpg",
     "genre": "Rage / Industrial Trap",
-    "audioSrc": "https://archive.org/download/utopia_202607/05%20-%20GOD'S%20COUNTRY%20%5BExplicit%5D.mp3",
+    "audioSrc": "./music/tracks/album-utopia-track-5.mp3",
     "albumId": "album-utopia",
     "trackNumber": 5,
     "hasLocalAudio": true
@@ -3445,7 +3445,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 204,
     "cover": "./music/covers/travis_utopia.jpg",
     "genre": "Rage / Industrial Trap",
-    "audioSrc": "https://archive.org/download/utopia_202607/06%20-%20SIRENS%20%5BExplicit%5D.mp3",
+    "audioSrc": "./music/tracks/album-utopia-track-6.mp3",
     "albumId": "album-utopia",
     "trackNumber": 6,
     "hasLocalAudio": true
@@ -3460,7 +3460,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 246,
     "cover": "./music/covers/travis_utopia.jpg",
     "genre": "Rage / Industrial Trap",
-    "audioSrc": "https://archive.org/download/utopia_202607/07%20-%20MELTDOWN%20%5BExplicit%5D.mp3",
+    "audioSrc": "./music/tracks/album-utopia-track-7.mp3",
     "albumId": "album-utopia",
     "trackNumber": 7,
     "hasLocalAudio": true
@@ -3475,10 +3475,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 191,
     "cover": "./music/covers/travis_utopia.jpg",
     "genre": "Rage / Industrial Trap",
-    "audioSrc": "https://archive.org/download/utopia_202607/08%20-%20FE!N%20%5BExplicit%5D.mp3",
+    "audioSrc": "./music/tracks/album-utopia-track-8.mp3",
     "albumId": "album-utopia",
     "trackNumber": 8,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-utopia-track-9",
@@ -3490,7 +3490,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 274,
     "cover": "./music/covers/travis_utopia.jpg",
     "genre": "Rage / Industrial Trap",
-    "audioSrc": "https://archive.org/download/utopia_202607/09%20-%20DELRESTO%20(ECHOES).mp3",
+    "audioSrc": "./music/tracks/album-utopia-track-9.mp3",
     "albumId": "album-utopia",
     "trackNumber": 9,
     "hasLocalAudio": true
@@ -3505,7 +3505,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 211,
     "cover": "./music/covers/travis_utopia.jpg",
     "genre": "Rage / Industrial Trap",
-    "audioSrc": "https://archive.org/download/utopia_202607/10%20-%20I%20KNOW%20_%20%5BExplicit%5D.mp3",
+    "audioSrc": "./music/tracks/album-utopia-track-10.mp3",
     "albumId": "album-utopia",
     "trackNumber": 10,
     "hasLocalAudio": true
@@ -3520,10 +3520,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 223,
     "cover": "./music/covers/travis_utopia.jpg",
     "genre": "Rage / Industrial Trap",
-    "audioSrc": "https://archive.org/download/utopia_202607/11%20-%20TOPIA%20TWINS%20%5BExplicit%5D.mp3",
+    "audioSrc": "./music/tracks/album-utopia-track-11.mp3",
     "albumId": "album-utopia",
     "trackNumber": 11,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-utopia-track-12",
@@ -3535,10 +3535,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 258,
     "cover": "./music/covers/travis_utopia.jpg",
     "genre": "Rage / Industrial Trap",
-    "audioSrc": "https://archive.org/download/utopia_202607/12%20-%20CIRCUS%20MAXIMUS%20%5BExplicit%5D.mp3",
+    "audioSrc": "./music/tracks/album-utopia-track-12.mp3",
     "albumId": "album-utopia",
     "trackNumber": 12,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-utopia-track-13",
@@ -3550,7 +3550,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 154,
     "cover": "./music/covers/travis_utopia.jpg",
     "genre": "Rage / Industrial Trap",
-    "audioSrc": "https://archive.org/download/utopia_202607/13%20-%20PARASAIL.mp3",
+    "audioSrc": "./music/tracks/album-utopia-track-13.mp3",
     "albumId": "album-utopia",
     "trackNumber": 13,
     "hasLocalAudio": true
@@ -3565,10 +3565,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 366,
     "cover": "./music/covers/travis_utopia.jpg",
     "genre": "Rage / Industrial Trap",
-    "audioSrc": "https://archive.org/download/utopia_202607/14%20-%20SKITZO%20%5BExplicit%5D.mp3",
+    "audioSrc": "./music/tracks/album-utopia-track-14.mp3",
     "albumId": "album-utopia",
     "trackNumber": 14,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-utopia-track-15",
@@ -3580,10 +3580,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 175,
     "cover": "./music/covers/travis_utopia.jpg",
     "genre": "Rage / Industrial Trap",
-    "audioSrc": "https://archive.org/download/utopia_202607/15%20-%20LOST%20FOREVER%20%5BExplicit%5D.mp3",
+    "audioSrc": "./music/tracks/album-utopia-track-15.mp3",
     "albumId": "album-utopia",
     "trackNumber": 15,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-utopia-track-16",
@@ -3595,7 +3595,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 226,
     "cover": "./music/covers/travis_utopia.jpg",
     "genre": "Rage / Industrial Trap",
-    "audioSrc": "https://archive.org/download/utopia_202607/16%20-%20LOOOVE%20%5BExplicit%5D.mp3",
+    "audioSrc": "./music/tracks/album-utopia-track-16.mp3",
     "albumId": "album-utopia",
     "trackNumber": 16,
     "hasLocalAudio": true
@@ -3610,10 +3610,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 185,
     "cover": "./music/covers/travis_utopia.jpg",
     "genre": "Rage / Industrial Trap",
-    "audioSrc": "https://archive.org/download/utopia_202607/17%20-%20K-POP%20%5BExplicit%5D.mp3",
+    "audioSrc": "./music/tracks/album-utopia-track-17.mp3",
     "albumId": "album-utopia",
     "trackNumber": 17,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-utopia-track-18",
@@ -3625,10 +3625,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 353,
     "cover": "./music/covers/travis_utopia.jpg",
     "genre": "Rage / Industrial Trap",
-    "audioSrc": "https://archive.org/download/utopia_202607/18%20-%20TELEKINESIS%20%5BExplicit%5D.mp3",
+    "audioSrc": "./music/tracks/album-utopia-track-18.mp3",
     "albumId": "album-utopia",
     "trackNumber": 18,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-utopia-track-19",
@@ -3640,10 +3640,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 314,
     "cover": "./music/covers/travis_utopia.jpg",
     "genre": "Rage / Industrial Trap",
-    "audioSrc": "https://archive.org/download/utopia_202607/19%20-%20TIL%20FURTHER%20NOTICE%20%5BExplicit%5D.mp3",
+    "audioSrc": "./music/tracks/album-utopia-track-19.mp3",
     "albumId": "album-utopia",
     "trackNumber": 19,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-blonde-track-1",
@@ -3655,10 +3655,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 314,
     "cover": "./music/covers/frank_blonde.jpg",
     "genre": "Avant-Garde R&B / Neo Soul",
-    "audioSrc": "https://archive.org/download/17FuturaFree_201703/01%20Nikes.mp3",
+    "audioSrc": "./music/tracks/album-blonde-track-1.mp3",
     "albumId": "album-blonde",
     "trackNumber": 1,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-blonde-track-2",
@@ -3670,10 +3670,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 249,
     "cover": "./music/covers/frank_blonde.jpg",
     "genre": "Avant-Garde R&B / Neo Soul",
-    "audioSrc": "https://archive.org/download/17FuturaFree_201703/02%20Ivy.mp3",
+    "audioSrc": "./music/tracks/album-blonde-track-2.mp3",
     "albumId": "album-blonde",
     "trackNumber": 2,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-blonde-track-3",
@@ -3685,10 +3685,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 184,
     "cover": "./music/covers/frank_blonde.jpg",
     "genre": "Avant-Garde R&B / Neo Soul",
-    "audioSrc": "https://archive.org/download/17FuturaFree_201703/03%20Pink%20%2B%20White.mp3",
+    "audioSrc": "./music/tracks/album-blonde-track-3.mp3",
     "albumId": "album-blonde",
     "trackNumber": 3,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-blonde-track-4",
@@ -3700,10 +3700,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 86,
     "cover": "./music/covers/frank_blonde.jpg",
     "genre": "Avant-Garde R&B / Neo Soul",
-    "audioSrc": "https://archive.org/download/17FuturaFree_201703/04%20Be%20Yourself.mp3",
+    "audioSrc": "./music/tracks/album-blonde-track-4.mp3",
     "albumId": "album-blonde",
     "trackNumber": 4,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-blonde-track-5",
@@ -3715,10 +3715,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 257,
     "cover": "./music/covers/frank_blonde.jpg",
     "genre": "Avant-Garde R&B / Neo Soul",
-    "audioSrc": "https://archive.org/download/17FuturaFree_201703/05%20Solo.mp3",
+    "audioSrc": "./music/tracks/album-blonde-track-5.mp3",
     "albumId": "album-blonde",
     "trackNumber": 5,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-blonde-track-6",
@@ -3730,10 +3730,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 184,
     "cover": "./music/covers/frank_blonde.jpg",
     "genre": "Avant-Garde R&B / Neo Soul",
-    "audioSrc": "https://archive.org/download/17FuturaFree_201703/06%20Skyline%20To.mp3",
+    "audioSrc": "./music/tracks/album-blonde-track-6.mp3",
     "albumId": "album-blonde",
     "trackNumber": 6,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-blonde-track-7",
@@ -3745,10 +3745,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 249,
     "cover": "./music/covers/frank_blonde.jpg",
     "genre": "Avant-Garde R&B / Neo Soul",
-    "audioSrc": "https://archive.org/download/17FuturaFree_201703/07%20Self%20Control.mp3",
+    "audioSrc": "./music/tracks/album-blonde-track-7.mp3",
     "albumId": "album-blonde",
     "trackNumber": 7,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-blonde-track-8",
@@ -3760,10 +3760,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 66,
     "cover": "./music/covers/frank_blonde.jpg",
     "genre": "Avant-Garde R&B / Neo Soul",
-    "audioSrc": "https://archive.org/download/17FuturaFree_201703/08%20Good%20Guy.mp3",
+    "audioSrc": "./music/tracks/album-blonde-track-8.mp3",
     "albumId": "album-blonde",
     "trackNumber": 8,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-blonde-track-9",
@@ -3775,10 +3775,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 307,
     "cover": "./music/covers/frank_blonde.jpg",
     "genre": "Avant-Garde R&B / Neo Soul",
-    "audioSrc": "https://archive.org/download/17FuturaFree_201703/09%20Nights.mp3",
+    "audioSrc": "./music/tracks/album-blonde-track-9.mp3",
     "albumId": "album-blonde",
     "trackNumber": 9,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-blonde-track-10",
@@ -3790,10 +3790,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 78,
     "cover": "./music/covers/frank_blonde.jpg",
     "genre": "Avant-Garde R&B / Neo Soul",
-    "audioSrc": "https://archive.org/download/17FuturaFree_201703/10%20Solo%20(Reprise).mp3",
+    "audioSrc": "./music/tracks/album-blonde-track-10.mp3",
     "albumId": "album-blonde",
     "trackNumber": 10,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-blonde-track-11",
@@ -3805,10 +3805,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 158,
     "cover": "./music/covers/frank_blonde.jpg",
     "genre": "Avant-Garde R&B / Neo Soul",
-    "audioSrc": "https://archive.org/download/17FuturaFree_201703/11%20Pretty%20Sweet.mp3",
+    "audioSrc": "./music/tracks/album-blonde-track-11.mp3",
     "albumId": "album-blonde",
     "trackNumber": 11,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-blonde-track-12",
@@ -3820,10 +3820,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 68,
     "cover": "./music/covers/frank_blonde.jpg",
     "genre": "Avant-Garde R&B / Neo Soul",
-    "audioSrc": "https://archive.org/download/17FuturaFree_201703/12%20Facebook%20Story.mp3",
+    "audioSrc": "./music/tracks/album-blonde-track-12.mp3",
     "albumId": "album-blonde",
     "trackNumber": 12,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-blonde-track-13",
@@ -3835,10 +3835,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 85,
     "cover": "./music/covers/frank_blonde.jpg",
     "genre": "Avant-Garde R&B / Neo Soul",
-    "audioSrc": "https://archive.org/download/17FuturaFree_201703/13%20Close%20to%20You.mp3",
+    "audioSrc": "./music/tracks/album-blonde-track-13.mp3",
     "albumId": "album-blonde",
     "trackNumber": 13,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-blonde-track-14",
@@ -3850,10 +3850,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 248,
     "cover": "./music/covers/frank_blonde.jpg",
     "genre": "Avant-Garde R&B / Neo Soul",
-    "audioSrc": "https://archive.org/download/17FuturaFree_201703/14%20White%20Ferrari.mp3",
+    "audioSrc": "./music/tracks/album-blonde-track-14.mp3",
     "albumId": "album-blonde",
     "trackNumber": 14,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-blonde-track-15",
@@ -3865,10 +3865,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 334,
     "cover": "./music/covers/frank_blonde.jpg",
     "genre": "Avant-Garde R&B / Neo Soul",
-    "audioSrc": "https://archive.org/download/17FuturaFree_201703/15%20Seigfried.mp3",
+    "audioSrc": "./music/tracks/album-blonde-track-15.mp3",
     "albumId": "album-blonde",
     "trackNumber": 15,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-blonde-track-16",
@@ -3880,10 +3880,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 177,
     "cover": "./music/covers/frank_blonde.jpg",
     "genre": "Avant-Garde R&B / Neo Soul",
-    "audioSrc": "https://archive.org/download/17FuturaFree_201703/16%20Godspeed.mp3",
+    "audioSrc": "./music/tracks/album-blonde-track-16.mp3",
     "albumId": "album-blonde",
     "trackNumber": 16,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-blonde-track-17",
@@ -3895,10 +3895,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 564,
     "cover": "./music/covers/frank_blonde.jpg",
     "genre": "Avant-Garde R&B / Neo Soul",
-    "audioSrc": "https://archive.org/download/17FuturaFree_201703/17%20Futura%20Free.mp3",
+    "audioSrc": "./music/tracks/album-blonde-track-17.mp3",
     "albumId": "album-blonde",
     "trackNumber": 17,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-channel-orange-track-1",
@@ -3910,10 +3910,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 46,
     "cover": "./music/covers/frank_channel_orange.jpg",
     "genre": "R&B / Neo Soul",
-    "audioSrc": "https://archive.org/download/channel_ORANGE_CD/01%20Start.mp3",
+    "audioSrc": "./music/tracks/album-channel-orange-track-1.mp3",
     "albumId": "album-channel-orange",
     "trackNumber": 1,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-channel-orange-track-2",
@@ -3925,10 +3925,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 200,
     "cover": "./music/covers/frank_channel_orange.jpg",
     "genre": "R&B / Neo Soul",
-    "audioSrc": "https://archive.org/download/channel_ORANGE_CD/02%20Thinkin%20Bout%20You.mp3",
+    "audioSrc": "./music/tracks/album-channel-orange-track-2.mp3",
     "albumId": "album-channel-orange",
     "trackNumber": 2,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-channel-orange-track-3",
@@ -3940,10 +3940,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 40,
     "cover": "./music/covers/frank_channel_orange.jpg",
     "genre": "R&B / Neo Soul",
-    "audioSrc": "https://archive.org/download/channel_ORANGE_CD/03%20Fertilizer.mp3",
+    "audioSrc": "./music/tracks/album-channel-orange-track-3.mp3",
     "albumId": "album-channel-orange",
     "trackNumber": 3,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-channel-orange-track-4",
@@ -3955,10 +3955,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 148,
     "cover": "./music/covers/frank_channel_orange.jpg",
     "genre": "R&B / Neo Soul",
-    "audioSrc": "https://archive.org/download/channel_ORANGE_CD/04%20Sierra%20Leone.mp3",
+    "audioSrc": "./music/tracks/album-channel-orange-track-4.mp3",
     "albumId": "album-channel-orange",
     "trackNumber": 4,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-channel-orange-track-5",
@@ -3970,10 +3970,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 262,
     "cover": "./music/covers/frank_channel_orange.jpg",
     "genre": "R&B / Neo Soul",
-    "audioSrc": "https://archive.org/download/channel_ORANGE_CD/05%20Sweet%20Life.mp3",
+    "audioSrc": "./music/tracks/album-channel-orange-track-5.mp3",
     "albumId": "album-channel-orange",
     "trackNumber": 5,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-channel-orange-track-6",
@@ -3985,10 +3985,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 60,
     "cover": "./music/covers/frank_channel_orange.jpg",
     "genre": "R&B / Neo Soul",
-    "audioSrc": "https://archive.org/download/channel_ORANGE_CD/06%20Not%20Just%20Money.mp3",
+    "audioSrc": "./music/tracks/album-channel-orange-track-6.mp3",
     "albumId": "album-channel-orange",
     "trackNumber": 6,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-channel-orange-track-7",
@@ -4000,10 +4000,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 304,
     "cover": "./music/covers/frank_channel_orange.jpg",
     "genre": "R&B / Neo Soul",
-    "audioSrc": "https://archive.org/download/channel_ORANGE_CD/07%20Super%20Rich%20Kids.mp3",
+    "audioSrc": "./music/tracks/album-channel-orange-track-7.mp3",
     "albumId": "album-channel-orange",
     "trackNumber": 7,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-channel-orange-track-8",
@@ -4015,10 +4015,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 184,
     "cover": "./music/covers/frank_channel_orange.jpg",
     "genre": "R&B / Neo Soul",
-    "audioSrc": "https://archive.org/download/channel_ORANGE_CD/08%20Pilot%20Jones.mp3",
+    "audioSrc": "./music/tracks/album-channel-orange-track-8.mp3",
     "albumId": "album-channel-orange",
     "trackNumber": 8,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-channel-orange-track-9",
@@ -4030,10 +4030,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 224,
     "cover": "./music/covers/frank_channel_orange.jpg",
     "genre": "R&B / Neo Soul",
-    "audioSrc": "https://archive.org/download/channel_ORANGE_CD/09%20Crack%20Rock.mp3",
+    "audioSrc": "./music/tracks/album-channel-orange-track-9.mp3",
     "albumId": "album-channel-orange",
     "trackNumber": 9,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-channel-orange-track-10",
@@ -4045,10 +4045,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 592,
     "cover": "./music/covers/frank_channel_orange.jpg",
     "genre": "R&B / Neo Soul",
-    "audioSrc": "https://archive.org/download/channel_ORANGE_CD/10%20Pyramids.mp3",
+    "audioSrc": "./music/tracks/album-channel-orange-track-10.mp3",
     "albumId": "album-channel-orange",
     "trackNumber": 10,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-channel-orange-track-11",
@@ -4060,10 +4060,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 234,
     "cover": "./music/covers/frank_channel_orange.jpg",
     "genre": "R&B / Neo Soul",
-    "audioSrc": "https://archive.org/download/channel_ORANGE_CD/11%20Lost.mp3",
+    "audioSrc": "./music/tracks/album-channel-orange-track-11.mp3",
     "albumId": "album-channel-orange",
     "trackNumber": 11,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-channel-orange-track-12",
@@ -4075,10 +4075,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 76,
     "cover": "./music/covers/frank_channel_orange.jpg",
     "genre": "R&B / Neo Soul",
-    "audioSrc": "https://archive.org/download/channel_ORANGE_CD/12%20White.mp3",
+    "audioSrc": "./music/tracks/album-channel-orange-track-12.mp3",
     "albumId": "album-channel-orange",
     "trackNumber": 12,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-channel-orange-track-13",
@@ -4090,10 +4090,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 200,
     "cover": "./music/covers/frank_channel_orange.jpg",
     "genre": "R&B / Neo Soul",
-    "audioSrc": "https://archive.org/download/channel_ORANGE_CD/13%20Monks.mp3",
+    "audioSrc": "./music/tracks/album-channel-orange-track-13.mp3",
     "albumId": "album-channel-orange",
     "trackNumber": 13,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-channel-orange-track-14",
@@ -4105,10 +4105,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 175,
     "cover": "./music/covers/frank_channel_orange.jpg",
     "genre": "R&B / Neo Soul",
-    "audioSrc": "https://archive.org/download/channel_ORANGE_CD/14%20Bad%20Religion.mp3",
+    "audioSrc": "./music/tracks/album-channel-orange-track-14.mp3",
     "albumId": "album-channel-orange",
     "trackNumber": 14,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-channel-orange-track-15",
@@ -4120,10 +4120,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 268,
     "cover": "./music/covers/frank_channel_orange.jpg",
     "genre": "R&B / Neo Soul",
-    "audioSrc": "https://archive.org/download/channel_ORANGE_CD/15%20Pink%20Matter.mp3",
+    "audioSrc": "./music/tracks/album-channel-orange-track-15.mp3",
     "albumId": "album-channel-orange",
     "trackNumber": 15,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-channel-orange-track-16",
@@ -4135,10 +4135,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 194,
     "cover": "./music/covers/frank_channel_orange.jpg",
     "genre": "R&B / Neo Soul",
-    "audioSrc": "https://archive.org/download/channel_ORANGE_CD/16%20Forrest%20Gump.mp3",
+    "audioSrc": "./music/tracks/album-channel-orange-track-16.mp3",
     "albumId": "album-channel-orange",
     "trackNumber": 16,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-channel-orange-track-17",
@@ -4150,10 +4150,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 134,
     "cover": "./music/covers/frank_channel_orange.jpg",
     "genre": "R&B / Neo Soul",
-    "audioSrc": "https://archive.org/download/channel_ORANGE_CD/17%20End%20-%20Golden%20Girl.mp3",
+    "audioSrc": "./music/tracks/album-channel-orange-track-17.mp3",
     "albumId": "album-channel-orange",
     "trackNumber": 17,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-gemini-rights-track-1",
@@ -4165,10 +4165,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 156,
     "cover": "./music/covers/steve_gemini_rights.jpg",
     "genre": "Indie R&B / Psychedelic Funk",
-    "audioSrc": "https://archive.org/download/03.-steve-lacy-mercury/01.%20Steve%20Lacy%20-%20Static.mp3",
+    "audioSrc": "./music/tracks/album-gemini-rights-track-1.mp3",
     "albumId": "album-gemini-rights",
     "trackNumber": 1,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-gemini-rights-track-2",
@@ -4180,10 +4180,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 201,
     "cover": "./music/covers/steve_gemini_rights.jpg",
     "genre": "Indie R&B / Psychedelic Funk",
-    "audioSrc": "https://archive.org/download/03.-steve-lacy-mercury/02.%20Steve%20Lacy%20-%20Helmet.mp3",
+    "audioSrc": "./music/tracks/album-gemini-rights-track-2.mp3",
     "albumId": "album-gemini-rights",
     "trackNumber": 2,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-gemini-rights-track-3",
@@ -4195,10 +4195,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 295,
     "cover": "./music/covers/steve_gemini_rights.jpg",
     "genre": "Indie R&B / Psychedelic Funk",
-    "audioSrc": "https://archive.org/download/03.-steve-lacy-mercury/03.%20Steve%20Lacy%20-%20Mercury.mp3",
+    "audioSrc": "./music/tracks/album-gemini-rights-track-3.mp3",
     "albumId": "album-gemini-rights",
     "trackNumber": 3,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-gemini-rights-track-4",
@@ -4210,10 +4210,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 184,
     "cover": "./music/covers/steve_gemini_rights.jpg",
     "genre": "Indie R&B / Psychedelic Funk",
-    "audioSrc": "https://archive.org/download/03.-steve-lacy-mercury/04.%20Steve%20Lacy%20-%20Buttons.mp3",
+    "audioSrc": "./music/tracks/album-gemini-rights-track-4.mp3",
     "albumId": "album-gemini-rights",
     "trackNumber": 4,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-gemini-rights-track-5",
@@ -4225,10 +4225,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 232,
     "cover": "./music/covers/steve_gemini_rights.jpg",
     "genre": "Indie R&B / Psychedelic Funk",
-    "audioSrc": "https://archive.org/download/03.-steve-lacy-mercury/05.%20Steve%20Lacy%20-%20Bad%20Habit.mp3",
+    "audioSrc": "./music/tracks/album-gemini-rights-track-5.mp3",
     "albumId": "album-gemini-rights",
     "trackNumber": 5,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-gemini-rights-track-6",
@@ -4240,10 +4240,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 50,
     "cover": "./music/covers/steve_gemini_rights.jpg",
     "genre": "Indie R&B / Psychedelic Funk",
-    "audioSrc": "https://archive.org/download/03.-steve-lacy-mercury/06.%20Steve%20Lacy%20-%202Gether%20(Enterlude).mp3",
+    "audioSrc": "./music/tracks/album-gemini-rights-track-6.mp3",
     "albumId": "album-gemini-rights",
     "trackNumber": 6,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-gemini-rights-track-7",
@@ -4255,10 +4255,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 240,
     "cover": "./music/covers/steve_gemini_rights.jpg",
     "genre": "Indie R&B / Psychedelic Funk",
-    "audioSrc": "https://archive.org/download/03.-steve-lacy-mercury/07.%20Steve%20Lacy%20-%20Cody%20Freestyle.mp3",
+    "audioSrc": "./music/tracks/album-gemini-rights-track-7.mp3",
     "albumId": "album-gemini-rights",
     "trackNumber": 7,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-gemini-rights-track-8",
@@ -4270,10 +4270,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 173,
     "cover": "./music/covers/steve_gemini_rights.jpg",
     "genre": "Indie R&B / Psychedelic Funk",
-    "audioSrc": "https://archive.org/download/03.-steve-lacy-mercury/08.%20Steve%20Lacy%20-%20Amber.mp3",
+    "audioSrc": "./music/tracks/album-gemini-rights-track-8.mp3",
     "albumId": "album-gemini-rights",
     "trackNumber": 8,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-gemini-rights-track-9",
@@ -4285,7 +4285,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 293,
     "cover": "./music/covers/steve_gemini_rights.jpg",
     "genre": "Indie R&B / Psychedelic Funk",
-    "audioSrc": "https://archive.org/download/03.-steve-lacy-mercury/09.%20Steve%20Lacy%20-%20Sunshine%20(feat.%20Foushe%C3%A9).mp3",
+    "audioSrc": "./music/tracks/album-gemini-rights-track-9.mp3",
     "albumId": "album-gemini-rights",
     "trackNumber": 9,
     "hasLocalAudio": true
@@ -4300,10 +4300,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 273,
     "cover": "./music/covers/steve_gemini_rights.jpg",
     "genre": "Indie R&B / Psychedelic Funk",
-    "audioSrc": "https://archive.org/download/03.-steve-lacy-mercury/10.%20Steve%20Lacy%20-%20Give%20You%20the%20World.mp3",
+    "audioSrc": "./music/tracks/album-gemini-rights-track-10.mp3",
     "albumId": "album-gemini-rights",
     "trackNumber": 10,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-steve-demo-track-1",
@@ -4315,10 +4315,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 92,
     "cover": "./music/covers/steve_demo.jpg",
     "genre": "Lo-fi Soul / GarageBand R&B",
-    "audioSrc": "https://archive.org/download/03-dark-red/Steve%20Lacy's%20Demo/01%20Looks.mp3",
+    "audioSrc": "./music/tracks/album-steve-demo-track-1.mp3",
     "albumId": "album-steve-demo",
     "trackNumber": 1,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-steve-demo-track-2",
@@ -4330,10 +4330,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 140,
     "cover": "./music/covers/steve_demo.jpg",
     "genre": "Lo-fi Soul / GarageBand R&B",
-    "audioSrc": "https://archive.org/download/03-dark-red/Steve%20Lacy's%20Demo/02%20Ryd.mp3",
+    "audioSrc": "./music/tracks/album-steve-demo-track-2.mp3",
     "albumId": "album-steve-demo",
     "trackNumber": 2,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-steve-demo-track-3",
@@ -4345,10 +4345,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 173,
     "cover": "./music/covers/steve_demo.jpg",
     "genre": "Lo-fi Soul / GarageBand R&B",
-    "audioSrc": "https://archive.org/download/03-dark-red/Steve%20Lacy's%20Demo/03%20Dark%20Red.mp3",
+    "audioSrc": "./music/tracks/album-steve-demo-track-3.mp3",
     "albumId": "album-steve-demo",
     "trackNumber": 3,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-steve-demo-track-4",
@@ -4360,10 +4360,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 110,
     "cover": "./music/covers/steve_demo.jpg",
     "genre": "Lo-fi Soul / GarageBand R&B",
-    "audioSrc": "https://archive.org/download/03-dark-red/Steve%20Lacy's%20Demo/04%20Thangs.mp3",
+    "audioSrc": "./music/tracks/album-steve-demo-track-4.mp3",
     "albumId": "album-steve-demo",
     "trackNumber": 4,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-steve-demo-track-5",
@@ -4375,10 +4375,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 104,
     "cover": "./music/covers/steve_demo.jpg",
     "genre": "Lo-fi Soul / GarageBand R&B",
-    "audioSrc": "https://archive.org/download/03-dark-red/Steve%20Lacy's%20Demo/05%20Haterlovin.mp3",
+    "audioSrc": "./music/tracks/album-steve-demo-track-5.mp3",
     "albumId": "album-steve-demo",
     "trackNumber": 5,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-steve-demo-track-6",
@@ -4390,10 +4390,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 118,
     "cover": "./music/covers/steve_demo.jpg",
     "genre": "Lo-fi Soul / GarageBand R&B",
-    "audioSrc": "https://archive.org/download/03-dark-red/Steve%20Lacy's%20Demo/06%20Some.mp3",
+    "audioSrc": "./music/tracks/album-steve-demo-track-6.mp3",
     "albumId": "album-steve-demo",
     "trackNumber": 6,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-after-hours-track-1",
@@ -4405,10 +4405,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 250,
     "cover": "./music/covers/weeknd_after_hours.jpg",
     "genre": "Synthwave / R&B / Pop",
-    "audioSrc": "https://archive.org/download/after-hours-the-weeknd_202609/01.%20Alone%20Again.mp3",
+    "audioSrc": "./music/tracks/album-after-hours-track-1.mp3",
     "albumId": "album-after-hours",
     "trackNumber": 1,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-after-hours-track-2",
@@ -4420,10 +4420,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 239,
     "cover": "./music/covers/weeknd_after_hours.jpg",
     "genre": "Synthwave / R&B / Pop",
-    "audioSrc": "https://archive.org/download/after-hours-the-weeknd_202609/02.%20Too%20Late.mp3",
+    "audioSrc": "./music/tracks/album-after-hours-track-2.mp3",
     "albumId": "album-after-hours",
     "trackNumber": 2,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-after-hours-track-3",
@@ -4435,10 +4435,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 211,
     "cover": "./music/covers/weeknd_after_hours.jpg",
     "genre": "Synthwave / R&B / Pop",
-    "audioSrc": "https://archive.org/download/after-hours-the-weeknd_202609/03.%20Hardest%20To%20Love.mp3",
+    "audioSrc": "./music/tracks/album-after-hours-track-3.mp3",
     "albumId": "album-after-hours",
     "trackNumber": 3,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-after-hours-track-4",
@@ -4450,10 +4450,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 191,
     "cover": "./music/covers/weeknd_after_hours.jpg",
     "genre": "Synthwave / R&B / Pop",
-    "audioSrc": "https://archive.org/download/after-hours-the-weeknd_202609/04.%20Scared%20To%20Live.mp3",
+    "audioSrc": "./music/tracks/album-after-hours-track-4.mp3",
     "albumId": "album-after-hours",
     "trackNumber": 4,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-after-hours-track-5",
@@ -4465,10 +4465,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 247,
     "cover": "./music/covers/weeknd_after_hours.jpg",
     "genre": "Synthwave / R&B / Pop",
-    "audioSrc": "https://archive.org/download/after-hours-the-weeknd_202609/05.%20Snowchild.mp3",
+    "audioSrc": "./music/tracks/album-after-hours-track-5.mp3",
     "albumId": "album-after-hours",
     "trackNumber": 5,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-after-hours-track-6",
@@ -4480,10 +4480,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 355,
     "cover": "./music/covers/weeknd_after_hours.jpg",
     "genre": "Synthwave / R&B / Pop",
-    "audioSrc": "https://archive.org/download/after-hours-the-weeknd_202609/06.%20Escape%20From%20LA.mp3",
+    "audioSrc": "./music/tracks/album-after-hours-track-6.mp3",
     "albumId": "album-after-hours",
     "trackNumber": 6,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-after-hours-track-7",
@@ -4495,10 +4495,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 198,
     "cover": "./music/covers/weeknd_after_hours.jpg",
     "genre": "Synthwave / R&B / Pop",
-    "audioSrc": "https://archive.org/download/after-hours-the-weeknd_202609/07.%20Heartless.mp3",
+    "audioSrc": "./music/tracks/album-after-hours-track-7.mp3",
     "albumId": "album-after-hours",
     "trackNumber": 7,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-after-hours-track-8",
@@ -4510,10 +4510,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 283,
     "cover": "./music/covers/weeknd_after_hours.jpg",
     "genre": "Synthwave / R&B / Pop",
-    "audioSrc": "https://archive.org/download/after-hours-the-weeknd_202609/08.%20Faith.mp3",
+    "audioSrc": "./music/tracks/album-after-hours-track-8.mp3",
     "albumId": "album-after-hours",
     "trackNumber": 8,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-after-hours-track-9",
@@ -4525,10 +4525,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 200,
     "cover": "./music/covers/weeknd_after_hours.jpg",
     "genre": "Synthwave / R&B / Pop",
-    "audioSrc": "https://archive.org/download/after-hours-the-weeknd_202609/09.%20Blinding%20Lights.mp3",
+    "audioSrc": "./music/tracks/album-after-hours-track-9.mp3",
     "albumId": "album-after-hours",
     "trackNumber": 9,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-after-hours-track-10",
@@ -4540,10 +4540,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 237,
     "cover": "./music/covers/weeknd_after_hours.jpg",
     "genre": "Synthwave / R&B / Pop",
-    "audioSrc": "https://archive.org/download/after-hours-the-weeknd_202609/10.%20In%20Your%20Eyes.mp3",
+    "audioSrc": "./music/tracks/album-after-hours-track-10.mp3",
     "albumId": "album-after-hours",
     "trackNumber": 10,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-after-hours-track-11",
@@ -4555,10 +4555,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 215,
     "cover": "./music/covers/weeknd_after_hours.jpg",
     "genre": "Synthwave / R&B / Pop",
-    "audioSrc": "https://archive.org/download/after-hours-the-weeknd_202609/11.%20Save%20Your%20Tears.mp3",
+    "audioSrc": "./music/tracks/album-after-hours-track-11.mp3",
     "albumId": "album-after-hours",
     "trackNumber": 11,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-after-hours-track-12",
@@ -4570,10 +4570,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 195,
     "cover": "./music/covers/weeknd_after_hours.jpg",
     "genre": "Synthwave / R&B / Pop",
-    "audioSrc": "https://archive.org/download/after-hours-the-weeknd_202609/12.%20Repeat%20After%20Me%20(Interlude).mp3",
+    "audioSrc": "./music/tracks/album-after-hours-track-12.mp3",
     "albumId": "album-after-hours",
     "trackNumber": 12,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-after-hours-track-13",
@@ -4585,10 +4585,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 361,
     "cover": "./music/covers/weeknd_after_hours.jpg",
     "genre": "Synthwave / R&B / Pop",
-    "audioSrc": "https://archive.org/download/after-hours-the-weeknd_202609/13.%20%20After%20Hours.mp3",
+    "audioSrc": "./music/tracks/album-after-hours-track-13.mp3",
     "albumId": "album-after-hours",
     "trackNumber": 13,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-after-hours-track-14",
@@ -4600,10 +4600,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 190,
     "cover": "./music/covers/weeknd_after_hours.jpg",
     "genre": "Synthwave / R&B / Pop",
-    "audioSrc": "https://archive.org/download/after-hours-the-weeknd_202609/14.%20Until%20I%20Bleed%20Out.mp3",
+    "audioSrc": "./music/tracks/album-after-hours-track-14.mp3",
     "albumId": "album-after-hours",
     "trackNumber": 14,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-starboy-track-1",
@@ -4615,10 +4615,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 230,
     "cover": "./music/covers/weeknd_starboy.jpg",
     "genre": "Electropop / R&B",
-    "audioSrc": "https://archive.org/download/theweeknd-starboy_20190929_2201/Starboy/The%20Weeknd%20-%20Starboy%20(official)%20ft.%20Daft%20Punk.mp3",
+    "audioSrc": "./music/tracks/album-starboy-track-1.mp3",
     "albumId": "album-starboy",
     "trackNumber": 1,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-starboy-track-2",
@@ -4630,10 +4630,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 249,
     "cover": "./music/covers/weeknd_starboy.jpg",
     "genre": "Electropop / R&B",
-    "audioSrc": "https://archive.org/download/theweeknd-starboy_20190929_2201/Starboy/The%20Weeknd%20-%20Party%20Monster.mp3",
+    "audioSrc": "./music/tracks/album-starboy-track-2.mp3",
     "albumId": "album-starboy",
     "trackNumber": 2,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-starboy-track-3",
@@ -4645,10 +4645,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 220,
     "cover": "./music/covers/weeknd_starboy.jpg",
     "genre": "Electropop / R&B",
-    "audioSrc": "https://archive.org/download/theweeknd-starboy_20190929_2201/Starboy/The%20Weeknd%20-%20False%20Alarm.mp3",
+    "audioSrc": "./music/tracks/album-starboy-track-3.mp3",
     "albumId": "album-starboy",
     "trackNumber": 3,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-starboy-track-4",
@@ -4660,10 +4660,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 218,
     "cover": "./music/covers/weeknd_starboy.jpg",
     "genre": "Electropop / R&B",
-    "audioSrc": "https://archive.org/download/theweeknd-starboy_20190929_2201/Starboy/The%20Weeknd%20-%20Reminder.mp3",
+    "audioSrc": "./music/tracks/album-starboy-track-4.mp3",
     "albumId": "album-starboy",
     "trackNumber": 4,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-starboy-track-5",
@@ -4675,10 +4675,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 232,
     "cover": "./music/covers/weeknd_starboy.jpg",
     "genre": "Electropop / R&B",
-    "audioSrc": "https://archive.org/download/theweeknd-starboy_20190929_2201/Starboy/Rockin%E2%80%99.mp3",
+    "audioSrc": "./music/tracks/album-starboy-track-5.mp3",
     "albumId": "album-starboy",
     "trackNumber": 5,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-starboy-track-6",
@@ -4690,10 +4690,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 265,
     "cover": "./music/covers/weeknd_starboy.jpg",
     "genre": "Electropop / R&B",
-    "audioSrc": "https://archive.org/download/theweeknd-starboy_20190929_2201/Starboy/The%20Weeknd%20-%20Secrets.mp3",
+    "audioSrc": "./music/tracks/album-starboy-track-6.mp3",
     "albumId": "album-starboy",
     "trackNumber": 6,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-starboy-track-7",
@@ -4705,10 +4705,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 206,
     "cover": "./music/covers/weeknd_starboy.jpg",
     "genre": "Electropop / R&B",
-    "audioSrc": "https://archive.org/download/theweeknd-starboy_20190929_2201/Starboy/True%20Colors.mp3",
+    "audioSrc": "./music/tracks/album-starboy-track-7.mp3",
     "albumId": "album-starboy",
     "trackNumber": 7,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-starboy-track-8",
@@ -4720,10 +4720,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 111,
     "cover": "./music/covers/weeknd_starboy.jpg",
     "genre": "Electropop / R&B",
-    "audioSrc": "https://archive.org/download/theweeknd-starboy_20190929_2201/Starboy/Stargirl%20Interlude.mp3",
+    "audioSrc": "./music/tracks/album-starboy-track-8.mp3",
     "albumId": "album-starboy",
     "trackNumber": 8,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-starboy-track-9",
@@ -4735,10 +4735,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 231,
     "cover": "./music/covers/weeknd_starboy.jpg",
     "genre": "Electropop / R&B",
-    "audioSrc": "https://archive.org/download/theweeknd-starboy_20190929_2201/Starboy/The%20Weeknd%20-%20Sidewalks%20(Vevo%20Presents)%20ft.%20Kendrick%20Lamar.mp3",
+    "audioSrc": "./music/tracks/album-starboy-track-9.mp3",
     "albumId": "album-starboy",
     "trackNumber": 9,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-starboy-track-10",
@@ -4750,10 +4750,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 238,
     "cover": "./music/covers/weeknd_starboy.jpg",
     "genre": "Electropop / R&B",
-    "audioSrc": "https://archive.org/download/theweeknd-starboy_20190929_2201/Starboy/Six%20Feet%20Under.mp3",
+    "audioSrc": "./music/tracks/album-starboy-track-10.mp3",
     "albumId": "album-starboy",
     "trackNumber": 10,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-starboy-track-11",
@@ -4765,10 +4765,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 223,
     "cover": "./music/covers/weeknd_starboy.jpg",
     "genre": "Electropop / R&B",
-    "audioSrc": "https://archive.org/download/theweeknd-starboy_20190929_2201/Starboy/Love%20To%20Lay.mp3",
+    "audioSrc": "./music/tracks/album-starboy-track-11.mp3",
     "albumId": "album-starboy",
     "trackNumber": 11,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-starboy-track-12",
@@ -4780,10 +4780,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 220,
     "cover": "./music/covers/weeknd_starboy.jpg",
     "genre": "Electropop / R&B",
-    "audioSrc": "https://archive.org/download/theweeknd-starboy_20190929_2201/Starboy/A%20Lonely%20Night.mp3",
+    "audioSrc": "./music/tracks/album-starboy-track-12.mp3",
     "albumId": "album-starboy",
     "trackNumber": 12,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-starboy-track-13",
@@ -4795,10 +4795,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 197,
     "cover": "./music/covers/weeknd_starboy.jpg",
     "genre": "Electropop / R&B",
-    "audioSrc": "https://archive.org/download/theweeknd-starboy_20190929_2201/Starboy/Attention.mp3",
+    "audioSrc": "./music/tracks/album-starboy-track-13.mp3",
     "albumId": "album-starboy",
     "trackNumber": 13,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-starboy-track-14",
@@ -4810,10 +4810,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 221,
     "cover": "./music/covers/weeknd_starboy.jpg",
     "genre": "Electropop / R&B",
-    "audioSrc": "https://archive.org/download/theweeknd-starboy_20190929_2201/Starboy/Ordinary%20Life.mp3",
+    "audioSrc": "./music/tracks/album-starboy-track-14.mp3",
     "albumId": "album-starboy",
     "trackNumber": 14,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-starboy-track-15",
@@ -4825,10 +4825,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 198,
     "cover": "./music/covers/weeknd_starboy.jpg",
     "genre": "Electropop / R&B",
-    "audioSrc": "https://archive.org/download/theweeknd-starboy_20190929_2201/Starboy/Nothing%20Without%20You.mp3",
+    "audioSrc": "./music/tracks/album-starboy-track-15.mp3",
     "albumId": "album-starboy",
     "trackNumber": 15,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-starboy-track-16",
@@ -4840,10 +4840,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 321,
     "cover": "./music/covers/weeknd_starboy.jpg",
     "genre": "Electropop / R&B",
-    "audioSrc": "https://archive.org/download/theweeknd-starboy_20190929_2201/Starboy/All%20I%20Know.mp3",
+    "audioSrc": "./music/tracks/album-starboy-track-16.mp3",
     "albumId": "album-starboy",
     "trackNumber": 16,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-starboy-track-17",
@@ -4855,10 +4855,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 260,
     "cover": "./music/covers/weeknd_starboy.jpg",
     "genre": "Electropop / R&B",
-    "audioSrc": "https://archive.org/download/theweeknd-starboy_20190929_2201/Starboy/Die%20For%20You.mp3",
+    "audioSrc": "./music/tracks/album-starboy-track-17.mp3",
     "albumId": "album-starboy",
     "trackNumber": 17,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-starboy-track-18",
@@ -4870,10 +4870,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 269,
     "cover": "./music/covers/weeknd_starboy.jpg",
     "genre": "Electropop / R&B",
-    "audioSrc": "https://archive.org/download/theweeknd-starboy_20190929_2201/Starboy/The%20Weeknd%20-%20I%20Feel%20It%20Coming%20ft.%20Daft%20Punk.mp3",
+    "audioSrc": "./music/tracks/album-starboy-track-18.mp3",
     "albumId": "album-starboy",
     "trackNumber": 18,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-hit-me-hard-track-1",
@@ -4885,10 +4885,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 219,
     "cover": "./music/covers/billie_hit_me_hard.jpg",
     "genre": "Indie Pop / Alternative",
-    "audioSrc": "https://archive.org/download/hit-me-hard-and-soft1/01-SKINNY.mp3",
+    "audioSrc": "./music/tracks/album-hit-me-hard-track-1.mp3",
     "albumId": "album-hit-me-hard",
     "trackNumber": 1,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-hit-me-hard-track-2",
@@ -4900,10 +4900,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 179,
     "cover": "./music/covers/billie_hit_me_hard.jpg",
     "genre": "Indie Pop / Alternative",
-    "audioSrc": "https://archive.org/download/hit-me-hard-and-soft1/02-LUNCH.mp3",
+    "audioSrc": "./music/tracks/album-hit-me-hard-track-2.mp3",
     "albumId": "album-hit-me-hard",
     "trackNumber": 2,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-hit-me-hard-track-3",
@@ -4915,10 +4915,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 303,
     "cover": "./music/covers/billie_hit_me_hard.jpg",
     "genre": "Indie Pop / Alternative",
-    "audioSrc": "https://archive.org/download/hit-me-hard-and-soft1/03-CHIHIRO.mp3",
+    "audioSrc": "./music/tracks/album-hit-me-hard-track-3.mp3",
     "albumId": "album-hit-me-hard",
     "trackNumber": 3,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-hit-me-hard-track-4",
@@ -4930,10 +4930,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 210,
     "cover": "./music/covers/billie_hit_me_hard.jpg",
     "genre": "Indie Pop / Alternative",
-    "audioSrc": "https://archive.org/download/hit-me-hard-and-soft1/04-BIRDS%20OF%20A%20FEATHER.mp3",
+    "audioSrc": "./music/tracks/album-hit-me-hard-track-4.mp3",
     "albumId": "album-hit-me-hard",
     "trackNumber": 4,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-hit-me-hard-track-5",
@@ -4945,10 +4945,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 261,
     "cover": "./music/covers/billie_hit_me_hard.jpg",
     "genre": "Indie Pop / Alternative",
-    "audioSrc": "https://archive.org/download/hit-me-hard-and-soft1/05-WILDFLOWER.mp3",
+    "audioSrc": "./music/tracks/album-hit-me-hard-track-5.mp3",
     "albumId": "album-hit-me-hard",
     "trackNumber": 5,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-hit-me-hard-track-6",
@@ -4960,10 +4960,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 293,
     "cover": "./music/covers/billie_hit_me_hard.jpg",
     "genre": "Indie Pop / Alternative",
-    "audioSrc": "https://archive.org/download/hit-me-hard-and-soft1/06-THE%20GREATEST.mp3",
+    "audioSrc": "./music/tracks/album-hit-me-hard-track-6.mp3",
     "albumId": "album-hit-me-hard",
     "trackNumber": 6,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-hit-me-hard-track-7",
@@ -4975,10 +4975,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 333,
     "cover": "./music/covers/billie_hit_me_hard.jpg",
     "genre": "Indie Pop / Alternative",
-    "audioSrc": "https://archive.org/download/hit-me-hard-and-soft1/07-L'AMOUR%20DE%20MA%20VIE.mp3",
+    "audioSrc": "./music/tracks/album-hit-me-hard-track-7.mp3",
     "albumId": "album-hit-me-hard",
     "trackNumber": 7,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-hit-me-hard-track-8",
@@ -4990,10 +4990,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 186,
     "cover": "./music/covers/billie_hit_me_hard.jpg",
     "genre": "Indie Pop / Alternative",
-    "audioSrc": "https://archive.org/download/hit-me-hard-and-soft1/08-THE%20DINER.mp3",
+    "audioSrc": "./music/tracks/album-hit-me-hard-track-8.mp3",
     "albumId": "album-hit-me-hard",
     "trackNumber": 8,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-hit-me-hard-track-9",
@@ -5005,10 +5005,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 298,
     "cover": "./music/covers/billie_hit_me_hard.jpg",
     "genre": "Indie Pop / Alternative",
-    "audioSrc": "https://archive.org/download/hit-me-hard-and-soft1/09-BITTERSUITE.mp3",
+    "audioSrc": "./music/tracks/album-hit-me-hard-track-9.mp3",
     "albumId": "album-hit-me-hard",
     "trackNumber": 9,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-hit-me-hard-track-10",
@@ -5020,10 +5020,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 343,
     "cover": "./music/covers/billie_hit_me_hard.jpg",
     "genre": "Indie Pop / Alternative",
-    "audioSrc": "https://archive.org/download/hit-me-hard-and-soft1/10-BLUE.mp3",
+    "audioSrc": "./music/tracks/album-hit-me-hard-track-10.mp3",
     "albumId": "album-hit-me-hard",
     "trackNumber": 10,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-when-we-all-fall-track-1",
@@ -5035,10 +5035,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 14,
     "cover": "./music/covers/billie_when_we_all_fall.jpg",
     "genre": "Dark Pop / Electropop",
-    "audioSrc": "https://archive.org/download/i-love-you_202610/!!!!!!!.mp3",
+    "audioSrc": "./music/tracks/album-when-we-all-fall-track-1.mp3",
     "albumId": "album-when-we-all-fall",
     "trackNumber": 1,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-when-we-all-fall-track-2",
@@ -5050,10 +5050,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 194,
     "cover": "./music/covers/billie_when_we_all_fall.jpg",
     "genre": "Dark Pop / Electropop",
-    "audioSrc": "https://archive.org/download/i-love-you_202610/Bad%20Guy.mp3",
+    "audioSrc": "./music/tracks/album-when-we-all-fall-track-2.mp3",
     "albumId": "album-when-we-all-fall",
     "trackNumber": 2,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-when-we-all-fall-track-3",
@@ -5065,10 +5065,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 243,
     "cover": "./music/covers/billie_when_we_all_fall.jpg",
     "genre": "Dark Pop / Electropop",
-    "audioSrc": "https://archive.org/download/i-love-you_202610/Xanny.mp3",
+    "audioSrc": "./music/tracks/album-when-we-all-fall-track-3.mp3",
     "albumId": "album-when-we-all-fall",
     "trackNumber": 3,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-when-we-all-fall-track-4",
@@ -5080,10 +5080,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 180,
     "cover": "./music/covers/billie_when_we_all_fall.jpg",
     "genre": "Dark Pop / Electropop",
-    "audioSrc": "https://archive.org/download/i-love-you_202610/You%20Should%20See%20Me%20In%20A%20Crown.mp3",
+    "audioSrc": "./music/tracks/album-when-we-all-fall-track-4.mp3",
     "albumId": "album-when-we-all-fall",
     "trackNumber": 4,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-when-we-all-fall-track-5",
@@ -5095,10 +5095,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 168,
     "cover": "./music/covers/billie_when_we_all_fall.jpg",
     "genre": "Dark Pop / Electropop",
-    "audioSrc": "https://archive.org/download/i-love-you_202610/All%20The%20Good%20Girls%20Go%20To%20Hell.mp3",
+    "audioSrc": "./music/tracks/album-when-we-all-fall-track-5.mp3",
     "albumId": "album-when-we-all-fall",
     "trackNumber": 5,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-when-we-all-fall-track-6",
@@ -5110,10 +5110,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 221,
     "cover": "./music/covers/billie_when_we_all_fall.jpg",
     "genre": "Dark Pop / Electropop",
-    "audioSrc": "https://archive.org/download/i-love-you_202610/Wish%20You%20Were%20Gay.mp3",
+    "audioSrc": "./music/tracks/album-when-we-all-fall-track-6.mp3",
     "albumId": "album-when-we-all-fall",
     "trackNumber": 6,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-when-we-all-fall-track-7",
@@ -5125,10 +5125,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 196,
     "cover": "./music/covers/billie_when_we_all_fall.jpg",
     "genre": "Dark Pop / Electropop",
-    "audioSrc": "https://archive.org/download/i-love-you_202610/When%20The%20Party's%20Over.mp3",
+    "audioSrc": "./music/tracks/album-when-we-all-fall-track-7.mp3",
     "albumId": "album-when-we-all-fall",
     "trackNumber": 7,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-when-we-all-fall-track-8",
@@ -5140,10 +5140,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 173,
     "cover": "./music/covers/billie_when_we_all_fall.jpg",
     "genre": "Dark Pop / Electropop",
-    "audioSrc": "https://archive.org/download/i-love-you_202610/8.mp3",
+    "audioSrc": "./music/tracks/album-when-we-all-fall-track-8.mp3",
     "albumId": "album-when-we-all-fall",
     "trackNumber": 8,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-when-we-all-fall-track-9",
@@ -5155,10 +5155,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 179,
     "cover": "./music/covers/billie_when_we_all_fall.jpg",
     "genre": "Dark Pop / Electropop",
-    "audioSrc": "https://archive.org/download/i-love-you_202610/My%20Strange%20Addiction.mp3",
+    "audioSrc": "./music/tracks/album-when-we-all-fall-track-9.mp3",
     "albumId": "album-when-we-all-fall",
     "trackNumber": 9,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-when-we-all-fall-track-10",
@@ -5170,10 +5170,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 193,
     "cover": "./music/covers/billie_when_we_all_fall.jpg",
     "genre": "Dark Pop / Electropop",
-    "audioSrc": "https://archive.org/download/i-love-you_202610/Bury%20A%20Friend.mp3",
+    "audioSrc": "./music/tracks/album-when-we-all-fall-track-10.mp3",
     "albumId": "album-when-we-all-fall",
     "trackNumber": 10,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-when-we-all-fall-track-11",
@@ -5185,10 +5185,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 156,
     "cover": "./music/covers/billie_when_we_all_fall.jpg",
     "genre": "Dark Pop / Electropop",
-    "audioSrc": "https://archive.org/download/i-love-you_202610/Ilomilo.mp3",
+    "audioSrc": "./music/tracks/album-when-we-all-fall-track-11.mp3",
     "albumId": "album-when-we-all-fall",
     "trackNumber": 11,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-when-we-all-fall-track-12",
@@ -5200,10 +5200,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 242,
     "cover": "./music/covers/billie_when_we_all_fall.jpg",
     "genre": "Dark Pop / Electropop",
-    "audioSrc": "https://archive.org/download/i-love-you_202610/Listen%20Before%20I%20Go.mp3",
+    "audioSrc": "./music/tracks/album-when-we-all-fall-track-12.mp3",
     "albumId": "album-when-we-all-fall",
     "trackNumber": 12,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-when-we-all-fall-track-13",
@@ -5215,10 +5215,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 291,
     "cover": "./music/covers/billie_when_we_all_fall.jpg",
     "genre": "Dark Pop / Electropop",
-    "audioSrc": "https://archive.org/download/i-love-you_202610/I%20Love%20You.mp3",
+    "audioSrc": "./music/tracks/album-when-we-all-fall-track-13.mp3",
     "albumId": "album-when-we-all-fall",
     "trackNumber": 13,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-when-we-all-fall-track-14",
@@ -5230,10 +5230,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 119,
     "cover": "./music/covers/billie_when_we_all_fall.jpg",
     "genre": "Dark Pop / Electropop",
-    "audioSrc": "https://archive.org/download/i-love-you_202610/Goodbye.mp3",
+    "audioSrc": "./music/tracks/album-when-we-all-fall-track-14.mp3",
     "albumId": "album-when-we-all-fall",
     "trackNumber": 14,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-take-care-track-1",
@@ -5245,7 +5245,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 272,
     "cover": "./music/covers/drake_take_care.jpg",
     "genre": "Hip Hop / R&B",
-    "audioSrc": "https://archive.org/download/take-care-deluxe-by-drake/SpotiDownloader.com%20-%20Take%20Care%20(Deluxe)/Over%20My%20Dead%20Body.mp3",
+    "audioSrc": "./music/tracks/album-take-care-track-1.mp3",
     "albumId": "album-take-care",
     "trackNumber": 1,
     "hasLocalAudio": true
@@ -5260,7 +5260,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 224,
     "cover": "./music/covers/drake_take_care.jpg",
     "genre": "Hip Hop / R&B",
-    "audioSrc": "https://archive.org/download/take-care-deluxe-by-drake/SpotiDownloader.com%20-%20Take%20Care%20(Deluxe)/Shot%20For%20Me.mp3",
+    "audioSrc": "./music/tracks/album-take-care-track-2.mp3",
     "albumId": "album-take-care",
     "trackNumber": 2,
     "hasLocalAudio": true
@@ -5275,7 +5275,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 236,
     "cover": "./music/covers/drake_take_care.jpg",
     "genre": "Hip Hop / R&B",
-    "audioSrc": "https://archive.org/download/take-care-deluxe-by-drake/SpotiDownloader.com%20-%20Take%20Care%20(Deluxe)/Headlines.mp3",
+    "audioSrc": "./music/tracks/album-take-care-track-3.mp3",
     "albumId": "album-take-care",
     "trackNumber": 3,
     "hasLocalAudio": true
@@ -5290,7 +5290,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 209,
     "cover": "./music/covers/drake_take_care.jpg",
     "genre": "Hip Hop / R&B",
-    "audioSrc": "https://archive.org/download/take-care-deluxe-by-drake/SpotiDownloader.com%20-%20Take%20Care%20(Deluxe)/Crew%20Love.mp3",
+    "audioSrc": "./music/tracks/album-take-care-track-4.mp3",
     "albumId": "album-take-care",
     "trackNumber": 4,
     "hasLocalAudio": true
@@ -5305,7 +5305,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 277,
     "cover": "./music/covers/drake_take_care.jpg",
     "genre": "Hip Hop / R&B",
-    "audioSrc": "https://archive.org/download/take-care-deluxe-by-drake/SpotiDownloader.com%20-%20Take%20Care%20(Deluxe)/Take%20Care.mp3",
+    "audioSrc": "./music/tracks/album-take-care-track-5.mp3",
     "albumId": "album-take-care",
     "trackNumber": 5,
     "hasLocalAudio": true
@@ -5320,7 +5320,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 347,
     "cover": "./music/covers/drake_take_care.jpg",
     "genre": "Hip Hop / R&B",
-    "audioSrc": "https://archive.org/download/take-care-deluxe-by-drake/SpotiDownloader.com%20-%20Take%20Care%20(Deluxe)/Marvins%20Room.mp3",
+    "audioSrc": "./music/tracks/album-take-care-track-6.mp3",
     "albumId": "album-take-care",
     "trackNumber": 6,
     "hasLocalAudio": true
@@ -5335,7 +5335,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 212,
     "cover": "./music/covers/drake_take_care.jpg",
     "genre": "Hip Hop / R&B",
-    "audioSrc": "https://archive.org/download/take-care-deluxe-by-drake/SpotiDownloader.com%20-%20Take%20Care%20(Deluxe)/Buried%20Alive%20Interlude.mp3",
+    "audioSrc": "./music/tracks/album-take-care-track-7.mp3",
     "albumId": "album-take-care",
     "trackNumber": 7,
     "hasLocalAudio": true
@@ -5350,7 +5350,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 242,
     "cover": "./music/covers/drake_take_care.jpg",
     "genre": "Hip Hop / R&B",
-    "audioSrc": "https://archive.org/download/take-care-deluxe-by-drake/SpotiDownloader.com%20-%20Take%20Care%20(Deluxe)/Under%20Ground%20Kings.mp3",
+    "audioSrc": "./music/tracks/album-take-care-track-8.mp3",
     "albumId": "album-take-care",
     "trackNumber": 8,
     "hasLocalAudio": true
@@ -5365,7 +5365,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 216,
     "cover": "./music/covers/drake_take_care.jpg",
     "genre": "Hip Hop / R&B",
-    "audioSrc": "https://archive.org/download/take-care-deluxe-by-drake/SpotiDownloader.com%20-%20Take%20Care%20(Deluxe)/We%27ll%20Be%20Fine.mp3",
+    "audioSrc": "./music/tracks/album-take-care-track-9.mp3",
     "albumId": "album-take-care",
     "trackNumber": 9,
     "hasLocalAudio": true
@@ -5380,7 +5380,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 307,
     "cover": "./music/covers/drake_take_care.jpg",
     "genre": "Hip Hop / R&B",
-    "audioSrc": "https://archive.org/download/take-care-deluxe-by-drake/SpotiDownloader.com%20-%20Take%20Care%20(Deluxe)/Make%20Me%20Proud.mp3",
+    "audioSrc": "./music/tracks/album-take-care-track-10.mp3",
     "albumId": "album-take-care",
     "trackNumber": 10,
     "hasLocalAudio": true
@@ -5395,7 +5395,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 435,
     "cover": "./music/covers/drake_take_care.jpg",
     "genre": "Hip Hop / R&B",
-    "audioSrc": "https://archive.org/download/take-care-deluxe-by-drake/SpotiDownloader.com%20-%20Take%20Care%20(Deluxe)/Lord%20Knows.mp3",
+    "audioSrc": "./music/tracks/album-take-care-track-11.mp3",
     "albumId": "album-take-care",
     "trackNumber": 11,
     "hasLocalAudio": true
@@ -5410,7 +5410,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 265,
     "cover": "./music/covers/drake_take_care.jpg",
     "genre": "Hip Hop / R&B",
-    "audioSrc": "https://archive.org/download/take-care-deluxe-by-drake/SpotiDownloader.com%20-%20Take%20Care%20(Deluxe)/Cameras%2F%20Good%20Ones%20Go%20Interlude%20-%20Medley.mp3",
+    "audioSrc": "./music/tracks/album-take-care-track-12.mp3",
     "albumId": "album-take-care",
     "trackNumber": 12,
     "hasLocalAudio": true
@@ -5425,7 +5425,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 321,
     "cover": "./music/covers/drake_take_care.jpg",
     "genre": "Hip Hop / R&B",
-    "audioSrc": "https://archive.org/download/take-care-deluxe-by-drake/SpotiDownloader.com%20-%20Take%20Care%20(Deluxe)/Doing%20It%20Wrong.mp3",
+    "audioSrc": "./music/tracks/album-take-care-track-13.mp3",
     "albumId": "album-take-care",
     "trackNumber": 13,
     "hasLocalAudio": true
@@ -5440,7 +5440,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 302,
     "cover": "./music/covers/drake_take_care.jpg",
     "genre": "Hip Hop / R&B",
-    "audioSrc": "https://archive.org/download/take-care-deluxe-by-drake/SpotiDownloader.com%20-%20Take%20Care%20(Deluxe)/The%20Real%20Her.mp3",
+    "audioSrc": "./music/tracks/album-take-care-track-14.mp3",
     "albumId": "album-take-care",
     "trackNumber": 14,
     "hasLocalAudio": true
@@ -5455,7 +5455,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 207,
     "cover": "./music/covers/drake_take_care.jpg",
     "genre": "Hip Hop / R&B",
-    "audioSrc": "https://archive.org/download/take-care-deluxe-by-drake/SpotiDownloader.com%20-%20Take%20Care%20(Deluxe)/Look%20What%20You%27ve%20Done.mp3",
+    "audioSrc": "./music/tracks/album-take-care-track-15.mp3",
     "albumId": "album-take-care",
     "trackNumber": 15,
     "hasLocalAudio": true
@@ -5470,7 +5470,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 238,
     "cover": "./music/covers/drake_take_care.jpg",
     "genre": "Hip Hop / R&B",
-    "audioSrc": "https://archive.org/download/take-care-deluxe-by-drake/SpotiDownloader.com%20-%20Take%20Care%20(Deluxe)/HYFR%20(Hell%20Ya%20Fucking%20Right).mp3",
+    "audioSrc": "./music/tracks/album-take-care-track-16.mp3",
     "albumId": "album-take-care",
     "trackNumber": 16,
     "hasLocalAudio": true
@@ -5485,7 +5485,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 351,
     "cover": "./music/covers/drake_take_care.jpg",
     "genre": "Hip Hop / R&B",
-    "audioSrc": "https://archive.org/download/take-care-deluxe-by-drake/SpotiDownloader.com%20-%20Take%20Care%20(Deluxe)/The%20Ride.mp3",
+    "audioSrc": "./music/tracks/album-take-care-track-17.mp3",
     "albumId": "album-take-care",
     "trackNumber": 17,
     "hasLocalAudio": true
@@ -5500,7 +5500,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 336,
     "cover": "./music/covers/drake_clb.jpg",
     "genre": "Hip Hop / Trap / R&B",
-    "audioSrc": "https://archive.org/download/drake-clb-cdq/01-01%20Champagne%20Poetry%20by%20Drake.mp3",
+    "audioSrc": "./music/tracks/album-clb-track-1.mp3",
     "albumId": "album-clb",
     "trackNumber": 1,
     "hasLocalAudio": true
@@ -5515,10 +5515,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 178,
     "cover": "./music/covers/drake_clb.jpg",
     "genre": "Hip Hop / Trap / R&B",
-    "audioSrc": "https://archive.org/download/drake-clb-cdq/01-02%20Papi%E2%80%99s%20Home%20by%20Drake.mp3",
+    "audioSrc": "./music/tracks/album-clb-track-2.mp3",
     "albumId": "album-clb",
     "trackNumber": 2,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-clb-track-3",
@@ -5530,10 +5530,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 221,
     "cover": "./music/covers/drake_clb.jpg",
     "genre": "Hip Hop / Trap / R&B",
-    "audioSrc": "https://archive.org/download/drake-clb-cdq/01-03%20Girls%20Want%20Girls%20%5Bfeat.%20Lil%20Baby%5D%20by%20Drake%20feat.%20Lil%20Baby.mp3",
+    "audioSrc": "./music/tracks/album-clb-track-3.mp3",
     "albumId": "album-clb",
     "trackNumber": 3,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-clb-track-4",
@@ -5545,10 +5545,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 296,
     "cover": "./music/covers/drake_clb.jpg",
     "genre": "Hip Hop / Trap / R&B",
-    "audioSrc": "https://archive.org/download/drake-clb-cdq/01-04%20In%20The%20Bible%20%5Bfeat.%20Lil%20Durk%20%26%20Giveon%5D%20by%20Drake%20feat.%20Lil%20Durk%20%26%20GIV%C4%92ON.mp3",
+    "audioSrc": "./music/tracks/album-clb-track-4.mp3",
     "albumId": "album-clb",
     "trackNumber": 4,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-clb-track-5",
@@ -5560,10 +5560,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 228,
     "cover": "./music/covers/drake_clb.jpg",
     "genre": "Hip Hop / Trap / R&B",
-    "audioSrc": "https://archive.org/download/drake-clb-cdq/01-05%20Love%20All%20%5Bfeat.%20JA%C5%B8-Z%5D%20by%20Drake%20feat.%20JA%C5%B8-Z.mp3",
+    "audioSrc": "./music/tracks/album-clb-track-5.mp3",
     "albumId": "album-clb",
     "trackNumber": 5,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-clb-track-6",
@@ -5575,10 +5575,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 291,
     "cover": "./music/covers/drake_clb.jpg",
     "genre": "Hip Hop / Trap / R&B",
-    "audioSrc": "https://archive.org/download/drake-clb-cdq/01-06%20Fair%20Trade%20%5Bfeat.%20Travis%20Scott%5D%20by%20Drake%20feat.%20Travis%20Scott.mp3",
+    "audioSrc": "./music/tracks/album-clb-track-6.mp3",
     "albumId": "album-clb",
     "trackNumber": 6,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-clb-track-7",
@@ -5590,10 +5590,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 257,
     "cover": "./music/covers/drake_clb.jpg",
     "genre": "Hip Hop / Trap / R&B",
-    "audioSrc": "https://archive.org/download/drake-clb-cdq/01-07%20Way%202%20Sexy%20%5Bfeat.%20Future%20%26%20Young%20Thug%5D%20by%20Drake%20feat.%20Future%20%26%20Young%20Thug.mp3",
+    "audioSrc": "./music/tracks/album-clb-track-7.mp3",
     "albumId": "album-clb",
     "trackNumber": 7,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-clb-track-8",
@@ -5605,10 +5605,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 308,
     "cover": "./music/covers/drake_clb.jpg",
     "genre": "Hip Hop / Trap / R&B",
-    "audioSrc": "https://archive.org/download/drake-clb-cdq/01-08%20TSU%20by%20Drake.mp3",
+    "audioSrc": "./music/tracks/album-clb-track-8.mp3",
     "albumId": "album-clb",
     "trackNumber": 8,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-clb-track-9",
@@ -5620,10 +5620,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 273,
     "cover": "./music/covers/drake_clb.jpg",
     "genre": "Hip Hop / Trap / R&B",
-    "audioSrc": "https://archive.org/download/drake-clb-cdq/01-09%20N%202%20Deep%20%5Bfeat.%20Future%5D%20by%20Drake%20feat.%20Future.mp3",
+    "audioSrc": "./music/tracks/album-clb-track-9.mp3",
     "albumId": "album-clb",
     "trackNumber": 9,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-clb-track-10",
@@ -5635,10 +5635,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 205,
     "cover": "./music/covers/drake_clb.jpg",
     "genre": "Hip Hop / Trap / R&B",
-    "audioSrc": "https://archive.org/download/drake-clb-cdq/01-10%20Pipe%20Down%20by%20Drake.mp3",
+    "audioSrc": "./music/tracks/album-clb-track-10.mp3",
     "albumId": "album-clb",
     "trackNumber": 10,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-clb-track-11",
@@ -5650,10 +5650,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 133,
     "cover": "./music/covers/drake_clb.jpg",
     "genre": "Hip Hop / Trap / R&B",
-    "audioSrc": "https://archive.org/download/drake-clb-cdq/01-11%20Yebba%E2%80%99s%20Heartbreak%20by%20Drake%20%26%20Yebba.mp3",
+    "audioSrc": "./music/tracks/album-clb-track-11.mp3",
     "albumId": "album-clb",
     "trackNumber": 11,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-clb-track-12",
@@ -5665,10 +5665,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 204,
     "cover": "./music/covers/drake_clb.jpg",
     "genre": "Hip Hop / Trap / R&B",
-    "audioSrc": "https://archive.org/download/drake-clb-cdq/01-12%20No%20Friends%20In%20The%20Industry%20by%20Drake.mp3",
+    "audioSrc": "./music/tracks/album-clb-track-12.mp3",
     "albumId": "album-clb",
     "trackNumber": 12,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-clb-track-13",
@@ -5680,10 +5680,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 242,
     "cover": "./music/covers/drake_clb.jpg",
     "genre": "Hip Hop / Trap / R&B",
-    "audioSrc": "https://archive.org/download/drake-clb-cdq/01-13%20Knife%20Talk%20%5Bfeat.%2021%20Savage%20%26%20Project%20Pat%5D%20by%20Drake%20feat.%2021%20Savage%20%26%20Project%20Pat.mp3",
+    "audioSrc": "./music/tracks/album-clb-track-13.mp3",
     "albumId": "album-clb",
     "trackNumber": 13,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-clb-track-14",
@@ -5695,10 +5695,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 239,
     "cover": "./music/covers/drake_clb.jpg",
     "genre": "Hip Hop / Trap / R&B",
-    "audioSrc": "https://archive.org/download/drake-clb-cdq/01-14%207am%20On%20Bridle%20Path%20by%20Drake.mp3",
+    "audioSrc": "./music/tracks/album-clb-track-14.mp3",
     "albumId": "album-clb",
     "trackNumber": 14,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-clb-track-15",
@@ -5710,10 +5710,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 269,
     "cover": "./music/covers/drake_clb.jpg",
     "genre": "Hip Hop / Trap / R&B",
-    "audioSrc": "https://archive.org/download/drake-clb-cdq/01-15%20Race%20My%20Mind%20by%20Drake.mp3",
+    "audioSrc": "./music/tracks/album-clb-track-15.mp3",
     "albumId": "album-clb",
     "trackNumber": 15,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-clb-track-16",
@@ -5725,10 +5725,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 198,
     "cover": "./music/covers/drake_clb.jpg",
     "genre": "Hip Hop / Trap / R&B",
-    "audioSrc": "https://archive.org/download/drake-clb-cdq/01-16%20Fountains%20%5Bfeat.%20Tems%5D%20by%20Drake%20feat.%20Tems.mp3",
+    "audioSrc": "./music/tracks/album-clb-track-16.mp3",
     "albumId": "album-clb",
     "trackNumber": 16,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-clb-track-17",
@@ -5740,10 +5740,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 229,
     "cover": "./music/covers/drake_clb.jpg",
     "genre": "Hip Hop / Trap / R&B",
-    "audioSrc": "https://archive.org/download/drake-clb-cdq/01-17%20Get%20Along%20Better%20%5Bfeat.%20Ty%20Dolla%20%24ign%5D%20by%20Drake%20feat.%20Ty%20Dolla%20%24ign.mp3",
+    "audioSrc": "./music/tracks/album-clb-track-17.mp3",
     "albumId": "album-clb",
     "trackNumber": 17,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-clb-track-18",
@@ -5755,10 +5755,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 213,
     "cover": "./music/covers/drake_clb.jpg",
     "genre": "Hip Hop / Trap / R&B",
-    "audioSrc": "https://archive.org/download/drake-clb-cdq/01-18%20You%20Only%20Live%20Twice%20%5Bfeat.%20Lil%20Wayne%20%26%20Rick%20Ross%5D%20by%20Drake%20feat.%20Lil%20Wayne%20%26%20Rick%20Ross.mp3",
+    "audioSrc": "./music/tracks/album-clb-track-18.mp3",
     "albumId": "album-clb",
     "trackNumber": 18,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-clb-track-19",
@@ -5770,10 +5770,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 252,
     "cover": "./music/covers/drake_clb.jpg",
     "genre": "Hip Hop / Trap / R&B",
-    "audioSrc": "https://archive.org/download/drake-clb-cdq/01-19%20IMY2%20%5Bfeat.%20Kid%20Cudi%5D%20by%20Drake%20feat.%20Kid%20Cudi.mp3",
+    "audioSrc": "./music/tracks/album-clb-track-19.mp3",
     "albumId": "album-clb",
     "trackNumber": 19,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-clb-track-20",
@@ -5785,10 +5785,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 245,
     "cover": "./music/covers/drake_clb.jpg",
     "genre": "Hip Hop / Trap / R&B",
-    "audioSrc": "https://archive.org/download/drake-clb-cdq/01-20%20F%20g%20Fans%20by%20Drake.mp3",
+    "audioSrc": "./music/tracks/album-clb-track-20.mp3",
     "albumId": "album-clb",
     "trackNumber": 20,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "album-clb-track-21",
@@ -5800,10 +5800,10 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 351,
     "cover": "./music/covers/drake_clb.jpg",
     "genre": "Hip Hop / Trap / R&B",
-    "audioSrc": "https://archive.org/download/drake-clb-cdq/01-21%20The%20Remorse%20by%20Drake.mp3",
+    "audioSrc": "./music/tracks/album-clb-track-21.mp3",
     "albumId": "album-clb",
     "trackNumber": 21,
-    "hasLocalAudio": false
+    "hasLocalAudio": true
   },
   {
     "id": "alex-g-race-01",
@@ -5815,7 +5815,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 105,
     "cover": "./music/covers/alex_g_race.jpg",
     "genre": "Lo-Fi Indie / Slacker Rock",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2010%20-%20Race/01%20-%20Remember.mp3",
+    "audioSrc": "./music/tracks/alex-g-race-01.mp3",
     "albumId": "album-alex-g-race",
     "trackNumber": 1,
     "hasLocalAudio": true
@@ -5830,7 +5830,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 166,
     "cover": "./music/covers/alex_g_race.jpg",
     "genre": "Lo-Fi Indie / Slacker Rock",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2010%20-%20Race/02%20-%20The%20Same.mp3",
+    "audioSrc": "./music/tracks/alex-g-race-02.mp3",
     "albumId": "album-alex-g-race",
     "trackNumber": 2,
     "hasLocalAudio": true
@@ -5845,7 +5845,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 75,
     "cover": "./music/covers/alex_g_race.jpg",
     "genre": "Lo-Fi Indie / Slacker Rock",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2010%20-%20Race/03%20-%20TV.mp3",
+    "audioSrc": "./music/tracks/alex-g-race-03.mp3",
     "albumId": "album-alex-g-race",
     "trackNumber": 3,
     "hasLocalAudio": true
@@ -5860,7 +5860,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 198,
     "cover": "./music/covers/alex_g_race.jpg",
     "genre": "Lo-Fi Indie / Slacker Rock",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2010%20-%20Race/04%20-%20Gnaw.mp3",
+    "audioSrc": "./music/tracks/alex-g-race-04.mp3",
     "albumId": "album-alex-g-race",
     "trackNumber": 4,
     "hasLocalAudio": true
@@ -5875,7 +5875,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 104,
     "cover": "./music/covers/alex_g_race.jpg",
     "genre": "Lo-Fi Indie / Slacker Rock",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2010%20-%20Race/05%20-%20Trash.mp3",
+    "audioSrc": "./music/tracks/alex-g-race-05.mp3",
     "albumId": "album-alex-g-race",
     "trackNumber": 5,
     "hasLocalAudio": true
@@ -5890,7 +5890,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 147,
     "cover": "./music/covers/alex_g_race.jpg",
     "genre": "Lo-Fi Indie / Slacker Rock",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2010%20-%20Race/06%20-%20House.mp3",
+    "audioSrc": "./music/tracks/alex-g-race-06.mp3",
     "albumId": "album-alex-g-race",
     "trackNumber": 6,
     "hasLocalAudio": true
@@ -5905,7 +5905,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 156,
     "cover": "./music/covers/alex_g_race.jpg",
     "genre": "Lo-Fi Indie / Slacker Rock",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2010%20-%20Race/07%20-%20Crab.mp3",
+    "audioSrc": "./music/tracks/alex-g-race-07.mp3",
     "albumId": "album-alex-g-race",
     "trackNumber": 7,
     "hasLocalAudio": true
@@ -5920,7 +5920,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 82,
     "cover": "./music/covers/alex_g_race.jpg",
     "genre": "Lo-Fi Indie / Slacker Rock",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2010%20-%20Race/08%20-%20Go%20Away.mp3",
+    "audioSrc": "./music/tracks/alex-g-race-08.mp3",
     "albumId": "album-alex-g-race",
     "trackNumber": 8,
     "hasLocalAudio": true
@@ -5935,7 +5935,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 133,
     "cover": "./music/covers/alex_g_race.jpg",
     "genre": "Lo-Fi Indie / Slacker Rock",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2010%20-%20Race/09%20-%20Let%20It%20Go.mp3",
+    "audioSrc": "./music/tracks/alex-g-race-09.mp3",
     "albumId": "album-alex-g-race",
     "trackNumber": 9,
     "hasLocalAudio": true
@@ -5950,7 +5950,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 161,
     "cover": "./music/covers/alex_g_race.jpg",
     "genre": "Lo-Fi Indie / Slacker Rock",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2010%20-%20Race/10%20-%20Things%20to%20Do.mp3",
+    "audioSrc": "./music/tracks/alex-g-race-10.mp3",
     "albumId": "album-alex-g-race",
     "trackNumber": 10,
     "hasLocalAudio": true
@@ -5965,7 +5965,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 100,
     "cover": "./music/covers/alex_g_race.jpg",
     "genre": "Lo-Fi Indie / Slacker Rock",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2010%20-%20Race/11%20-%20Time_Space.mp3",
+    "audioSrc": "./music/tracks/alex-g-race-11.mp3",
     "albumId": "album-alex-g-race",
     "trackNumber": 11,
     "hasLocalAudio": true
@@ -5980,7 +5980,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 88,
     "cover": "./music/covers/alex_g_race.jpg",
     "genre": "Lo-Fi Indie / Slacker Rock",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2010%20-%20Race/12%20-%20Cross%20Country.mp3",
+    "audioSrc": "./music/tracks/alex-g-race-12.mp3",
     "albumId": "album-alex-g-race",
     "trackNumber": 12,
     "hasLocalAudio": true
@@ -5995,7 +5995,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 214,
     "cover": "./music/covers/alex_g_race.jpg",
     "genre": "Lo-Fi Indie / Slacker Rock",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2010%20-%20Race/13%20-%20Race.mp3",
+    "audioSrc": "./music/tracks/alex-g-race-13.mp3",
     "albumId": "album-alex-g-race",
     "trackNumber": 13,
     "hasLocalAudio": true
@@ -6010,7 +6010,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 163,
     "cover": "./music/covers/alex_g_rules.jpg",
     "genre": "Lo-Fi Indie / Indie Folk",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2012%20-%20Rules/01%20-%20Water.mp3",
+    "audioSrc": "./music/tracks/alex-g-rules-01.mp3",
     "albumId": "album-alex-g-rules",
     "trackNumber": 1,
     "hasLocalAudio": true
@@ -6025,7 +6025,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 133,
     "cover": "./music/covers/alex_g_rules.jpg",
     "genre": "Lo-Fi Indie / Indie Folk",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2012%20-%20Rules/02%20-%20Come%20Back.mp3",
+    "audioSrc": "./music/tracks/alex-g-rules-02.mp3",
     "albumId": "album-alex-g-rules",
     "trackNumber": 2,
     "hasLocalAudio": true
@@ -6040,7 +6040,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 128,
     "cover": "./music/covers/alex_g_rules.jpg",
     "genre": "Lo-Fi Indie / Indie Folk",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2012%20-%20Rules/03%20-%20Fighting.mp3",
+    "audioSrc": "./music/tracks/alex-g-rules-03.mp3",
     "albumId": "album-alex-g-rules",
     "trackNumber": 3,
     "hasLocalAudio": true
@@ -6055,7 +6055,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 120,
     "cover": "./music/covers/alex_g_rules.jpg",
     "genre": "Lo-Fi Indie / Indie Folk",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2012%20-%20Rules/04%20-%20Wicked%20Boy.mp3",
+    "audioSrc": "./music/tracks/alex-g-rules-04.mp3",
     "albumId": "album-alex-g-rules",
     "trackNumber": 4,
     "hasLocalAudio": true
@@ -6070,7 +6070,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 147,
     "cover": "./music/covers/alex_g_rules.jpg",
     "genre": "Lo-Fi Indie / Indie Folk",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2012%20-%20Rules/05%20-%20Candy.mp3",
+    "audioSrc": "./music/tracks/alex-g-rules-05.mp3",
     "albumId": "album-alex-g-rules",
     "trackNumber": 5,
     "hasLocalAudio": true
@@ -6085,7 +6085,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 151,
     "cover": "./music/covers/alex_g_rules.jpg",
     "genre": "Lo-Fi Indie / Indie Folk",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2012%20-%20Rules/06%20-%20Mis.mp3",
+    "audioSrc": "./music/tracks/alex-g-rules-06.mp3",
     "albumId": "album-alex-g-rules",
     "trackNumber": 6,
     "hasLocalAudio": true
@@ -6100,7 +6100,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 146,
     "cover": "./music/covers/alex_g_rules.jpg",
     "genre": "Lo-Fi Indie / Indie Folk",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2012%20-%20Rules/07%20-%20Master.mp3",
+    "audioSrc": "./music/tracks/alex-g-rules-07.mp3",
     "albumId": "album-alex-g-rules",
     "trackNumber": 7,
     "hasLocalAudio": true
@@ -6115,7 +6115,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 96,
     "cover": "./music/covers/alex_g_rules.jpg",
     "genre": "Lo-Fi Indie / Indie Folk",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2012%20-%20Rules/08%20-%20New.mp3",
+    "audioSrc": "./music/tracks/alex-g-rules-08.mp3",
     "albumId": "album-alex-g-rules",
     "trackNumber": 8,
     "hasLocalAudio": true
@@ -6130,7 +6130,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 108,
     "cover": "./music/covers/alex_g_rules.jpg",
     "genre": "Lo-Fi Indie / Indie Folk",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2012%20-%20Rules/09%20-%20Know%20Now.mp3",
+    "audioSrc": "./music/tracks/alex-g-rules-09.mp3",
     "albumId": "album-alex-g-rules",
     "trackNumber": 9,
     "hasLocalAudio": true
@@ -6145,7 +6145,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 125,
     "cover": "./music/covers/alex_g_rules.jpg",
     "genre": "Lo-Fi Indie / Indie Folk",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2012%20-%20Rules/10%20-%20Rules.mp3",
+    "audioSrc": "./music/tracks/alex-g-rules-10.mp3",
     "albumId": "album-alex-g-rules",
     "trackNumber": 10,
     "hasLocalAudio": true
@@ -6160,7 +6160,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 157,
     "cover": "./music/covers/alex_g_rules.jpg",
     "genre": "Lo-Fi Indie / Indie Folk",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2012%20-%20Rules/11%20-%20Message.mp3",
+    "audioSrc": "./music/tracks/alex-g-rules-11.mp3",
     "albumId": "album-alex-g-rules",
     "trackNumber": 11,
     "hasLocalAudio": true
@@ -6175,7 +6175,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 157,
     "cover": "./music/covers/alex_g_rules.jpg",
     "genre": "Lo-Fi Indie / Indie Folk",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2012%20-%20Rules/12%20-%20Sandy.mp3",
+    "audioSrc": "./music/tracks/alex-g-rules-12.mp3",
     "albumId": "album-alex-g-rules",
     "trackNumber": 12,
     "hasLocalAudio": true
@@ -6190,7 +6190,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 77,
     "cover": "./music/covers/alex_g_rules.jpg",
     "genre": "Lo-Fi Indie / Indie Folk",
-    "audioSrc": "https://archive.org/download/full-discography-alex-g/Alex%20G/2012%20-%20Rules/13%20-%20Good.mp3",
+    "audioSrc": "./music/tracks/alex-g-rules-13.mp3",
     "albumId": "album-alex-g-rules",
     "trackNumber": 13,
     "hasLocalAudio": true
@@ -6205,7 +6205,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 272,
     "cover": "./music/covers/arctic_monkeys_am.jpg",
     "genre": "Indie Rock / Desert Rock",
-    "audioSrc": "https://archive.org/download/01-do-i-wanna-know/AM%20-%20Arctic%20Monkeys/01%20-%20Do%20I%20Wanna%20Know.mp3",
+    "audioSrc": "./music/tracks/arctic-monkeys-am-01.mp3",
     "albumId": "album-arctic-monkeys-am",
     "trackNumber": 1,
     "hasLocalAudio": true
@@ -6220,7 +6220,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 201,
     "cover": "./music/covers/arctic_monkeys_am.jpg",
     "genre": "Indie Rock / Desert Rock",
-    "audioSrc": "https://archive.org/download/01-do-i-wanna-know/AM%20-%20Arctic%20Monkeys/02%20-%20R%20U%20Mine.mp3",
+    "audioSrc": "./music/tracks/arctic-monkeys-am-02.mp3",
     "albumId": "album-arctic-monkeys-am",
     "trackNumber": 2,
     "hasLocalAudio": true
@@ -6235,7 +6235,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 206,
     "cover": "./music/covers/arctic_monkeys_am.jpg",
     "genre": "Indie Rock / Desert Rock",
-    "audioSrc": "https://archive.org/download/01-do-i-wanna-know/AM%20-%20Arctic%20Monkeys/03%20-%20One%20For%20The%20Road.mp3",
+    "audioSrc": "./music/tracks/arctic-monkeys-am-03.mp3",
     "albumId": "album-arctic-monkeys-am",
     "trackNumber": 3,
     "hasLocalAudio": true
@@ -6250,7 +6250,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 207,
     "cover": "./music/covers/arctic_monkeys_am.jpg",
     "genre": "Indie Rock / Desert Rock",
-    "audioSrc": "https://archive.org/download/01-do-i-wanna-know/AM%20-%20Arctic%20Monkeys/04%20-%20Arabella.mp3",
+    "audioSrc": "./music/tracks/arctic-monkeys-am-04.mp3",
     "albumId": "album-arctic-monkeys-am",
     "trackNumber": 4,
     "hasLocalAudio": true
@@ -6265,7 +6265,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 185,
     "cover": "./music/covers/arctic_monkeys_am.jpg",
     "genre": "Indie Rock / Desert Rock",
-    "audioSrc": "https://archive.org/download/01-do-i-wanna-know/AM%20-%20Arctic%20Monkeys/05%20-%20I%20Want%20It%20All.mp3",
+    "audioSrc": "./music/tracks/arctic-monkeys-am-05.mp3",
     "albumId": "album-arctic-monkeys-am",
     "trackNumber": 5,
     "hasLocalAudio": true
@@ -6280,7 +6280,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 243,
     "cover": "./music/covers/arctic_monkeys_am.jpg",
     "genre": "Indie Rock / Desert Rock",
-    "audioSrc": "https://archive.org/download/01-do-i-wanna-know/AM%20-%20Arctic%20Monkeys/06%20-%20No%201%20Party%20Anthem.mp3",
+    "audioSrc": "./music/tracks/arctic-monkeys-am-06.mp3",
     "albumId": "album-arctic-monkeys-am",
     "trackNumber": 6,
     "hasLocalAudio": true
@@ -6295,7 +6295,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 215,
     "cover": "./music/covers/arctic_monkeys_am.jpg",
     "genre": "Indie Rock / Desert Rock",
-    "audioSrc": "https://archive.org/download/01-do-i-wanna-know/AM%20-%20Arctic%20Monkeys/07%20-%20Mad%20Sounds.mp3",
+    "audioSrc": "./music/tracks/arctic-monkeys-am-07.mp3",
     "albumId": "album-arctic-monkeys-am",
     "trackNumber": 7,
     "hasLocalAudio": true
@@ -6310,7 +6310,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 181,
     "cover": "./music/covers/arctic_monkeys_am.jpg",
     "genre": "Indie Rock / Desert Rock",
-    "audioSrc": "https://archive.org/download/01-do-i-wanna-know/AM%20-%20Arctic%20Monkeys/08%20-%20Fireside.mp3",
+    "audioSrc": "./music/tracks/arctic-monkeys-am-08.mp3",
     "albumId": "album-arctic-monkeys-am",
     "trackNumber": 8,
     "hasLocalAudio": true
@@ -6325,7 +6325,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 161,
     "cover": "./music/covers/arctic_monkeys_am.jpg",
     "genre": "Indie Rock / Desert Rock",
-    "audioSrc": "https://archive.org/download/01-do-i-wanna-know/AM%20-%20Arctic%20Monkeys/09%20-%20Why'd%20You%20Only%20Call%20Me%20When%20You're%20High.mp3",
+    "audioSrc": "./music/tracks/arctic-monkeys-am-09.mp3",
     "albumId": "album-arctic-monkeys-am",
     "trackNumber": 9,
     "hasLocalAudio": true
@@ -6340,7 +6340,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 193,
     "cover": "./music/covers/arctic_monkeys_am.jpg",
     "genre": "Indie Rock / Desert Rock",
-    "audioSrc": "https://archive.org/download/01-do-i-wanna-know/AM%20-%20Arctic%20Monkeys/10%20-%20Snap%20Out%20Of%20It.mp3",
+    "audioSrc": "./music/tracks/arctic-monkeys-am-10.mp3",
     "albumId": "album-arctic-monkeys-am",
     "trackNumber": 10,
     "hasLocalAudio": true
@@ -6355,7 +6355,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 257,
     "cover": "./music/covers/arctic_monkeys_am.jpg",
     "genre": "Indie Rock / Desert Rock",
-    "audioSrc": "https://archive.org/download/01-do-i-wanna-know/AM%20-%20Arctic%20Monkeys/11%20-%20Knee%20Socks.mp3",
+    "audioSrc": "./music/tracks/arctic-monkeys-am-11.mp3",
     "albumId": "album-arctic-monkeys-am",
     "trackNumber": 11,
     "hasLocalAudio": true
@@ -6370,7 +6370,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 184,
     "cover": "./music/covers/arctic_monkeys_am.jpg",
     "genre": "Indie Rock / Desert Rock",
-    "audioSrc": "https://archive.org/download/01-do-i-wanna-know/AM%20-%20Arctic%20Monkeys/12%20-%20I%20Wanna%20Be%20Yours.mp3",
+    "audioSrc": "./music/tracks/arctic-monkeys-am-12.mp3",
     "albumId": "album-arctic-monkeys-am",
     "trackNumber": 12,
     "hasLocalAudio": true
@@ -6385,7 +6385,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 129,
     "cover": "./music/covers/j_cole_2014_forest_hills_drive.jpg",
     "genre": "Hip Hop / Conscious Rap",
-    "audioSrc": "https://archive.org/download/2014-forest-hills-drive-24bit-flac-10-year-anniversary-edition_1/01%20Intro.mp3",
+    "audioSrc": "./music/tracks/j-cole-fhd-01.mp3",
     "albumId": "album-j-cole-fhd",
     "trackNumber": 1,
     "hasLocalAudio": true
@@ -6400,7 +6400,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 242,
     "cover": "./music/covers/j_cole_2014_forest_hills_drive.jpg",
     "genre": "Hip Hop / Conscious Rap",
-    "audioSrc": "https://archive.org/download/2014-forest-hills-drive-24bit-flac-10-year-anniversary-edition_1/02%20January%2028th.mp3",
+    "audioSrc": "./music/tracks/j-cole-fhd-02.mp3",
     "albumId": "album-j-cole-fhd",
     "trackNumber": 2,
     "hasLocalAudio": true
@@ -6415,7 +6415,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 239,
     "cover": "./music/covers/j_cole_2014_forest_hills_drive.jpg",
     "genre": "Hip Hop / Conscious Rap",
-    "audioSrc": "https://archive.org/download/2014-forest-hills-drive-24bit-flac-10-year-anniversary-edition_1/03%20Wet%20Dreamz.mp3",
+    "audioSrc": "./music/tracks/j-cole-fhd-03.mp3",
     "albumId": "album-j-cole-fhd",
     "trackNumber": 3,
     "hasLocalAudio": true
@@ -6430,7 +6430,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 264,
     "cover": "./music/covers/j_cole_2014_forest_hills_drive.jpg",
     "genre": "Hip Hop / Conscious Rap",
-    "audioSrc": "https://archive.org/download/2014-forest-hills-drive-24bit-flac-10-year-anniversary-edition_1/04%2003%E2%80%99%20Adolescence.mp3",
+    "audioSrc": "./music/tracks/j-cole-fhd-04.mp3",
     "albumId": "album-j-cole-fhd",
     "trackNumber": 4,
     "hasLocalAudio": true
@@ -6445,7 +6445,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 269,
     "cover": "./music/covers/j_cole_2014_forest_hills_drive.jpg",
     "genre": "Hip Hop / Conscious Rap",
-    "audioSrc": "https://archive.org/download/2014-forest-hills-drive-24bit-flac-10-year-anniversary-edition_1/05%20A%20Tale%20Of%202%20Citiez.mp3",
+    "audioSrc": "./music/tracks/j-cole-fhd-05.mp3",
     "albumId": "album-j-cole-fhd",
     "trackNumber": 5,
     "hasLocalAudio": true
@@ -6460,7 +6460,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 288,
     "cover": "./music/covers/j_cole_2014_forest_hills_drive.jpg",
     "genre": "Hip Hop / Conscious Rap",
-    "audioSrc": "https://archive.org/download/2014-forest-hills-drive-24bit-flac-10-year-anniversary-edition_1/06%20Fire%20Squad.mp3",
+    "audioSrc": "./music/tracks/j-cole-fhd-06.mp3",
     "albumId": "album-j-cole-fhd",
     "trackNumber": 6,
     "hasLocalAudio": true
@@ -6475,7 +6475,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 257,
     "cover": "./music/covers/j_cole_2014_forest_hills_drive.jpg",
     "genre": "Hip Hop / Conscious Rap",
-    "audioSrc": "https://archive.org/download/2014-forest-hills-drive-24bit-flac-10-year-anniversary-edition_1/07%20St.%20Tropez.mp3",
+    "audioSrc": "./music/tracks/j-cole-fhd-07.mp3",
     "albumId": "album-j-cole-fhd",
     "trackNumber": 7,
     "hasLocalAudio": true
@@ -6490,7 +6490,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 301,
     "cover": "./music/covers/j_cole_2014_forest_hills_drive.jpg",
     "genre": "Hip Hop / Conscious Rap",
-    "audioSrc": "https://archive.org/download/2014-forest-hills-drive-24bit-flac-10-year-anniversary-edition_1/08%20G.O.M.D.mp3",
+    "audioSrc": "./music/tracks/j-cole-fhd-08.mp3",
     "albumId": "album-j-cole-fhd",
     "trackNumber": 8,
     "hasLocalAudio": true
@@ -6505,7 +6505,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 292,
     "cover": "./music/covers/j_cole_2014_forest_hills_drive.jpg",
     "genre": "Hip Hop / Conscious Rap",
-    "audioSrc": "https://archive.org/download/2014-forest-hills-drive-24bit-flac-10-year-anniversary-edition_1/09%20No%20Role%20Modelz.mp3",
+    "audioSrc": "./music/tracks/j-cole-fhd-09.mp3",
     "albumId": "album-j-cole-fhd",
     "trackNumber": 9,
     "hasLocalAudio": true
@@ -6520,7 +6520,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 219,
     "cover": "./music/covers/j_cole_2014_forest_hills_drive.jpg",
     "genre": "Hip Hop / Conscious Rap",
-    "audioSrc": "https://archive.org/download/2014-forest-hills-drive-24bit-flac-10-year-anniversary-edition_1/10%20Hello.mp3",
+    "audioSrc": "./music/tracks/j-cole-fhd-10.mp3",
     "albumId": "album-j-cole-fhd",
     "trackNumber": 10,
     "hasLocalAudio": true
@@ -6535,7 +6535,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 293,
     "cover": "./music/covers/j_cole_2014_forest_hills_drive.jpg",
     "genre": "Hip Hop / Conscious Rap",
-    "audioSrc": "https://archive.org/download/2014-forest-hills-drive-24bit-flac-10-year-anniversary-edition_1/11%20Apparently.mp3",
+    "audioSrc": "./music/tracks/j-cole-fhd-11.mp3",
     "albumId": "album-j-cole-fhd",
     "trackNumber": 11,
     "hasLocalAudio": true
@@ -6550,7 +6550,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 211,
     "cover": "./music/covers/j_cole_2014_forest_hills_drive.jpg",
     "genre": "Hip Hop / Conscious Rap",
-    "audioSrc": "https://archive.org/download/2014-forest-hills-drive-24bit-flac-10-year-anniversary-edition_1/12%20Love%20Yourz.mp3",
+    "audioSrc": "./music/tracks/j-cole-fhd-12.mp3",
     "albumId": "album-j-cole-fhd",
     "trackNumber": 12,
     "hasLocalAudio": true
@@ -6565,7 +6565,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 875,
     "cover": "./music/covers/j_cole_2014_forest_hills_drive.jpg",
     "genre": "Hip Hop / Conscious Rap",
-    "audioSrc": "https://archive.org/download/2014-forest-hills-drive-24bit-flac-10-year-anniversary-edition_1/13%20Note%20To%20Self.mp3",
+    "audioSrc": "./music/tracks/j-cole-fhd-13.mp3",
     "albumId": "album-j-cole-fhd",
     "trackNumber": 13,
     "hasLocalAudio": true
@@ -6580,7 +6580,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 284,
     "cover": "./music/covers/radiohead_ok_computer.jpg",
     "genre": "Alternative Rock / Art Rock",
-    "audioSrc": "https://archive.org/download/radiohead-ok-computer-oknotok-1997-2017-remastered/01%20Airbag%20(Remastered).mp3",
+    "audioSrc": "./music/tracks/radiohead-ok-01.mp3",
     "albumId": "album-radiohead-ok-computer",
     "trackNumber": 1,
     "hasLocalAudio": true
@@ -6595,7 +6595,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 383,
     "cover": "./music/covers/radiohead_ok_computer.jpg",
     "genre": "Alternative Rock / Art Rock",
-    "audioSrc": "https://archive.org/download/radiohead-ok-computer-oknotok-1997-2017-remastered/02%20Paranoid%20Android%20(Remastered).mp3",
+    "audioSrc": "./music/tracks/radiohead-ok-02.mp3",
     "albumId": "album-radiohead-ok-computer",
     "trackNumber": 2,
     "hasLocalAudio": true
@@ -6610,7 +6610,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 267,
     "cover": "./music/covers/radiohead_ok_computer.jpg",
     "genre": "Alternative Rock / Art Rock",
-    "audioSrc": "https://archive.org/download/radiohead-ok-computer-oknotok-1997-2017-remastered/03%20Subterranean%20Homesick%20Alien%20(Re.mp3",
+    "audioSrc": "./music/tracks/radiohead-ok-03.mp3",
     "albumId": "album-radiohead-ok-computer",
     "trackNumber": 3,
     "hasLocalAudio": true
@@ -6625,7 +6625,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 264,
     "cover": "./music/covers/radiohead_ok_computer.jpg",
     "genre": "Alternative Rock / Art Rock",
-    "audioSrc": "https://archive.org/download/radiohead-ok-computer-oknotok-1997-2017-remastered/04%20Exit%20Music%20(For%20a%20Film)%20(Remast.mp3",
+    "audioSrc": "./music/tracks/radiohead-ok-04.mp3",
     "albumId": "album-radiohead-ok-computer",
     "trackNumber": 4,
     "hasLocalAudio": true
@@ -6640,7 +6640,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 299,
     "cover": "./music/covers/radiohead_ok_computer.jpg",
     "genre": "Alternative Rock / Art Rock",
-    "audioSrc": "https://archive.org/download/radiohead-ok-computer-oknotok-1997-2017-remastered/05%20Let%20Down%20(Remastered).mp3",
+    "audioSrc": "./music/tracks/radiohead-ok-05.mp3",
     "albumId": "album-radiohead-ok-computer",
     "trackNumber": 5,
     "hasLocalAudio": true
@@ -6655,7 +6655,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 261,
     "cover": "./music/covers/radiohead_ok_computer.jpg",
     "genre": "Alternative Rock / Art Rock",
-    "audioSrc": "https://archive.org/download/radiohead-ok-computer-oknotok-1997-2017-remastered/06%20Karma%20Police%20(Remastered).mp3",
+    "audioSrc": "./music/tracks/radiohead-ok-06.mp3",
     "albumId": "album-radiohead-ok-computer",
     "trackNumber": 6,
     "hasLocalAudio": true
@@ -6670,7 +6670,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 117,
     "cover": "./music/covers/radiohead_ok_computer.jpg",
     "genre": "Alternative Rock / Art Rock",
-    "audioSrc": "https://archive.org/download/radiohead-ok-computer-oknotok-1997-2017-remastered/07%20Fitter%20Happier%20(Remastered).mp3",
+    "audioSrc": "./music/tracks/radiohead-ok-07.mp3",
     "albumId": "album-radiohead-ok-computer",
     "trackNumber": 7,
     "hasLocalAudio": true
@@ -6685,7 +6685,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 230,
     "cover": "./music/covers/radiohead_ok_computer.jpg",
     "genre": "Alternative Rock / Art Rock",
-    "audioSrc": "https://archive.org/download/radiohead-ok-computer-oknotok-1997-2017-remastered/08%20Electioneering%20(Remastered).mp3",
+    "audioSrc": "./music/tracks/radiohead-ok-08.mp3",
     "albumId": "album-radiohead-ok-computer",
     "trackNumber": 8,
     "hasLocalAudio": true
@@ -6700,7 +6700,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 285,
     "cover": "./music/covers/radiohead_ok_computer.jpg",
     "genre": "Alternative Rock / Art Rock",
-    "audioSrc": "https://archive.org/download/radiohead-ok-computer-oknotok-1997-2017-remastered/09%20Climbing%20the%20Walls%20(Remastered).mp3",
+    "audioSrc": "./music/tracks/radiohead-ok-09.mp3",
     "albumId": "album-radiohead-ok-computer",
     "trackNumber": 9,
     "hasLocalAudio": true
@@ -6715,7 +6715,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 228,
     "cover": "./music/covers/radiohead_ok_computer.jpg",
     "genre": "Alternative Rock / Art Rock",
-    "audioSrc": "https://archive.org/download/radiohead-ok-computer-oknotok-1997-2017-remastered/10%20No%20Surprises%20(Remastered).mp3",
+    "audioSrc": "./music/tracks/radiohead-ok-10.mp3",
     "albumId": "album-radiohead-ok-computer",
     "trackNumber": 10,
     "hasLocalAudio": true
@@ -6730,7 +6730,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 259,
     "cover": "./music/covers/radiohead_ok_computer.jpg",
     "genre": "Alternative Rock / Art Rock",
-    "audioSrc": "https://archive.org/download/radiohead-ok-computer-oknotok-1997-2017-remastered/11%20Lucky%20(Remastered).mp3",
+    "audioSrc": "./music/tracks/radiohead-ok-11.mp3",
     "albumId": "album-radiohead-ok-computer",
     "trackNumber": 11,
     "hasLocalAudio": true
@@ -6745,7 +6745,7 @@ export const REAL_MUSIC_CATALOG: MusicTrack[] = [
     "durationSec": 324,
     "cover": "./music/covers/radiohead_ok_computer.jpg",
     "genre": "Alternative Rock / Art Rock",
-    "audioSrc": "https://archive.org/download/radiohead-ok-computer-oknotok-1997-2017-remastered/12%20The%20Tourist%20(Remastered).mp3",
+    "audioSrc": "./music/tracks/radiohead-ok-12.mp3",
     "albumId": "album-radiohead-ok-computer",
     "trackNumber": 12,
     "hasLocalAudio": true
