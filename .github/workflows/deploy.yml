@@ -34,8 +34,14 @@ jobs:
         uses: actions/configure-pages@v5
         continue-on-error: true
 
+      - name: Install ffmpeg for MP3 bundling
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
       - name: Build static site
         run: npm run build
+
+      - name: Bundle downloaded MP3s into static dist
+        run: node scripts/bundle_static_mp3s.mjs
 
       - name: Ensure .nojekyll exists
         run: touch ./dist/.nojekyll

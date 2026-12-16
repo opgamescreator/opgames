@@ -46,9 +46,6 @@ export const MusicView: React.FC<MusicViewProps> = ({ activeTheme }) => {
     isShuffle,
     isLoop,
     audioError,
-    streamMode,
-    activeStreamSource,
-    setStreamMode,
     allTracks,
     customTracks,
     likedTrackIds,
@@ -400,14 +397,10 @@ export const MusicView: React.FC<MusicViewProps> = ({ activeTheme }) => {
                     {currentTrack.artist}
                   </p>
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold flex items-center gap-1 border ${
-                      activeStreamSource === 'apple'
-                        ? 'bg-amber-500/20 text-amber-300 border-amber-500/30'
-                        : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
-                    }`}
+                    className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold flex items-center gap-1 border bg-emerald-500/20 text-emerald-300 border-emerald-500/30"
                   >
-                    <span>{activeStreamSource === 'apple' ? '⚡' : '✓'}</span>
-                    {activeStreamSource === 'apple' ? '30s Preview Fallback' : 'Full MP3 Audio'}
+                    <span>✓</span>
+                    Downloaded Full MP3
                   </span>
                   <span className="px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/20 text-[10px] font-mono">
                     🎮 Plays in Background While Gaming
@@ -433,23 +426,6 @@ export const MusicView: React.FC<MusicViewProps> = ({ activeTheme }) => {
                   style={{ backgroundColor: playerMode === 'stream' ? accent : 'transparent' }}
                 >
                   Audio Player
-                </button>
-                <button
-                  onClick={() => {
-                    const nextMode = streamMode === 'apple' ? 'auto' : 'apple';
-                    setStreamMode(nextMode);
-                    if (currentTrack) {
-                      playTrack(currentTrack);
-                    }
-                  }}
-                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 border ${
-                    streamMode === 'apple'
-                      ? 'bg-sky-500/20 text-sky-300 border-sky-400/40'
-                      : 'text-slate-400 border-transparent hover:text-white'
-                  }`}
-                  title="Switch between Full Audio streams and 30s Apple Preview fallback"
-                >
-                  {streamMode === 'apple' ? '30s Preview Mode' : 'Full Audio'}
                 </button>
                 {currentTrack.spotifyId && (
                   <button
@@ -481,18 +457,6 @@ export const MusicView: React.FC<MusicViewProps> = ({ activeTheme }) => {
                   <span>{audioError}</span>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  {streamMode !== 'auto' && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setStreamMode('auto');
-                        if (currentTrack) playTrack(currentTrack);
-                      }}
-                      className="font-bold px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 hover:bg-emerald-500/30 cursor-pointer whitespace-nowrap"
-                    >
-                      Use Full Audio
-                    </button>
-                  )}
                   <button
                     type="button"
                     onClick={() => {

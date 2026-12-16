@@ -47,6 +47,19 @@ const MusicContext = createContext<MusicContextType | null>(null);
 const CUSTOM_MUSIC_KEY = 'owen_custom_music_list';
 const LIKED_MUSIC_KEY = 'owen_liked_music';
 const MUSIC_VOL_KEY = 'owen_music_volume';
+const CLOUD_MUSIC_ORIGIN = 'https://ais-pre-7ylqt33cxq7bzpzpildi3y-58002627990.us-east1.run.app';
+
+function isStaticHosting(): boolean {
+  if (typeof window === 'undefined') return false;
+  const host = window.location?.hostname || '';
+  return (
+    host.endsWith('github.io') ||
+    host.endsWith('pages.dev') ||
+    host.endsWith('netlify.app') ||
+    host.endsWith('vercel.app') ||
+    window.location?.protocol === 'file:'
+  );
+}
 
 export const MusicProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -211,6 +224,9 @@ export const MusicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
     const cleanFilename = src.split('/').pop()?.split('?')[0] || '';
     if (!cleanFilename) return null;
+    if (isStaticHosting()) {
+      return `${CLOUD_MUSIC_ORIGIN}/music/tracks/${encodeURIComponent(cleanFilename)}`;
+    }
     return `/api/music/tracks/${encodeURIComponent(cleanFilename)}`;
   }, []);
 
@@ -495,7 +511,7 @@ export const MusicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         ref={audioRef}
         playsInline
         loop={isLoop}
-        preload="none"
+        preload="metadata"
         onTimeUpdate={() => {
           if (audioRef.current) {
             setCurrentTime(audioRef.current.currentTime);
@@ -520,7 +536,11 @@ export const MusicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
           const attemptId = playAttemptRef.current;
           const altApiUrl = getAlternateLocalApiUrl(activeTrack);
-          if (altApiUrl && !audio.src.includes('/api/music/tracks/')) {
+          if (
+            altApiUrl &&
+            !audio.src.includes('/api/music/tracks/') &&
+            !audio.src.includes(CLOUD_MUSIC_ORIGIN)
+          ) {
             const retryRes = await attemptAudioUrl(altApiUrl, 'local', activeTrack, attemptId);
             if (playAttemptRef.current !== attemptId) return;
             if (retryRes === 'ok') return;
