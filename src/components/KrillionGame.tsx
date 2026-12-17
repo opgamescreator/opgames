@@ -1,50 +1,29 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import '../styles/krillion.css';
 import {
-  MEGA_MODE_MAP,
   PACK_META,
   PREVIEW_MS,
   ROUNDS_PER_DIVE,
   ROUND_SECONDS,
   SCORE_BANDS,
   TIER_CODE_MAP,
-  TIER_IDS,
   TIERS,
   MASCOT_CHARACTERS,
+  KrillionCCBank,
   KrillionGameSet,
-  KrillionMegaBank,
   KrillionModeId,
-  KrillionOfficialBank,
   KrillionPromptRound,
   KrillionRoundResult,
   KrillionTierId,
   bandForScore,
   buildKrillionShareText,
-  countPackedAnswers,
-  decodePackedAnswers,
   matchKrillionAnswer
 } from '../data/krillionTypes';
-import {
-  EXTRA_ARCHIVE_GAMES,
-  EXTRA_PACK_GAMES,
-  EXTRA_UNLIMITED_GAMES
-} from '../data/krillionExtraGames';
-import {
-  REAL_ARCHIVE_GAMES,
-  REAL_UNLIMITED_GAMES
-} from '../data/krillionRealGames';
-import {
-  REAL_ARCHIVE_GAMES_2,
-  REAL_UNLIMITED_GAMES_2
-} from '../data/krillionRealGames2';
-import { REAL_PACK_GAMES } from '../data/krillionRealPackGames';
-import { REAL_PACK_GAMES_2 } from '../data/krillionRealPackGames2';
-import { MORE_ARCHIVE_GAMES, MORE_UNLIMITED_GAMES } from '../data/krillionMoreRealGames';
-import { MORE_PACK_GAMES } from '../data/krillionMorePackGames';
 import { enrichRoundAnswers } from '../data/krillionNicheEnricher';
 import { KrillionDescentEngine } from '../utils/krillionEngine';
 import { krillionAudio } from '../utils/krillionAudio';
 import { resolveAssetUrl } from '../services/gamesStore';
+import { resolveKrillionApiUrl } from '../utils/proxyUrl';
 
 interface KrillionStats {
   gamesPlayed: number;
@@ -100,6 +79,48 @@ function loadStats(): KrillionStats {
   }
 }
 
+const CC_TIER_BY_INDEX: KrillionTierId[] = [
+  'plankton',
+  'tooclever',
+  'schooler',
+  'rare',
+  'deepcut',
+  'krillion'
+];
+
+interface CCPackDefinition {
+  slug: string;
+  name: string;
+  badge: string;
+  accent: string;
+  cats: string[];
+  mode: KrillionModeId;
+}
+
+const CC_PACKS: CCPackDefinition[] = [
+  { slug: 'movies', name: 'At the Movies', badge: '🎬', accent: '#ffd166', cats: ['film', 'books-film'], mode: 'movies' },
+  { slug: 'sports', name: 'Sports', badge: '🏟️', accent: '#ffb000', cats: ['sport', 'nfl', 'nba', 'soccer', 'basketball'], mode: 'sports' },
+  { slug: 'geography', name: 'Geography', badge: '🧭', accent: '#ff6b3d', cats: ['geography', 'countries'], mode: 'geography' },
+  { slug: 'countries', name: 'Countries', badge: '🌍', accent: '#38bdf8', cats: ['countries', 'geography'], mode: 'geography' },
+  { slug: 'history', name: 'History', badge: '🏛️', accent: '#d97706', cats: ['history'], mode: 'unlimited' },
+  { slug: 'science', name: 'Science', badge: '🔬', accent: '#22d3ee', cats: ['science'], mode: 'unlimited' },
+  { slug: 'space', name: 'Space', badge: '🚀', accent: '#818cf8', cats: ['space'], mode: 'unlimited' },
+  { slug: 'music', name: 'Music', badge: '🎵', accent: '#f472b6', cats: ['music'], mode: 'unlimited' },
+  { slug: 'animals', name: 'Animals', badge: '🦊', accent: '#4ade80', cats: ['animals', 'nature'], mode: 'unlimited' },
+  { slug: 'food', name: 'Food & Drink', badge: '🍜', accent: '#fb923c', cats: ['food'], mode: 'unlimited' },
+  { slug: 'words', name: 'Words & Language', badge: '✒️', accent: '#7d9cff', cats: ['words'], mode: 'lexicon' },
+  { slug: 'pokemon', name: 'PokéKrillion', badge: '⚡', accent: '#facc15', cats: ['pokemon'], mode: 'unlimited' },
+  { slug: 'minecraft', name: 'Minellion (Minecraft)', badge: '⛏️', accent: '#34d399', cats: ['minecraft'], mode: 'unlimited' },
+  { slug: 'basketball', name: 'Basketball', badge: '🏀', accent: '#f97316', cats: ['basketball', 'nba'], mode: 'sports' },
+  { slug: 'nba', name: 'Curryillion (NBA)', badge: '🏆', accent: '#ef4444', cats: ['nba', 'basketball'], mode: 'sports' },
+  { slug: 'nfl', name: 'NFL Gridiron', badge: '🏈', accent: '#a855f7', cats: ['nfl'], mode: 'sports' },
+  { slug: 'soccer', name: 'Footbillion (Soccer)', badge: '⚽', accent: '#10b981', cats: ['soccer'], mode: 'sports' },
+  { slug: 'college', name: 'Kegillion (College)', badge: '🎓', accent: '#e879f9', cats: ['college'], mode: 'unlimited' },
+  { slug: 'medicine', name: 'Medical Krillion', badge: '🩺', accent: '#fb7185', cats: ['medicine'], mode: 'unlimited' },
+  { slug: 'geometry-dash', name: 'GD Krillion', badge: '🟦', accent: '#4de3ff', cats: ['geometry-dash'], mode: 'unlimited' },
+  { slug: 'christmas', name: 'Holiday / Christmas', badge: '🎄', accent: '#f87171', cats: ['christmas'], mode: 'unlimited' }
+];
+
 type ModalScreen = 'none' | 'menu' | 'settings' | 'packs' | 'archive' | 'buddies' | 'faq' | 'library';
 type DivePhase = 'intro' | 'preview' | 'answering' | 'feedback' | 'done';
 
@@ -118,8 +139,8 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
   const engineRef = useRef<KrillionDescentEngine | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const [bank, setBank] = useState<KrillionOfficialBank | null>(null);
-  const [megaBank, setMegaBank] = useState<KrillionMegaBank | null>(null);
+  const [ccBank, setCcBank] = useState<KrillionCCBank | null>(null);
+  const [liveToday, setLiveToday] = useState<KrillionCCBank['today'] | null>(null);
   const [bankLoading, setBankLoading] = useState(true);
   const [prefs, setPrefs] = useState<KrillionPrefs>(loadPrefs);
   const [stats, setStats] = useState<KrillionStats>(loadStats);
@@ -135,7 +156,8 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
   const [previewLeft, setPreviewLeft] = useState(3);
   const [timeLeftMs, setTimeLeftMs] = useState(ROUND_SECONDS * 1000);
   const [inputVal, setInputVal] = useState('');
-  const [correction, setCorrection] = useState<{ from: string; to: string; tier: KrillionTierId; score: number; quip?: string } | null>(null);
+  const [isCheckingAnswer, setIsCheckingAnswer] = useState(false);
+  const [correction, setCorrection] = useState<{ from: string; to: string; tier: KrillionTierId; score: number; quip?: string; ccConfirm?: boolean } | null>(null);
   const [rejectMsg, setRejectMsg] = useState<string | null>(null);
   const [rejectShake, setRejectShake] = useState(false);
   const [plungeSettled, setPlungeSettled] = useState(false);
@@ -152,53 +174,45 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
   const [expandedLibKey, setExpandedLibKey] = useState<string | null>(null);
   const [archiveShowLimit, setArchiveShowLimit] = useState(24);
   const [unlimitedShowLimit, setUnlimitedShowLimit] = useState(24);
-  const [packShowLimit, setPackShowLimit] = useState<Record<string, number>>({});
 
   const roundResolvedRef = useRef(false);
+  const checkingRef = useRef(false);
   const roundIdxRef = useRef(0);
   const resultsRef = useRef<KrillionRoundResult[]>([]);
   const scoreRef = useRef(0);
   const inputValRef = useRef('');
+  const seenCcIdsRef = useRef<string[]>([]);
 
   roundIdxRef.current = roundIdx;
   resultsRef.current = results;
   scoreRef.current = totalScore;
   inputValRef.current = inputVal;
 
-  // Load official + 5,264+ mega Krillion banks cleanly (chunked import bypasses any stale browser cache on mega-bank.json)
+  // Load complete krillion.cc bank + refresh live daily dive from krillion.cc
   useEffect(() => {
     let cancelled = false;
 
-    const loadOfficial = fetch(resolveAssetUrl('krillion/official-bank.json'))
+    const loadCcBank = fetch(resolveAssetUrl('krillion/cc-bank.json'))
       .then(r => (r.ok ? r.json() : null))
-      .then((data: KrillionOfficialBank | null) => {
-        if (!cancelled && data) {
-          setBank(data);
+      .then((data: KrillionCCBank | null) => {
+        if (!cancelled && data && Array.isArray(data.prompts)) {
+          setCcBank(data);
         }
       })
       .catch(() => {});
 
-    const loadMega = import('../data/krillionMegaBank.json')
-      .then(mod => (mod?.default || mod) as KrillionMegaBank)
-      .catch(() => null)
-      .then(async (data: KrillionMegaBank | null) => {
-        if (data && Array.isArray(data.prompts) && data.prompts.length > 0) {
-          return data;
-        }
-        try {
-          const res = await fetch(resolveAssetUrl('krillion/mega-bank.json?v=6006'), { cache: 'no-store' });
-          if (res.ok) return (await res.json()) as KrillionMegaBank;
-        } catch {}
-        return null;
-      })
-      .then((data: KrillionMegaBank | null) => {
+    const loadLiveDaily = fetch(resolveKrillionApiUrl('/api/krillion/deal?mode=daily'), {
+      signal: AbortSignal.timeout(5000)
+    })
+      .then(r => (r.ok ? r.json() : null))
+      .then((data: KrillionCCBank['today'] | null) => {
         if (!cancelled && data && Array.isArray(data.prompts) && data.prompts.length > 0) {
-          setMegaBank(data);
+          setLiveToday(data);
         }
       })
       .catch(() => {});
 
-    Promise.allSettled([loadOfficial, loadMega]).finally(() => {
+    Promise.allSettled([loadCcBank, loadLiveDaily]).finally(() => {
       if (!cancelled) setBankLoading(false);
     });
 
@@ -207,159 +221,137 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
     };
   }, []);
 
-  // Build unified catalog of all playable 7-round games
+  const catToMode = useCallback((cat: string, source?: string): KrillionModeId => {
+    const c = (cat || '').toLowerCase();
+    const s = (source || '').toLowerCase();
+    if (c === 'film' || c === 'books-film' || s.includes('movies')) return 'movies';
+    if (['sport', 'nfl', 'nba', 'soccer', 'basketball'].includes(c) || s.includes('sports') || s.includes('nfl') || s.includes('nba') || s.includes('soccer') || s.includes('basketball')) return 'sports';
+    if (c === 'geography' || c === 'countries' || s.includes('geography') || s.includes('countries')) return 'geography';
+    if (c === 'words' || s.includes('words')) return 'lexicon';
+    return 'unlimited';
+  }, []);
+
+  // Lookup map of krillion.cc prompts by id for attaching stored answers to live daily deals
+  const ccPromptById = useMemo(() => {
+    const map = new Map<string, KrillionCCBank['prompts'][number]>();
+    if (ccBank?.prompts) {
+      for (const p of ccBank.prompts) map.set(p.id, p);
+    }
+    return map;
+  }, [ccBank]);
+
+  // Build unified catalog of playable 7-round games exclusively from krillion.cc data
   const allGames = useMemo<KrillionGameSet[]>(() => {
     const list: KrillionGameSet[] = [];
-    const enrichGames = (games: KrillionGameSet[]): KrillionGameSet[] =>
-      games.map(g => ({
-        ...g,
-        rounds: g.rounds.map(r => ({
-          ...r,
-          a: enrichRoundAnswers(r.text, r.a)
-        }))
-      }));
+    if (!ccBank) return list;
 
-    if (bank?.today) {
-      list.push({
-        id: `daily-${bank.today.dayNumber}`,
-        mode: 'daily',
-        gameNumber: bank.today.dayNumber,
-        title: `Dive #${bank.today.dayNumber}`,
-        date: bank.today.date,
-        rounds: bank.today.rounds.map((r, i) => ({
-          id: `p${i + 1}`,
-          text: r.text,
-          note: r.note,
-          a: enrichRoundAnswers(r.text, r.a)
-        }))
-      });
-    }
-    if (bank?.unlimited) {
-      bank.unlimited.forEach(g =>
-        list.push({
-          id: `unlimited-${g.game}`,
-          mode: 'unlimited',
-          gameNumber: g.game,
-          title: `Unlimited #${g.game}`,
-          rounds: g.rounds.map((r, i) => ({ id: `r${i + 1}`, text: r.text, note: r.note, a: enrichRoundAnswers(r.text, r.a) }))
-        })
-      );
-    }
-    list.push(...enrichGames(EXTRA_UNLIMITED_GAMES));
-    list.push(...enrichGames(REAL_UNLIMITED_GAMES));
-    list.push(...enrichGames(REAL_UNLIMITED_GAMES_2));
-    list.push(...enrichGames(MORE_UNLIMITED_GAMES));
-    list.push(...enrichGames(MORE_ARCHIVE_GAMES));
-    list.push(...enrichGames(EXTRA_ARCHIVE_GAMES));
-    list.push(...enrichGames(REAL_ARCHIVE_GAMES));
-    list.push(...enrichGames(REAL_ARCHIVE_GAMES_2));
-    if (bank?.movies) {
-      bank.movies.forEach(g =>
-        list.push({
-          id: `movies-${g.game}`,
-          mode: 'movies',
-          gameNumber: g.game,
-          title: `At the Movies #${g.game}`,
-          rounds: g.rounds.map((r, i) => ({ id: `r${i + 1}`, text: r.text, note: r.note, a: enrichRoundAnswers(r.text, r.a) }))
-        })
-      );
-    }
-    if (bank?.sports) {
-      bank.sports.forEach(g =>
-        list.push({
-          id: `sports-${g.game}`,
-          mode: 'sports',
-          gameNumber: g.game,
-          title: `Sports #${g.game}`,
-          rounds: g.rounds.map((r, i) => ({ id: `r${i + 1}`, text: r.text, note: r.note, a: enrichRoundAnswers(r.text, r.a) }))
-        })
-      );
-    }
-    if (bank?.geography) {
-      bank.geography.forEach(g =>
-        list.push({
-          id: `geography-${g.game}`,
-          mode: 'geography',
-          gameNumber: g.game,
-          title: `Geography #${g.game}`,
-          rounds: g.rounds.map((r, i) => ({ id: `r${i + 1}`, text: r.text, note: r.note, a: enrichRoundAnswers(r.text, r.a) }))
-        })
-      );
-    }
-    list.push(...enrichGames(EXTRA_PACK_GAMES));
-    list.push(...enrichGames(REAL_PACK_GAMES));
-    list.push(...enrichGames(REAL_PACK_GAMES_2));
-    list.push(...enrichGames(MORE_PACK_GAMES));
-    if (bank?.lexicon) {
-      bank.lexicon.forEach(g =>
-        list.push({
-          id: `lexicon-${g.game}`,
-          mode: 'lexicon',
-          gameNumber: g.game,
-          title: `Lexicon Chapter #${g.game}`,
-          rounds: g.rounds.map((r, i) => ({ id: `r${i + 1}`, text: r.text, note: r.note, a: enrichRoundAnswers(r.text, r.a) }))
-        })
-      );
-    }
-
-    // Group 21,900+ mega-bank prompts cleanly into playable 7-prompt volumes (lazy answer decoding)
-    if (megaBank?.prompts) {
-      const buckets = new Map<string, { mode: KrillionModeId; num: number; rounds: KrillionPromptRound[] }>();
-      for (let i = 0; i < megaBank.prompts.length; i++) {
-        const [code, num, text, packed] = megaBank.prompts[i];
-        const mode = MEGA_MODE_MAP[code];
-        const key = `${mode}-${num}`;
-        let b = buckets.get(key);
-        if (!b) {
-          b = { mode, num, rounds: [] };
-          buckets.set(key, b);
-        }
-        b.rounds.push({
-          id: `m${i}`,
-          text,
-          a: [],
-          packed
-        });
-      }
-      const modeTitlePrefix: Record<KrillionModeId, string> = {
-        daily: 'Dive',
-        unlimited: 'Unlimited',
-        archive: 'Dive',
-        movies: 'At the Movies',
-        sports: 'Sports',
-        geography: 'Geography',
-        lexicon: 'Lexicon Chapter'
+    const toRound = (p: { id: string; cat?: string; text: string; source?: string; a?: KrillionPromptRound['a'] }, idx: number): KrillionPromptRound => {
+      const bankEntry = ccPromptById.get(p.id);
+      const rawA = p.a && p.a.length > 0 ? p.a : bankEntry?.a || [];
+      return {
+        id: `${p.id}-${idx}`,
+        ccId: p.id,
+        ccCat: p.cat || bankEntry?.cat || 'general',
+        ccSource: p.source || bankEntry?.source,
+        text: p.text,
+        a: rawA.length > 0 ? enrichRoundAnswers(p.text, rawA) : []
       };
-      buckets.forEach((b, key) => {
-        if (b.rounds.length >= ROUNDS_PER_DIVE) {
-          list.push({
-            id: `mega-${key}`,
-            mode: b.mode,
-            gameNumber: b.num,
-            title: `${modeTitlePrefix[b.mode]} #${b.num}`,
-            rounds: b.rounds.slice(0, ROUNDS_PER_DIVE)
-          });
-        }
+    };
+
+    const todaySrc = liveToday || ccBank.today;
+    if (todaySrc && Array.isArray(todaySrc.prompts) && todaySrc.prompts.length > 0) {
+      list.push({
+        id: `daily-${todaySrc.dive}`,
+        mode: 'daily',
+        gameNumber: todaySrc.dive,
+        title: `Dive #${todaySrc.dive}`,
+        date: todaySrc.day,
+        rounds: todaySrc.prompts.slice(0, ROUNDS_PER_DIVE).map((p, i) => toRound(p, i))
       });
     }
-    return list;
-  }, [bank, megaBank]);
 
-  // Flat Q&A Compendium across all questions (official + mega bank)
+    // All 107 finished Archive Dives from krillion.cc (newest first)
+    const sortedArchive = [...(ccBank.archive || [])].sort((a, b) => b.dive - a.dive);
+    for (const d of sortedArchive) {
+      if (!Array.isArray(d.prompts) || d.prompts.length === 0) continue;
+      list.push({
+        id: `archive-${d.dive}`,
+        mode: 'archive',
+        gameNumber: d.dive,
+        title: `Dive #${d.dive}`,
+        date: d.day,
+        rounds: d.prompts.slice(0, ROUNDS_PER_DIVE).map((p, i) => toRound(p, i))
+      });
+    }
+
+    // Chunk all 2,376 krillion.cc prompts into playable 7-prompt Unlimited & Themed dives
+    const bucketByMode: Record<'unlimited' | 'movies' | 'sports' | 'geography' | 'lexicon', KrillionCCBank['prompts']> = {
+      unlimited: [],
+      movies: [],
+      sports: [],
+      geography: [],
+      lexicon: []
+    };
+    for (const p of ccBank.prompts) {
+      const m = catToMode(p.cat, p.source);
+      if (m === 'movies' || m === 'sports' || m === 'geography' || m === 'lexicon') {
+        bucketByMode[m].push(p);
+      } else {
+        bucketByMode.unlimited.push(p);
+      }
+    }
+
+    const prefixMap: Record<'unlimited' | 'movies' | 'sports' | 'geography' | 'lexicon', string> = {
+      unlimited: 'Unlimited',
+      movies: 'At the Movies',
+      sports: 'Sports',
+      geography: 'Geography',
+      lexicon: 'Words & Language'
+    };
+
+    (['unlimited', 'movies', 'sports', 'geography', 'lexicon'] as const).forEach(m => {
+      const items = bucketByMode[m];
+      let num = 1;
+      for (let i = 0; i + ROUNDS_PER_DIVE <= items.length; i += ROUNDS_PER_DIVE) {
+        const chunk = items.slice(i, i + ROUNDS_PER_DIVE);
+        list.push({
+          id: `cc-${m}-${num}`,
+          mode: m,
+          gameNumber: num,
+          title: `${prefixMap[m]} #${num}`,
+          rounds: chunk.map((p, rIdx) => toRound(p, rIdx))
+        });
+        num++;
+      }
+    });
+
+    return list;
+  }, [ccBank, liveToday, ccPromptById, catToMode]);
+
+  // Flat unique Q&A list across all 2,376+ krillion.cc prompts
   const allPromptsFlat = useMemo(() => {
     const out: Array<{ key: string; mode: KrillionModeId; gameTitle: string; round: KrillionPromptRound }> = [];
-    for (const g of allGames) {
-      g.rounds.forEach((r, idx) => {
-        out.push({
-          key: `${g.id}-${idx}`,
-          mode: g.mode,
-          gameTitle: g.title,
-          round: r
-        });
+    if (!ccBank) return out;
+    for (let i = 0; i < ccBank.prompts.length; i++) {
+      const p = ccBank.prompts[i];
+      const mode = p.source === 'daily-archive' ? 'archive' : catToMode(p.cat, p.source);
+      const packLabel = p.cat ? p.cat.replace(/-/g, ' ') : 'krillion.cc';
+      out.push({
+        key: `cc-${p.id}-${i}`,
+        mode,
+        gameTitle: `krillion.cc · ${packLabel}`,
+        round: {
+          id: p.id,
+          ccId: p.id,
+          ccCat: p.cat,
+          ccSource: p.source,
+          text: p.text,
+          a: p.a && p.a.length > 0 ? enrichRoundAnswers(p.text, p.a) : []
+        }
       });
     }
     return out;
-  }, [allGames]);
+  }, [ccBank, catToMode]);
 
   const promptsByMode = useMemo(() => {
     const map: Record<KrillionModeId, Array<{ key: string; mode: KrillionModeId; gameTitle: string; round: KrillionPromptRound }>> = {
@@ -371,57 +363,49 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
       geography: [],
       lexicon: []
     };
+    const todaySrc = liveToday || ccBank?.today;
+    if (todaySrc?.prompts) {
+      todaySrc.prompts.forEach((p, idx) => {
+        const found = ccPromptById.get(p.id);
+        map.daily.push({
+          key: `today-${p.id}-${idx}`,
+          mode: 'daily',
+          gameTitle: `Daily Dive #${todaySrc.dive}`,
+          round: {
+            id: p.id,
+            ccId: p.id,
+            ccCat: p.cat,
+            text: p.text,
+            a: found?.a ? enrichRoundAnswers(p.text, found.a) : []
+          }
+        });
+      });
+    }
     for (const item of allPromptsFlat) {
       map[item.mode].push(item);
     }
     return map;
-  }, [allPromptsFlat]);
-
-  const megaPoolHits = useMemo(() => {
-    const q = libraryQuery.trim().toLowerCase();
-    if (!q || q.length < 2 || !megaBank?.pool) return null;
-    const hits = new Set<string>();
-    const pool = megaBank.pool;
-    for (let i = 0; i < pool.length; i++) {
-      if (pool[i].toLowerCase().includes(q)) hits.add(String(i));
-    }
-    return hits;
-  }, [libraryQuery, megaBank]);
+  }, [allPromptsFlat, liveToday, ccBank, ccPromptById]);
 
   const filteredLibraryPrompts = useMemo(() => {
     if (modal !== 'library') return [];
     const base = libraryFilter === 'all' ? allPromptsFlat : promptsByMode[libraryFilter];
     const q = libraryQuery.trim().toLowerCase();
-    if (!q) return base.slice(0, 60);
+    if (!q) return base.slice(0, 80);
 
     const matched: typeof base = [];
-    for (let i = 0; i < base.length && matched.length < 80; i++) {
+    for (let i = 0; i < base.length && matched.length < 100; i++) {
       const item = base[i];
-      if (item.round.text.toLowerCase().includes(q)) {
+      if (
+        item.round.text.toLowerCase().includes(q) ||
+        (item.round.ccCat && item.round.ccCat.toLowerCase().includes(q)) ||
+        item.round.a.some(ans => ans[0].toLowerCase().includes(q))
+      ) {
         matched.push(item);
-        continue;
-      }
-      if (item.round.a.length > 0) {
-        if (item.round.a.some(ans => ans[0].toLowerCase().includes(q))) {
-          matched.push(item);
-        }
-        continue;
-      }
-      if (item.round.packed && megaPoolHits && megaPoolHits.size > 0) {
-        const segs = item.round.packed.split(',');
-        let hit = false;
-        for (let s = 0; s < segs.length; s++) {
-          const colon = segs[s].indexOf(':');
-          if (colon > 0 && megaPoolHits.has(segs[s].slice(0, colon))) {
-            hit = true;
-            break;
-          }
-        }
-        if (hit) matched.push(item);
       }
     }
     return matched;
-  }, [modal, libraryFilter, libraryQuery, allPromptsFlat, promptsByMode, megaPoolHits]);
+  }, [modal, libraryFilter, libraryQuery, allPromptsFlat, promptsByMode]);
 
   // Select Daily Dive once loaded
   useEffect(() => {
@@ -484,11 +468,8 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
   }, [activeGame]);
 
   const hydrateRound = useCallback(
-    (r: KrillionPromptRound): KrillionPromptRound => {
-      if (r.a.length > 0 || !r.packed || !megaBank?.pool) return r;
-      return { ...r, a: enrichRoundAnswers(r.text, decodePackedAnswers(r.packed, megaBank.pool)) };
-    },
-    [megaBank]
+    (r: KrillionPromptRound): KrillionPromptRound => r,
+    []
   );
 
   const startGameObject = useCallback(
@@ -513,8 +494,100 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
     [hydrateRound]
   );
 
+  const launchCcPackDive = useCallback(
+    async (pack: CCPackDefinition) => {
+      // Try live krillion.cc deal first so players get fresh shuffled official pack rounds, fall back to ccBank
+      let rounds: KrillionPromptRound[] = [];
+      try {
+        const recent = seenCcIdsRef.current.slice(-200).join(',');
+        const url = resolveKrillionApiUrl(
+          `/api/krillion/deal?mode=pack&pack=${encodeURIComponent(pack.slug)}${recent ? `&recent=${encodeURIComponent(recent)}` : ''}`
+        );
+        const r = await fetch(url, { signal: AbortSignal.timeout(3500) });
+        if (r.ok) {
+          const data = await r.json();
+          if (Array.isArray(data?.prompts) && data.prompts.length >= ROUNDS_PER_DIVE) {
+            rounds = data.prompts.slice(0, ROUNDS_PER_DIVE).map((p: any, i: number) => {
+              const found = ccPromptById.get(p.id);
+              if (!seenCcIdsRef.current.includes(p.id)) seenCcIdsRef.current.push(p.id);
+              return {
+                id: `${p.id}-${i}`,
+                ccId: p.id,
+                ccCat: p.cat || found?.cat || pack.slug,
+                text: p.text,
+                a: found?.a ? enrichRoundAnswers(p.text, found.a) : []
+              };
+            });
+          }
+        }
+      } catch {}
+
+      if (rounds.length < ROUNDS_PER_DIVE && ccBank?.prompts) {
+        const catSet = new Set(pack.cats);
+        const pool = ccBank.prompts.filter(
+          p => catSet.has((p.cat || '').toLowerCase()) || p.source === `pack:${pack.slug}`
+        );
+        const picked = [...pool].sort(() => Math.random() - 0.5).slice(0, ROUNDS_PER_DIVE);
+        rounds = picked.map((p, i) => ({
+          id: `${p.id}-${i}`,
+          ccId: p.id,
+          ccCat: p.cat,
+          text: p.text,
+          a: p.a ? enrichRoundAnswers(p.text, p.a) : []
+        }));
+      }
+
+      if (rounds.length > 0) {
+        const num = Math.floor(1 + Math.random() * 999);
+        startGameObject({
+          id: `ccpack-${pack.slug}-${Date.now()}`,
+          mode: pack.mode,
+          gameNumber: num,
+          title: `${pack.name} #${num}`,
+          ccPackSlug: pack.slug,
+          rounds
+        });
+      }
+    },
+    [ccBank, ccPromptById, startGameObject]
+  );
+
   const launchModeShuffle = useCallback(
-    (modeId: KrillionModeId | 'all' = 'all') => {
+    async (modeId: KrillionModeId | 'all' = 'all') => {
+      if (modeId === 'all' || modeId === 'unlimited') {
+        try {
+          const recent = seenCcIdsRef.current.slice(-200).join(',');
+          const url = resolveKrillionApiUrl(
+            `/api/krillion/deal?mode=unlimited${recent ? `&recent=${encodeURIComponent(recent)}` : ''}`
+          );
+          const r = await fetch(url, { signal: AbortSignal.timeout(3500) });
+          if (r.ok) {
+            const data = await r.json();
+            if (Array.isArray(data?.prompts) && data.prompts.length >= ROUNDS_PER_DIVE) {
+              const num = Math.floor(100 + Math.random() * 899);
+              startGameObject({
+                id: `shuffle-cc-${Date.now()}`,
+                mode: 'unlimited',
+                gameNumber: num,
+                title: `Unlimited #${num}`,
+                rounds: data.prompts.slice(0, ROUNDS_PER_DIVE).map((p: any, rIdx: number) => {
+                  const found = ccPromptById.get(p.id);
+                  if (!seenCcIdsRef.current.includes(p.id)) seenCcIdsRef.current.push(p.id);
+                  return {
+                    id: `${p.id}-${rIdx}`,
+                    ccId: p.id,
+                    ccCat: p.cat || found?.cat,
+                    text: p.text,
+                    a: found?.a ? enrichRoundAnswers(p.text, found.a) : []
+                  };
+                })
+              });
+              return;
+            }
+          }
+        } catch {}
+      }
+
       const source = modeId === 'all' ? allPromptsFlat : promptsByMode[modeId];
       if (source.length < ROUNDS_PER_DIVE) return;
       const pickedIdx = new Set<number>();
@@ -522,8 +595,8 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
         pickedIdx.add(Math.floor(Math.random() * source.length));
       }
       const picked = Array.from(pickedIdx).map((idx, rIdx) => ({
-        ...hydrateRound(source[idx].round),
-        id: `s${rIdx + 1}`
+        ...source[idx].round,
+        id: `${source[idx].round.id}-${rIdx}`
       }));
       const num = Math.floor(100 + Math.random() * 899);
       const targetMode: KrillionModeId = modeId === 'all' ? 'unlimited' : modeId;
@@ -535,15 +608,19 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
         rounds: picked
       });
     },
-    [allPromptsFlat, promptsByMode, hydrateRound, startGameObject]
+    [allPromptsFlat, promptsByMode, ccPromptById, startGameObject]
   );
 
-  const launchShuffleDive = useCallback(() => launchModeShuffle('all'), [launchModeShuffle]);
+  const launchShuffleDive = useCallback(() => {
+    void launchModeShuffle('all');
+  }, [launchModeShuffle]);
 
   const launchRound = useCallback((idx: number, game: KrillionGameSet) => {
     const prompt = game.rounds[idx];
     if (!prompt) return;
     roundResolvedRef.current = false;
+    checkingRef.current = false;
+    setIsCheckingAnswer(false);
     setRoundIdx(idx);
     setPhase('preview');
     setPreviewLeft(2);
@@ -647,6 +724,55 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
     [activeGame]
   );
 
+  const checkLiveKrillionAnswer = useCallback(
+    async (
+      ccId: string,
+      answerText: string,
+      confirm: boolean
+    ): Promise<
+      | { kind: 'scored'; display: string; tier: KrillionTierId; score: number; quip?: string }
+      | { kind: 'suggest'; suggestion: string }
+      | { kind: 'refused'; reason: string }
+      | { kind: 'unavailable' }
+    > => {
+      try {
+        const res = await fetch(resolveKrillionApiUrl('/api/krillion/answer'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ promptId: ccId, answer: answerText, confirm }),
+          signal: AbortSignal.timeout(4500)
+        });
+        if (!res.ok) return { kind: 'unavailable' };
+        const data = await res.json();
+        if (data?.status === 'scored') {
+          const tier = CC_TIER_BY_INDEX[Number(data.tier)] ?? 'schooler';
+          const score = typeof data.points === 'number' ? data.points : TIERS[tier].score;
+          const quip =
+            typeof data.others === 'number'
+              ? data.others === 0
+                ? 'first diver on krillion.cc to land this!'
+                : `${data.others.toLocaleString()} krillion.cc diver${data.others === 1 ? '' : 's'} gave this`
+              : undefined;
+          return {
+            kind: 'scored',
+            display: String(data.display || answerText),
+            tier,
+            score,
+            quip
+          };
+        }
+        if (data?.status === 'suggest' && typeof data.suggestion === 'string') {
+          return { kind: 'suggest', suggestion: data.suggestion };
+        }
+        if (data?.status === 'refused') {
+          return { kind: 'refused', reason: String(data.reason || "didn't register — try another answer") };
+        }
+      } catch {}
+      return { kind: 'unavailable' };
+    },
+    []
+  );
+
   // Answering timer countdown
   useEffect(() => {
     if (phase !== 'answering' || !activeGame) return;
@@ -664,39 +790,87 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
 
       if (rem <= 0) {
         clearInterval(iv);
-        const prompt = activeGame.rounds[roundIdxRef.current];
-        // Auto-check typed input at buzzer using live ref!
+        const curIdx = roundIdxRef.current;
+        const prompt = activeGame.rounds[curIdx];
         const trimmed = inputValRef.current.trim();
-        const match = trimmed ? matchKrillionAnswer(trimmed, prompt.a, true) : null;
-        if (match) {
+        if (!trimmed) {
           finishRoundWithOutcome({
             promptId: prompt.id,
             promptText: prompt.text,
-            rawAnswer: trimmed,
-            answer: match.answer,
-            tier: match.tier,
-            score: match.score,
-            quip: match.quip
-          });
-        } else {
-          finishRoundWithOutcome({
-            promptId: prompt.id,
-            promptText: prompt.text,
-            rawAnswer: trimmed,
+            rawAnswer: '',
             answer: null,
             tier: null,
             score: 0
           });
+          return;
         }
+        // Check last typed text at buzzer via live krillion.cc or offline bank
+        (async () => {
+          if (prompt.ccId) {
+            const live = await checkLiveKrillionAnswer(prompt.ccId, trimmed, true);
+            if (roundResolvedRef.current || roundIdxRef.current !== curIdx) return;
+            if (live.kind === 'scored') {
+              finishRoundWithOutcome({
+                promptId: prompt.id,
+                promptText: prompt.text,
+                rawAnswer: trimmed,
+                answer: live.display,
+                tier: live.tier,
+                score: live.score,
+                quip: live.quip
+              });
+              return;
+            }
+            if (live.kind === 'suggest') {
+              const confirmed = await checkLiveKrillionAnswer(prompt.ccId, trimmed, true);
+              if (roundResolvedRef.current || roundIdxRef.current !== curIdx) return;
+              if (confirmed.kind === 'scored') {
+                finishRoundWithOutcome({
+                  promptId: prompt.id,
+                  promptText: prompt.text,
+                  rawAnswer: trimmed,
+                  answer: confirmed.display,
+                  tier: confirmed.tier,
+                  score: confirmed.score,
+                  quip: confirmed.quip
+                });
+                return;
+              }
+            }
+          }
+          if (roundResolvedRef.current || roundIdxRef.current !== curIdx) return;
+          const match = matchKrillionAnswer(trimmed, prompt.a, true);
+          if (match) {
+            finishRoundWithOutcome({
+              promptId: prompt.id,
+              promptText: prompt.text,
+              rawAnswer: trimmed,
+              answer: match.answer,
+              tier: match.tier,
+              score: match.score,
+              quip: match.quip
+            });
+          } else {
+            finishRoundWithOutcome({
+              promptId: prompt.id,
+              promptText: prompt.text,
+              rawAnswer: trimmed,
+              answer: null,
+              tier: null,
+              score: 0
+            });
+          }
+        })();
       }
     }, 50);
     return () => clearInterval(iv);
-  }, [phase, activeGame, finishRoundWithOutcome]); // note: intentionally reads latest state cleanly
+  }, [phase, activeGame, finishRoundWithOutcome, checkLiveKrillionAnswer]);
 
-  const handleSubmitAnswer = (e: React.FormEvent) => {
+  const handleSubmitAnswer = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (phase !== 'answering' || !activeGame || roundResolvedRef.current) return;
-    const prompt = activeGame.rounds[roundIdx];
+    if (phase !== 'answering' || !activeGame || roundResolvedRef.current || checkingRef.current) return;
+    const curIdx = roundIdx;
+    const prompt = activeGame.rounds[curIdx];
     const trimmed = inputVal.trim();
     if (!trimmed) {
       setRejectMsg('type an answer first!');
@@ -706,8 +880,10 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
       return;
     }
 
-    // Check if confirming pending autocorrect
-    if (correction && correction.from.toLowerCase() === trimmed.toLowerCase()) {
+    const isConfirming = Boolean(correction && correction.from.toLowerCase() === trimmed.toLowerCase());
+
+    // Confirm local offline correction if not a krillion.cc suggest confirm
+    if (isConfirming && correction && !correction.ccConfirm) {
       if (inputRef.current) {
         engineRef.current?.submitFx(inputRef.current.getBoundingClientRect());
       }
@@ -723,6 +899,81 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
       return;
     }
 
+    // Live check with krillion.cc API (accepts 100% of real & niche answers!)
+    if (prompt.ccId) {
+      checkingRef.current = true;
+      setIsCheckingAnswer(true);
+      try {
+        const live = await checkLiveKrillionAnswer(
+          prompt.ccId,
+          trimmed,
+          isConfirming || !prefs.answerCorrections
+        );
+        if (roundResolvedRef.current || roundIdxRef.current !== curIdx) return;
+
+        if (live.kind === 'scored') {
+          if (inputRef.current) {
+            engineRef.current?.submitFx(inputRef.current.getBoundingClientRect());
+          }
+          finishRoundWithOutcome({
+            promptId: prompt.id,
+            promptText: prompt.text,
+            rawAnswer: trimmed,
+            answer: live.display,
+            tier: live.tier,
+            score: live.score,
+            quip: live.quip
+          });
+          return;
+        }
+
+        if (live.kind === 'suggest') {
+          if (!prefs.answerCorrections) {
+            const auto = await checkLiveKrillionAnswer(prompt.ccId, trimmed, true);
+            if (roundResolvedRef.current || roundIdxRef.current !== curIdx) return;
+            if (auto.kind === 'scored') {
+              if (inputRef.current) {
+                engineRef.current?.submitFx(inputRef.current.getBoundingClientRect());
+              }
+              finishRoundWithOutcome({
+                promptId: prompt.id,
+                promptText: prompt.text,
+                rawAnswer: trimmed,
+                answer: auto.display,
+                tier: auto.tier,
+                score: auto.score,
+                quip: auto.quip
+              });
+              return;
+            }
+          }
+          setCorrection({
+            from: trimmed,
+            to: live.suggestion,
+            tier: 'schooler',
+            score: 30,
+            ccConfirm: true
+          });
+          krillionAudio.play('submit_soft');
+          return;
+        }
+
+        if (live.kind === 'refused') {
+          setRejectMsg(`“${trimmed}”: ${live.reason}`);
+          setRejectShake(true);
+          setTimeout(() => setRejectShake(false), 450);
+          engineRef.current?.rejectFx();
+          if (prefs.clearRejected) setInputVal('');
+          return;
+        }
+      } finally {
+        checkingRef.current = false;
+        setIsCheckingAnswer(false);
+      }
+    }
+
+    // Offline fallback against scraped krillion.cc answer bank
+    if (roundResolvedRef.current || roundIdxRef.current !== curIdx) return;
     const match = matchKrillionAnswer(trimmed, prompt.a, prefs.answerCorrections);
     if (!match) {
       setRejectMsg(`“${trimmed}” didn’t register — try another answer!`);
@@ -988,7 +1239,9 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
                   </div>
                 </div>
 
-                <button type="submit" className="ds-dive-btn">DIVE</button>
+                <button type="submit" className="ds-dive-btn" disabled={isCheckingAnswer}>
+                  {isCheckingAnswer ? '…' : 'DIVE'}
+                </button>
                 <button
                   type="button"
                   onClick={handleGiveUpRound}
@@ -1212,37 +1465,47 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
                           <div className="mt-2 ml-7 p-3 bg-[#0b1526]/90 border border-[#1b3050]">
                             <div className="flex items-center justify-between gap-2 mb-2">
                               <span className="text-[14px] text-[#4de3ff] uppercase">
-                                {prompt.a.length.toLocaleString()} accepted answers
+                                {prompt.a.length > 0
+                                  ? `${prompt.a.length.toLocaleString()} archived krillion.cc answers`
+                                  : 'Live krillion.cc answer bank'}
                               </span>
-                              <input
-                                type="text"
-                                value={answerSearchByRound[prompt.id] || ''}
-                                onChange={ev => setAnswerSearchByRound(prev => ({ ...prev, [prompt.id]: ev.target.value }))}
-                                placeholder="filter answers…"
-                                className="bg-[#050a14] border border-[#1b3050] px-2 py-0.5 text-[15px] text-[#e8f1ff] outline-none w-36"
-                              />
-                            </div>
-                            <div className="flex flex-wrap gap-1.5 max-h-56 overflow-y-auto pr-1">
-                              {filteredAnswers.map(([ans, code, quip], ai) => {
-                                const tid = TIER_CODE_MAP[code];
-                                const t = TIERS[tid];
-                                return (
-                                  <span
-                                    key={`${ans}-${ai}`}
-                                    title={quip || `${t.name} (+${t.score})`}
-                                    className="px-2 py-0.5 text-[15px] border bg-[#101d33]"
-                                    style={{ borderColor: t.color, color: t.color }}
-                                  >
-                                    {t.emoji} {ans}
-                                  </span>
-                                );
-                              })}
-                              {!q && sortedAnswers.length > 120 && (
-                                <span className="text-[14px] text-[#7d93b8] px-1">
-                                  + {(sortedAnswers.length - 120).toLocaleString()} more (type to search all)
-                                </span>
+                              {prompt.a.length > 0 && (
+                                <input
+                                  type="text"
+                                  value={answerSearchByRound[prompt.id] || ''}
+                                  onChange={ev => setAnswerSearchByRound(prev => ({ ...prev, [prompt.id]: ev.target.value }))}
+                                  placeholder="filter answers…"
+                                  className="bg-[#050a14] border border-[#1b3050] px-2 py-0.5 text-[15px] text-[#e8f1ff] outline-none w-36"
+                                />
                               )}
                             </div>
+                            {prompt.a.length > 0 ? (
+                              <div className="flex flex-wrap gap-1.5 max-h-56 overflow-y-auto pr-1">
+                                {filteredAnswers.map(([ans, code, quip], ai) => {
+                                  const tid = TIER_CODE_MAP[code];
+                                  const t = TIERS[tid];
+                                  return (
+                                    <span
+                                      key={`${ans}-${ai}`}
+                                      title={quip || `${t.name} (+${t.score})`}
+                                      className="px-2 py-0.5 text-[15px] border bg-[#101d33]"
+                                      style={{ borderColor: t.color, color: t.color }}
+                                    >
+                                      {t.emoji} {ans}
+                                    </span>
+                                  );
+                                })}
+                                {!q && sortedAnswers.length > 120 && (
+                                  <span className="text-[14px] text-[#7d93b8] px-1">
+                                    + {(sortedAnswers.length - 120).toLocaleString()} more (type to search all)
+                                  </span>
+                                )}
+                              </div>
+                            ) : (
+                              <p className="text-[15px] text-[#7d93b8]">
+                                Every answer for this prompt is verified live directly against krillion.cc&apos;s official rarity engine.
+                              </p>
+                            )}
                           </div>
                         )}
                       </li>
@@ -1455,67 +1718,44 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
                 );
               })()}
 
-              {/* THEMED PACKS */}
+              {/* THEMED PACKS (All 21 Official krillion.cc Packs) */}
               {modal === 'packs' && (
-                <div className="flex flex-col gap-4">
-                  {(['movies', 'sports', 'geography'] as KrillionModeId[]).map(packId => {
-                    const meta = PACK_META[packId];
-                    const packGames = allGames.filter(g => g.mode === packId);
-                    const limit = packShowLimit[packId] || 24;
-                    const promptCount = promptsByMode[packId].length;
-                    return (
-                      <div key={packId} className="p-3 bg-[#0b1526] border-2" style={{ borderColor: meta.accent }}>
-                        <div className="flex items-center justify-between gap-3 mb-2">
-                          <div className="flex items-center gap-3 min-w-0">
-                            {meta.art && (
-                              <img
-                                src={meta.art}
-                                alt={meta.name}
-                                className="w-12 h-12 object-cover shrink-0 border"
-                                style={{ borderColor: meta.accent }}
-                                onError={e => {
-                                  e.currentTarget.style.display = 'none';
-                                }}
-                              />
-                            )}
-                            <div className="min-w-0">
-                              <div className="text-[22px] text-[#e8f1ff] truncate">{meta.badge} {meta.name}</div>
-                              <div className="text-[15px] text-[#7d93b8] leading-tight">{promptCount.toLocaleString()} prompts · {packGames.length.toLocaleString()} {meta.diveLabel}s</div>
+                <div className="flex flex-col gap-3">
+                  <p className="text-[15px] text-[#7d93b8]">
+                    All 21 official krillion.cc packs — dealt fresh with live krillion.cc rarity grading.
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {CC_PACKS.map(pack => {
+                      const catSet = new Set(pack.cats);
+                      const count = ccBank?.prompts.filter(
+                        p => catSet.has((p.cat || '').toLowerCase()) || p.source === `pack:${pack.slug}`
+                      ).length || 0;
+                      return (
+                        <button
+                          key={pack.slug}
+                          type="button"
+                          onClick={() => void launchCcPackDive(pack)}
+                          className="p-3 bg-[#0b1526] border-2 text-left cursor-pointer hover:brightness-125 transition-all flex items-center justify-between gap-3"
+                          style={{ borderColor: pack.accent }}
+                        >
+                          <div className="min-w-0">
+                            <div className="text-[20px] text-[#e8f1ff] truncate">
+                              {pack.badge} {pack.name}
+                            </div>
+                            <div className="text-[14px] text-[#7d93b8]">
+                              {count} prompts · 7-round dive
                             </div>
                           </div>
-                          <button
-                            type="button"
-                            onClick={() => launchModeShuffle(packId)}
-                            className="text-[14px] px-2.5 py-1 bg-[#050a14] border shrink-0 cursor-pointer hover:brightness-125"
-                            style={{ borderColor: meta.accent, color: meta.accent }}
+                          <span
+                            className="text-[14px] px-2 py-0.5 border shrink-0"
+                            style={{ borderColor: pack.accent, color: pack.accent }}
                           >
-                            🎲 RANDOM
-                          </button>
-                        </div>
-                        <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto">
-                          {packGames.slice(0, limit).map(g => (
-                            <button
-                              key={g.id}
-                              type="button"
-                              onClick={() => startGameObject(g)}
-                              className="px-2.5 py-1 bg-[#101d33] border border-[#1b3050] hover:border-[#4de3ff] text-[16px] text-[#e8f1ff] cursor-pointer"
-                            >
-                              #{g.gameNumber}{stats.completedIds[g.id] ? ` ✓` : ''}
-                            </button>
-                          ))}
-                          {packGames.length > limit && (
-                            <button
-                              type="button"
-                              onClick={() => setPackShowLimit(p => ({ ...p, [packId]: limit + 60 }))}
-                              className="px-2.5 py-1 bg-[#050a14] border border-[#4de3ff]/50 text-[15px] text-[#4de3ff] cursor-pointer"
-                            >
-                              +{Math.min(60, packGames.length - limit)} more ({(packGames.length - limit).toLocaleString()} left)
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
+                            DIVE →
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
 
@@ -1523,7 +1763,7 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
               {modal === 'library' && (
                 <div className="flex flex-col gap-3">
                   <div className="flex flex-wrap gap-1.5">
-                    {(['all', 'daily', 'unlimited', 'archive', 'movies', 'sports', 'geography'] as const).map(f => (
+                    {(['all', 'daily', 'archive', 'unlimited', 'movies', 'sports', 'geography', 'lexicon'] as const).map(f => (
                       <button
                         key={f}
                         type="button"
@@ -1544,16 +1784,16 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
                     type="text"
                     value={libraryQuery}
                     onChange={e => setLibraryQuery(e.target.value)}
-                    placeholder={`Search ${(libraryFilter === 'all' ? allPromptsFlat.length : promptsByMode[libraryFilter].length).toLocaleString()} questions or answers…`}
+                    placeholder={`Search ${(libraryFilter === 'all' ? allPromptsFlat.length : promptsByMode[libraryFilter].length).toLocaleString()} krillion.cc prompts or answers…`}
                     className="w-full px-3 py-2 bg-[#050a14] border border-[#1b3050] text-[18px] text-[#e8f1ff] outline-none"
                   />
 
                   <div className="flex flex-col gap-2 max-h-[340px] overflow-y-auto pr-1">
                     {filteredLibraryPrompts.map(item => {
                       const open = expandedLibKey === item.key;
-                      const ansCount = countPackedAnswers(item.round);
+                      const ansCount = item.round.a.length;
                       const q = libraryQuery.trim().toLowerCase();
-                      const answers = open ? hydrateRound(item.round).a : [];
+                      const answers = open ? item.round.a : [];
                       const sorted = open
                         ? [...answers].sort((a, b) => {
                             const order = { k: 0, d: 1, r: 2, s: 3, t: 4, p: 5 };
@@ -1575,26 +1815,32 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
                               <div className="text-[19px] text-[#e8f1ff] leading-tight">{item.round.text}</div>
                             </div>
                             <span className="text-[15px] text-[#4de3ff] shrink-0">
-                              {ansCount} ans {open ? '−' : '+'}
+                              {ansCount > 0 ? `${ansCount} ans` : 'Live'} {open ? '−' : '+'}
                             </span>
                           </button>
 
                           {open && (
                             <div className="mt-2 pt-2 border-t border-dashed border-[#7d93b8]/25 flex flex-wrap gap-1.5 max-h-48 overflow-y-auto">
-                              {shown.map(([ans, code, quip], ai) => {
-                                const tid = TIER_CODE_MAP[code];
-                                const t = TIERS[tid];
-                                return (
-                                  <span
-                                    key={`${ans}-${ai}`}
-                                    title={quip || `${t.name} (+${t.score})`}
-                                    className="px-2 py-0.5 text-[15px] border bg-[#101d33]"
-                                    style={{ borderColor: t.color, color: t.color }}
-                                  >
-                                    {t.emoji} {ans}
-                                  </span>
-                                );
-                              })}
+                              {shown.length > 0 ? (
+                                shown.map(([ans, code, quip], ai) => {
+                                  const tid = TIER_CODE_MAP[code];
+                                  const t = TIERS[tid];
+                                  return (
+                                    <span
+                                      key={`${ans}-${ai}`}
+                                      title={quip || `${t.name} (+${t.score})`}
+                                      className="px-2 py-0.5 text-[15px] border bg-[#101d33]"
+                                      style={{ borderColor: t.color, color: t.color }}
+                                    >
+                                      {t.emoji} {ans}
+                                    </span>
+                                  );
+                                })
+                              ) : (
+                                <span className="text-[15px] text-[#7d93b8]">
+                                  Live verified against krillion.cc — launch Shuffle or Themed Packs to play this prompt.
+                                </span>
+                              )}
                             </div>
                           )}
                         </div>

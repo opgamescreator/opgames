@@ -183,6 +183,34 @@ export interface KrillionPromptRound {
   note?: string;
   a: CompactAnswerTuple[];
   packed?: string;
+  ccId?: string;
+  ccCat?: string;
+  ccSource?: string;
+}
+
+export interface KrillionCCPromptEntry {
+  id: string;
+  cat: string;
+  text: string;
+  source?: string;
+  a?: CompactAnswerTuple[];
+}
+
+export interface KrillionCCBank {
+  version: number;
+  source: string;
+  fetchedAt: string;
+  today: {
+    day: string;
+    dive: number;
+    prompts: KrillionCCPromptEntry[];
+  };
+  archive: Array<{
+    dive: number;
+    day: string;
+    prompts: KrillionCCPromptEntry[];
+  }>;
+  prompts: KrillionCCPromptEntry[];
 }
 
 export interface KrillionGameSet {
@@ -191,6 +219,7 @@ export interface KrillionGameSet {
   gameNumber: number;
   title: string;
   date?: string;
+  ccPackSlug?: string;
   rounds: KrillionPromptRound[];
 }
 

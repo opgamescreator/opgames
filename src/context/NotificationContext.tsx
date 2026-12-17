@@ -44,7 +44,7 @@ import type { PieceColor } from '../utils/chessEngine';
 import type { ArcadeGameType, ArcadePlayer } from '../utils/arcadeEngines';
 import { getArcadeGameMeta } from '../utils/arcadeEngines';
 
-export type AppSpaceType = 'home' | 'games' | 'krillion' | 'cloud' | 'proxy' | 'apps' | 'music' | 'chess' | 'rooms' | 'leaderboard' | 'tools' | 'saved';
+export type AppSpaceType = 'home' | 'games' | 'krillion' | 'webgames' | 'cloud' | 'proxy' | 'apps' | 'music' | 'chess' | 'rooms' | 'leaderboard' | 'tools' | 'saved';
 
 export interface ChatPeerTarget {
   userId: string;

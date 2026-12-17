@@ -361,9 +361,9 @@ async function startServer() {
   const tracksMusicDir = path.resolve('music_library');
   const tmpTracksMusicDir = '/tmp/music_library';
   const fallbackMusicDir = path.resolve('dist/music');
-  const cacheMusicDir = path.resolve('public/music/cache');
+  const cacheMusicDir = '/tmp/music_remote_cache';
   const MAX_TMP_TRACKS_BYTES = 450 * 1024 * 1024;
-  for (const dir of [tracksMusicDir, tmpTracksMusicDir, cacheMusicDir]) {
+  for (const dir of [tmpTracksMusicDir, cacheMusicDir]) {
     if (!fs.existsSync(dir)) {
       fs.mkdirSync(dir, { recursive: true });
     }
@@ -1178,14 +1178,92 @@ Example format:
     next();
   }, express.static(fs.existsSync(primaryMusicDir) ? primaryMusicDir : fallbackMusicDir));
 
+  // Live Krillion.cc bridge (keeps real prompts & answer verification unblocked across school networks and static hosts)
+  app.options(['/api/krillion/deal', '/api/krillion/answers', '/api/krillion/answer'], (_req, res) => {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    res.status(204).end();
+  });
+
+  app.get('/api/krillion/deal', async (req, res) => {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    try {
+      const qs = new URLSearchParams();
+      for (const [k, v] of Object.entries(req.query)) {
+        if (typeof v === 'string' && v.length > 0) qs.set(k, v);
+      }
+      if (!qs.has('mode')) qs.set('mode', 'daily');
+      const upstream = await fetch(`https://krillion.cc/api/deal?${qs.toString()}`, {
+        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; opgames44/1.0)', Accept: 'application/json' },
+        signal: AbortSignal.timeout(8000)
+      });
+      const text = await upstream.text();
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.setHeader('Cache-Control', 'no-store');
+      return res.status(upstream.status).send(text);
+    } catch (err: any) {
+      return res.status(502).json({ error: err?.message || 'krillion deal unavailable' });
+    }
+  });
+
+  app.get('/api/krillion/answers', async (req, res) => {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    try {
+      const day = String(req.query.day || '').trim();
+      if (!day) return res.status(400).json({ error: 'missing day' });
+      const upstream = await fetch(`https://krillion.cc/api/answers?day=${encodeURIComponent(day)}`, {
+        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; opgames44/1.0)', Accept: 'application/json' },
+        signal: AbortSignal.timeout(8000)
+      });
+      const text = await upstream.text();
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.setHeader('Cache-Control', 'public, max-age=3600');
+      return res.status(upstream.status).send(text);
+    } catch (err: any) {
+      return res.status(502).json({ error: err?.message || 'krillion answers unavailable' });
+    }
+  });
+
+  app.post('/api/krillion/answer', async (req, res) => {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    try {
+      const promptId = typeof req.body?.promptId === 'string' ? req.body.promptId.trim() : '';
+      const answer = typeof req.body?.answer === 'string' ? req.body.answer.trim() : '';
+      const confirm = Boolean(req.body?.confirm);
+      if (!promptId || !answer) {
+        return res.status(400).json({ error: 'missing promptId or answer' });
+      }
+      const upstream = await fetch('https://krillion.cc/api/answer', {
+        method: 'POST',
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (compatible; opgames44/1.0)',
+          'Content-Type': 'application/json',
+          Accept: 'application/json'
+        },
+        body: JSON.stringify({ promptId, answer, confirm }),
+        signal: AbortSignal.timeout(6500)
+      });
+      const text = await upstream.text();
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      return res.status(upstream.status).send(text);
+    } catch (err: any) {
+      return res.status(502).json({ error: err?.message || 'krillion answer check failed' });
+    }
+  });
+
+  app.get('/api/health', (_req, res) => {
+    res.json({ ok: true });
+  });
+
   const httpServer = http.createServer(app);
   attachChessRoomServer(httpServer, app);
   attachArcadeRoomServer(httpServer, app);
   attachInviteServer(httpServer, app);
 
-  const runningUnderTsx =
-    process.execArgv.some(a => a.includes('tsx')) ||
-    process.argv.some(a => a.endsWith('server.ts'));
+  const runningUnderTsx = process.execArgv.some(
+    a => a.includes('tsx') || a.includes('loader.mjs')
+  );
   const isDev =
     process.env.npm_lifecycle_event === 'dev' ||
     process.env.NODE_ENV === 'development' ||
@@ -1253,18 +1331,15 @@ Example format:
 
   httpServer.listen(PORT, chosenHost, () => {
     console.log(`opgames44 Server running on http://${chosenHost}:${PORT}`);
-    // Gently pre-warm top 25 catalog tracks into /tmp/music_library so first playback is instant
+    // Gently pre-warm top 25 catalog tracks into /tmp/music_library after initial page boot completes
     setTimeout(() => {
       const topSlugs = Object.keys(trackSourcesMap).slice(0, 25);
-      let idx = 0;
-      const runNext = async () => {
-        while (idx < topSlugs.length) {
-          const slug = topSlugs[idx++];
+      (async () => {
+        for (const slug of topSlugs) {
           await ensureTrackDownloaded(slug).catch(() => {});
         }
-      };
-      Promise.all([runNext(), runNext(), runNext()]).catch(() => {});
-    }, 1500);
+      })().catch(() => {});
+    }, 8000);
   });
 }
 

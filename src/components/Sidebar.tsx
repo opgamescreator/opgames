@@ -20,7 +20,8 @@ import {
   Lock,
   Shield,
   Globe,
-  Waves
+  Waves,
+  Compass
 } from 'lucide-react';
 import { ThemeConfig } from '../services/themeStore';
 import { triggerPanic } from '../data/cloakPresets';
@@ -32,13 +33,13 @@ export interface TabItem {
   id: string;
   title: string;
   icon?: string;
-  spaceType: 'home' | 'games' | 'krillion' | 'cloud' | 'proxy' | 'apps' | 'music' | 'chess' | 'rooms' | 'leaderboard' | 'tools' | 'saved';
+  spaceType: 'home' | 'games' | 'krillion' | 'webgames' | 'cloud' | 'proxy' | 'apps' | 'music' | 'chess' | 'rooms' | 'leaderboard' | 'tools' | 'saved';
   url?: string;
 }
 
 interface OwenSidebarProps {
-  activeSpace: 'home' | 'games' | 'krillion' | 'cloud' | 'proxy' | 'apps' | 'music' | 'chess' | 'rooms' | 'leaderboard' | 'tools' | 'saved';
-  onSelectSpace: (space: 'home' | 'games' | 'krillion' | 'cloud' | 'proxy' | 'apps' | 'music' | 'chess' | 'rooms' | 'leaderboard' | 'tools' | 'saved') => void;
+  activeSpace: 'home' | 'games' | 'krillion' | 'webgames' | 'cloud' | 'proxy' | 'apps' | 'music' | 'chess' | 'rooms' | 'leaderboard' | 'tools' | 'saved';
+  onSelectSpace: (space: 'home' | 'games' | 'krillion' | 'webgames' | 'cloud' | 'proxy' | 'apps' | 'music' | 'chess' | 'rooms' | 'leaderboard' | 'tools' | 'saved') => void;
   tabs: TabItem[];
   activeTabId: string;
   onSelectTab: (id: string) => void;
@@ -85,6 +86,7 @@ export const Sidebar: React.FC<OwenSidebarProps> = ({
     { id: 'home', label: 'Home', icon: Home, emoji: '🏠' },
     { id: 'games', label: 'Games', icon: Gamepad2, emoji: '🎮' },
     { id: 'krillion', label: 'Krillion', icon: Waves, emoji: '🦐' },
+    { id: 'webgames', label: 'Web Games', icon: Compass, emoji: '🧩' },
     { id: 'cloud', label: 'Game Cloud', icon: Cloud, emoji: '☁️' },
     { id: 'proxy', label: 'Web Proxy', icon: Globe, emoji: '🌐' },
     { id: 'chess', label: 'Chess', icon: Crown, emoji: '♟️' },

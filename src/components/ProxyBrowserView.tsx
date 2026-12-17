@@ -50,7 +50,9 @@ interface QuickBookmark {
 }
 
 const QUICK_BOOKMARKS: QuickBookmark[] = [
-  { title: 'Krillion', domain: 'krillion.io', url: 'https://krillion.io/', tag: 'Daily Trivia' },
+  { title: 'Krillion', domain: 'krillion.cc', url: 'https://krillion.cc/', tag: 'Daily Trivia' },
+  { title: 'Size It Up', domain: 'magnitudle.com/size-it-up', url: 'https://magnitudle.com/size-it-up', tag: 'Estimation' },
+  { title: 'Fermi', domain: 'fermi.gg', url: 'https://fermi.gg/', tag: 'Estimation' },
   { title: 'CoolMath Games', domain: 'coolmathgames.com', url: 'https://www.coolmathgames.com/', tag: 'Games' },
   { title: 'Poki', domain: 'poki.com', url: 'https://poki.com/', tag: 'Games' },
   { title: 'CrazyGames', domain: 'crazygames.com', url: 'https://www.crazygames.com/', tag: 'Games' },

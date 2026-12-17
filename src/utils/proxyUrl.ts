@@ -87,7 +87,23 @@ export function normalizeInputToTargetUrl(
   };
 }
 
+export const CLOUD_PROXY_ORIGIN = 'https://ais-pre-7ylqt33cxq7bzpzpildi3y-58002627990.us-east1.run.app';
+
 export function buildProxyFrameUrl(targetUrl: string, sid: string, originPrefix = ''): string {
   const base = originPrefix.replace(/\/+$/, '');
   return `${base}/api/webproxy?s=${encodeURIComponent(sid)}&t=${encodeURIComponent(encodeProxyTarget(targetUrl))}`;
 }
+
+export function buildUnblockedWebUrl(targetUrl: string, sid = 'webgames'): string {
+  const originPrefix = isStaticHostEnv() ? CLOUD_PROXY_ORIGIN : '';
+  return buildProxyFrameUrl(targetUrl, sid, originPrefix);
+}
+
+export function resolveKrillionApiUrl(endpointPath: string): string {
+  const clean = endpointPath.startsWith('/') ? endpointPath : `/${endpointPath}`;
+  if (isStaticHostEnv()) {
+    return `${CLOUD_PROXY_ORIGIN}${clean}`;
+  }
+  return clean;
+}
+

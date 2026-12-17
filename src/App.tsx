@@ -48,6 +48,7 @@ const LeaderboardView = lazy(() => import('./components/LeaderboardView').then(m
 const ProxyBrowserView = lazy(() => import('./components/ProxyBrowserView').then(m => ({ default: m.ProxyBrowserView })));
 const CloudGamesView = lazy(() => import('./components/CloudGamesView').then(m => ({ default: m.CloudGamesView })));
 const KrillionGame = lazy(() => import('./components/KrillionGame').then(m => ({ default: m.KrillionGame })));
+const WebGamesView = lazy(() => import('./components/WebGamesView').then(m => ({ default: m.WebGamesView })));
 import { GameAuthGate } from './components/GameAuthGate';
 import { isLikelyUrlInput } from './utils/proxyUrl';
 import { Heart, Gamepad2, ExternalLink, RotateCcw, Search, Sparkles, Flame, Globe, Bot, X, Shuffle, Lock, LogIn, ShieldAlert, LogOut } from 'lucide-react';
@@ -161,7 +162,7 @@ const APP_CATEGORIES = [
   'Casual'
 ];
 
-type SpaceType = 'home' | 'games' | 'krillion' | 'cloud' | 'proxy' | 'apps' | 'music' | 'chess' | 'rooms' | 'leaderboard' | 'tools' | 'saved';
+type SpaceType = 'home' | 'games' | 'krillion' | 'webgames' | 'cloud' | 'proxy' | 'apps' | 'music' | 'chess' | 'rooms' | 'leaderboard' | 'tools' | 'saved';
 
 export default function App() {
   const {
@@ -253,6 +254,7 @@ export default function App() {
     { id: 'tab_home', title: 'Home', spaceType: 'home', icon: '🏠' },
     { id: 'tab_games', title: 'Games', spaceType: 'games', icon: '🎮' },
     { id: 'tab_krillion', title: 'Krillion', spaceType: 'krillion', icon: '🦐' },
+    { id: 'tab_webgames', title: 'Web Games', spaceType: 'webgames', icon: '🧩' },
     { id: 'tab_cloud', title: 'Game Cloud', spaceType: 'cloud', icon: '☁️' },
     { id: 'tab_proxy', title: 'Web Proxy', spaceType: 'proxy', icon: '🌐' },
     { id: 'tab_chess', title: 'Chess', spaceType: 'chess', icon: '♟️' },
@@ -429,6 +431,7 @@ export default function App() {
         home: '🏠',
         games: '🎮',
         krillion: '🦐',
+        webgames: '🧩',
         cloud: '☁️',
         proxy: '🌐',
         apps: '📱',
@@ -443,6 +446,7 @@ export default function App() {
         home: 'Home',
         games: 'Games',
         krillion: 'Krillion',
+        webgames: 'Web Games',
         cloud: 'Game Cloud',
         proxy: 'Web Proxy',
         apps: 'Apps',
@@ -738,6 +742,14 @@ export default function App() {
             />
           </Suspense>
         </div>
+      );
+    }
+
+    if (space === 'webgames') {
+      return (
+        <Suspense fallback={<div className="flex-1 flex items-center justify-center p-8 text-xs text-slate-400">Loading Web Games...</div>}>
+          <WebGamesView activeTheme={activeTheme} />
+        </Suspense>
       );
     }
 
@@ -1162,6 +1174,7 @@ export default function App() {
                 { id: 'home', label: 'Home' },
                 { id: 'games', label: 'Games' },
                 { id: 'krillion', label: 'Krillion' },
+                { id: 'webgames', label: 'Web Games' },
                 { id: 'cloud', label: 'Game Cloud' },
                 { id: 'proxy', label: 'Web Proxy' },
                 { id: 'chess', label: 'Chess' },
@@ -1267,7 +1280,7 @@ export default function App() {
             className={
               splitTabId
                 ? 'w-1/2 h-full min-h-0 overflow-y-auto flex flex-col border-r'
-                : activeSpace === 'krillion'
+                : activeSpace === 'krillion' || activeSpace === 'webgames'
                 ? 'w-full h-full min-h-0 flex flex-col overflow-hidden'
                 : 'w-full min-h-full flex flex-col'
             }

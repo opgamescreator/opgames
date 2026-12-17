@@ -949,7 +949,7 @@ function rewriteHtmlDocument(html: string, finalUrl: string, sid: string): strin
       }
     }
     if (!body || body.includes('self.__next_f')) return full;
-    return open + rewriteJsLocations(body) + close;
+    return open + rewriteEsModuleImports(body, baseUrl, sid) + close;
   });
 
   // Rewrite URL-bearing attributes inside HTML tags
@@ -1158,7 +1158,9 @@ async function lookupWaybackSnapshot(targetUrl: string): Promise<string | null> 
 
 function buildSearchPageHtml(query: string, hits: SearchHit[], sid: string): string {
   const quickLinks = [
-    { label: 'Krillion', url: 'https://krillion.io/' },
+    { label: 'Krillion', url: 'https://krillion.cc/' },
+    { label: 'Size It Up', url: 'https://magnitudle.com/size-it-up' },
+    { label: 'Fermi', url: 'https://fermi.gg/' },
     { label: 'CoolMath Games', url: 'https://www.coolmathgames.com/' },
     { label: 'Poki', url: 'https://poki.com/' },
     { label: 'CrazyGames', url: 'https://www.crazygames.com/' },
@@ -2147,6 +2149,7 @@ export function attachWebProxyRoutes(app: express.Express) {
       p.startsWith('/swf') ||
       p.startsWith('/admin/') ||
       p.startsWith('/health') ||
+      p.startsWith('/krillion') ||
       p.startsWith('/music') ||
       p.startsWith('/lyrics') ||
       p.startsWith('/invites') ||

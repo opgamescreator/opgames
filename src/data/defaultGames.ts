@@ -12,16 +12,16 @@ const CURATED_GAMES: Game[] = [
     thumbnail: "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 250'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%231d5580'/%3E%3Cstop offset='55%25' stop-color='%230b1526'/%3E%3Cstop offset='100%25' stop-color='%23050a14'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='400' height='250' fill='url(%23g)'/%3E%3Ccircle cx='200' cy='102' r='48' fill='%230b1526' stroke='%234de3ff' stroke-width='3' opacity='0.85'/%3E%3Ccircle cx='200' cy='102' r='30' fill='none' stroke='%23ff5d8f' stroke-width='2' stroke-dasharray='5 4'/%3E%3Ctext x='197' y='118' text-anchor='middle' font-family='monospace' font-size='44' font-weight='900' fill='%23ff5d8f'%3EK%3C/text%3E%3Ctext x='203' y='114' text-anchor='middle' font-family='monospace' font-size='44' font-weight='900' fill='%234de3ff'%3EK%3C/text%3E%3Ctext x='200' y='116' text-anchor='middle' font-family='monospace' font-size='44' font-weight='900' fill='%23e8f1ff'%3EK%3C/text%3E%3Ctext x='198' y='194' text-anchor='middle' font-family='monospace' font-size='32' font-weight='900' fill='%23ff5d8f'%3EKRILLION%3C/text%3E%3Ctext x='202' y='190' text-anchor='middle' font-family='monospace' font-size='32' font-weight='900' fill='%234de3ff'%3EKRILLION%3C/text%3E%3Ctext x='200' y='192' text-anchor='middle' font-family='monospace' font-size='32' font-weight='900' fill='%23e8f1ff'%3EKRILLION%3C/text%3E%3Ctext x='200' y='218' text-anchor='middle' font-family='monospace' font-size='12' letter-spacing='3' fill='%234de3ff'%3EONE IN A KRILLION%3C/text%3E%3C/svg%3E",
     banner: "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 250'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%231d5580'/%3E%3Cstop offset='55%25' stop-color='%230b1526'/%3E%3Cstop offset='100%25' stop-color='%23050a14'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='400' height='250' fill='url(%23g)'/%3E%3Ccircle cx='200' cy='102' r='48' fill='%230b1526' stroke='%234de3ff' stroke-width='3' opacity='0.85'/%3E%3Ccircle cx='200' cy='102' r='30' fill='none' stroke='%23ff5d8f' stroke-width='2' stroke-dasharray='5 4'/%3E%3Ctext x='200' y='116' text-anchor='middle' font-family='monospace' font-size='44' font-weight='900' fill='%23e8f1ff'%3EK%3C/text%3E%3Ctext x='200' y='192' text-anchor='middle' font-family='monospace' font-size='32' font-weight='900' fill='%23e8f1ff'%3EKRILLION%3C/text%3E%3Ctext x='200' y='218' text-anchor='middle' font-family='monospace' font-size='12' letter-spacing='3' fill='%234de3ff'%3EONE IN A KRILLION%3C/text%3E%3C/svg%3E",
     mirrors: [
-      "/api/webproxy?s=arcade&t=v1_BwRARARVXxtfBQYcWF0YAV5dW1g",
-      "https://krillion.io/"
+      "/api/webproxy?s=arcade&t=v1_BwRARARVXxtfBQYcWF0YAV5dQRIG",
+      "https://krillion.cc/"
     ],
     tags: ["Krillion", "Trivia", "Word Game", "Daily", "Puzzle", "Quiz", "Trending", "Unblocked"],
     rating: 4.9,
     plays: 275000,
     author: "Krillion",
     featured: true,
-    iframeSrc: "/api/webproxy?s=arcade&t=v1_BwRARARVXxtfBQYcWF0YAV5dW1g",
-    iframeCode: `<iframe class="game-iframe" id="game-area" title="Krillion" src="/api/webproxy?s=arcade&t=v1_BwRARARVXxtfBQYcWF0YAV5dW1g" allow="autoplay; fullscreen; focus-without-user-activation *; gamepad; keyboard-map *; accelerometer; gyroscope" allowfullscreen=""></iframe>`,
+    iframeSrc: "/api/webproxy?s=arcade&t=v1_BwRARARVXxtfBQYcWF0YAV5dQRIG",
+    iframeCode: `<iframe class="game-iframe" id="game-area" title="Krillion" src="/api/webproxy?s=arcade&t=v1_BwRARARVXxtfBQYcWF0YAV5dQRIG" allow="autoplay; fullscreen; focus-without-user-activation *; gamepad; keyboard-map *; accelerometer; gyroscope" allowfullscreen=""></iframe>`,
     controls: [
       { key: "Keyboard / Touch", action: "Type & Submit Rare Trivia Answers" }
     ]
