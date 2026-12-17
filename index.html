@@ -125,6 +125,10 @@
               if (isAppScript && clearAssetCachesAndReloadOnce()) {
                 return;
               }
+              if (src.indexOf('/src/main.tsx') !== -1 && window.location.hostname.indexOf('github.io') !== -1) {
+                showError('GitHub Pages is serving the unbuilt source branch (/src/main.tsx). In your GitHub repo go to Settings → Pages → Source and set it to "GitHub Actions", then push or re-run the "Deploy to GitHub Pages" workflow.');
+                return;
+              }
               showError('Failed to load script: ' + (src || 'unknown'));
             }
             return;

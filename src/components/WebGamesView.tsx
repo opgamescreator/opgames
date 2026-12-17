@@ -4,16 +4,18 @@ import {
   ChevronLeft,
   ChevronRight,
   Compass,
+  Cpu,
+  Globe,
   Maximize2,
   Minimize2,
   Play,
   RotateCw,
   Search,
-  ShieldCheck,
   Shuffle
 } from 'lucide-react';
 import { ThemeConfig } from '../services/themeStore';
 import { buildUnblockedWebUrl } from '../utils/proxyUrl';
+import { WebGameLauncher } from './webgames/WebGameLauncher';
 import {
   WEB_GAME_CATEGORIES,
   WEB_GAMES_CATALOG,
@@ -29,7 +31,7 @@ export const WebGamesView: React.FC<WebGamesViewProps> = ({ activeTheme }) => {
   const [selectedCategory, setSelectedCategory] = useState<WebGameCategory>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [activeGame, setActiveGame] = useState<WebGameEntry | null>(null);
-  const [transportMode, setTransportMode] = useState<'proxy' | 'direct'>('proxy');
+  const [transportMode, setTransportMode] = useState<'native' | 'proxy'>('native');
   const [reloadNonce, setReloadNonce] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
@@ -60,7 +62,7 @@ export const WebGamesView: React.FC<WebGamesViewProps> = ({ activeTheme }) => {
 
   const launchGame = (game: WebGameEntry) => {
     setActiveGame(game);
-    setTransportMode('proxy');
+    setTransportMode('native');
     setReloadNonce((n) => n + 1);
   };
 
@@ -79,10 +81,7 @@ export const WebGamesView: React.FC<WebGamesViewProps> = ({ activeTheme }) => {
   };
 
   if (activeGame) {
-    const frameSrc =
-      transportMode === 'proxy'
-        ? buildUnblockedWebUrl(activeGame.url, 'webgames')
-        : activeGame.url;
+    const frameSrc = buildUnblockedWebUrl(activeGame.url, 'webgames');
 
     return (
       <div
@@ -143,21 +142,30 @@ export const WebGamesView: React.FC<WebGamesViewProps> = ({ activeTheme }) => {
             <button
               type="button"
               onClick={() =>
-                setTransportMode((m) => (m === 'proxy' ? 'direct' : 'proxy'))
+                setTransportMode((m) => (m === 'native' ? 'proxy' : 'native'))
               }
               className="px-2.5 py-1.5 rounded-lg border text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
               style={{
-                borderColor: transportMode === 'proxy' ? accent : border,
+                borderColor: transportMode === 'native' ? accent : border,
                 backgroundColor:
-                  transportMode === 'proxy'
+                  transportMode === 'native'
                     ? activeTheme?.accentBadge || 'rgba(16, 185, 129, 0.15)'
                     : 'transparent',
-                color: transportMode === 'proxy' ? accent : '#cbd5e1'
+                color: transportMode === 'native' ? accent : '#cbd5e1'
               }}
-              title="Toggle between Unblocked Server Proxy and Direct load"
+              title="Toggle between Native Built-In Engine (never blocked) and External Live Site Proxy"
             >
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>{transportMode === 'proxy' ? 'Unblocked Proxy' : 'Direct Mode'}</span>
+              {transportMode === 'native' ? (
+                <>
+                  <Cpu className="w-3.5 h-3.5" />
+                  <span>Native Built-In</span>
+                </>
+              ) : (
+                <>
+                  <Globe className="w-3.5 h-3.5" />
+                  <span>External Proxy</span>
+                </>
+              )}
             </button>
 
             <button
@@ -165,7 +173,7 @@ export const WebGamesView: React.FC<WebGamesViewProps> = ({ activeTheme }) => {
               onClick={() => setReloadNonce((n) => n + 1)}
               className="p-1.5 rounded-lg border text-slate-300 hover:text-white hover:bg-white/10 cursor-pointer shrink-0"
               style={{ borderColor: border }}
-              title="Reload game"
+              title="Restart game"
             >
               <RotateCw className="w-3.5 h-3.5" />
             </button>
@@ -186,16 +194,24 @@ export const WebGamesView: React.FC<WebGamesViewProps> = ({ activeTheme }) => {
           </div>
         </div>
 
-        {/* Embedded Unblocked Game Viewport */}
-        <div className="flex-1 min-h-0 relative bg-[#030710]">
-          <iframe
-            key={`${activeGame.id}-${transportMode}-${reloadNonce}`}
-            src={frameSrc}
-            title={activeGame.title}
-            className="w-full h-full border-0 block"
-            allow="autoplay; fullscreen; clipboard-write; keyboard-map *; accelerometer; gyroscope"
-            allowFullScreen
-          />
+        {/* Native Built-In Engine OR Optional External Proxy */}
+        <div className="flex-1 min-h-0 flex flex-col relative bg-[#030710]">
+          {transportMode === 'native' ? (
+            <WebGameLauncher
+              key={`${activeGame.id}-${reloadNonce}`}
+              gameId={activeGame.id}
+              activeTheme={activeTheme}
+            />
+          ) : (
+            <iframe
+              key={`${activeGame.id}-proxy-${reloadNonce}`}
+              src={frameSrc}
+              title={activeGame.title}
+              className="w-full h-full border-0 block"
+              allow="autoplay; fullscreen; clipboard-write; keyboard-map *; accelerometer; gyroscope"
+              allowFullScreen
+            />
+          )}
         </div>
       </div>
     );
@@ -219,7 +235,7 @@ export const WebGamesView: React.FC<WebGamesViewProps> = ({ activeTheme }) => {
               Estimation, Trivia & Daily Web Games
             </h1>
             <p className="text-sm text-slate-300 mt-1 max-w-2xl">
-              Play Magnitudle Size It Up, Fermi.gg, and {WEB_GAMES_CATALOG.length - 2} more real daily estimation, timeline, geography, and puzzle games routed through our server proxy so school filters never block them.
+              Play Magnitudle Size It Up, Fermi.gg, and {WEB_GAMES_CATALOG.length - 2} more estimation, timeline, geography, trivia, and puzzle games built natively right inside the portal — instant loading, zero blocked iframes.
             </p>
           </div>
 
@@ -381,7 +397,7 @@ export const WebGamesView: React.FC<WebGamesViewProps> = ({ activeTheme }) => {
                 <div className="flex items-center justify-between pt-2 border-t text-xs" style={{ borderColor: border }}>
                   <span className="text-slate-400 font-medium truncate">{game.cadence}</span>
                   <span className="font-extrabold flex items-center gap-1 shrink-0" style={{ color: accent }}>
-                    <span>Play Unblocked</span>
+                    <span>Play Now</span>
                     <ChevronRight className="w-3.5 h-3.5" />
                   </span>
                 </div>
