@@ -897,7 +897,12 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
             }
           }
           if (roundResolvedRef.current || roundIdxRef.current !== curIdx) return;
-          const match = matchKrillionAnswer(trimmed, prompt.a, true);
+          const match = matchKrillionAnswer(trimmed, prompt.a, true, {
+            id: prompt.id,
+            ccId: prompt.ccId,
+            text: prompt.text,
+            cat: prompt.ccCat
+          });
           if (match) {
             finishRoundWithOutcome({
               promptId: prompt.id,
@@ -1032,7 +1037,13 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
     const match = matchKrillionAnswer(
       trimmed,
       prompt.a,
-      refusedReason ? false : prefs.answerCorrections
+      refusedReason ? false : prefs.answerCorrections,
+      {
+        id: prompt.id,
+        ccId: prompt.ccId,
+        text: prompt.text,
+        cat: prompt.ccCat
+      }
     );
     if (!match) {
       setRejectMsg(

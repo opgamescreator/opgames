@@ -776,6 +776,17 @@ function wordsToCompoundNumberString(norm: string): string | null {
       add(words.slice(0, -1).join(' '));
     }
 
+    // Safe title / geographic prefix omission ("Mount Fuji" <-> "Fuji", "President Lincoln" <-> "Lincoln")
+    const STRIP_PREFIXES = new Set([
+      'mount', 'mt', 'lake', 'river', 'cape', 'port', 'saint', 'st', 'fort', 'ft',
+      'king', 'queen', 'prince', 'princess', 'lord', 'lady', 'sir', 'president',
+      'dr', 'doctor', 'general', 'gen', 'captain', 'capt', 'mr', 'mrs', 'ms'
+    ]);
+    if (words.length >= 2 && STRIP_PREFIXES.has(words[0])) {
+      const rest = words.slice(1).join(' ');
+      if (rest.length >= 4) add(rest);
+    }
+
     // Irregular plural toggling on whole string or trailing word
     if (IRREGULAR_SINGULAR[item]) {
       add(IRREGULAR_SINGULAR[item]);
@@ -822,6 +833,13 @@ function levenshtein(a: string, b: string, limit = 3): number {
   return v0[b.length];
 }
 
+export interface KrillionPromptMeta {
+  id?: string;
+  ccId?: string;
+  text?: string;
+  cat?: string;
+}
+
 export interface AnswerLookupOutcome {
   matched: boolean;
   correctedFrom?: string;
@@ -831,10 +849,111 @@ export interface AnswerLookupOutcome {
   quip?: string;
 }
 
+function hasPlausibleWordShape(word: string): boolean {
+  if (word.length < 3 || word.length > 32) return false;
+  if (!/^[a-z]+$/.test(word)) return false;
+  if (/(.)\1\1/.test(word)) return false;
+  if (!/[aeiouy]/.test(word)) return false;
+  return true;
+}
+
+function toDisplayWord(raw: string): string {
+  const clean = raw.trim().replace(/\s+/g, ' ');
+  return clean.charAt(0).toUpperCase() + clean.slice(1);
+}
+
+function matchDynamicNicheRule(
+  rawInput: string,
+  promptMeta?: KrillionPromptMeta
+): AnswerLookupOutcome | null {
+  if (!promptMeta) return null;
+  const id = (promptMeta.ccId || promptMeta.id || '').toLowerCase();
+  const text = (promptMeta.text || '').toLowerCase();
+  const single = rawInput
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/['’-]/g, '')
+    .trim();
+
+  if (!single || !/^[a-z]+$/.test(single)) return null;
+
+  let ruleMatched = false;
+
+  if (id === 'wda-starts-poly' || text.includes('starts with "poly-"')) {
+    ruleMatched = /^poly[a-z]{3,}$/.test(single) && hasPlausibleWordShape(single);
+  } else if (id === 'wda-starts-tri' || text.includes('starts with "tri-"')) {
+    ruleMatched = /^tri[a-z]{3,}$/.test(single) && hasPlausibleWordShape(single);
+  } else if (id === 'wda-starts-tele' || text.includes('starts with "tele-"')) {
+    ruleMatched = /^tele[a-z]{3,}$/.test(single) && hasPlausibleWordShape(single);
+  } else if (id === 'wda-starts-auto' || text.includes('starts with "auto-"')) {
+    ruleMatched = /^auto[a-z]{3,}$/.test(single) && hasPlausibleWordShape(single);
+  } else if (id === 'wda-starts-x' || text.includes('starts with x')) {
+    ruleMatched = /^x[a-z]{3,}$/.test(single) && hasPlausibleWordShape(single);
+  } else if (id === 'word-starts-boo' || text.includes('starts with "boo"')) {
+    ruleMatched = /^boo[a-z]+$/.test(single) && hasPlausibleWordShape(single);
+  } else if (id === 'wda-ends-cide' || text.includes('ending in -cide')) {
+    ruleMatched = /^[a-z]{3,}cide$/.test(single) && hasPlausibleWordShape(single);
+  } else if (id === 'wda-ends-phile' || text.includes('ending in -phile')) {
+    ruleMatched = /^[a-z]{3,}phile$/.test(single) && hasPlausibleWordShape(single);
+  } else if (id === 'wda-ends-mancy' || text.includes('ending in -mancy')) {
+    ruleMatched = /^[a-z]{3,}mancy$/.test(single) && hasPlausibleWordShape(single);
+  } else if (id === 'wda-ends-scope' || text.includes('ending in -scope')) {
+    ruleMatched = /^[a-z]{3,}scope$/.test(single) && hasPlausibleWordShape(single);
+  } else if (id === 'wda-ends-gram' || text.includes('ending in -gram')) {
+    ruleMatched = /^[a-z]{3,}gram$/.test(single) && hasPlausibleWordShape(single);
+  } else if (id === 'wda-ends-cracy-archy' || text.includes('-cracy or -archy')) {
+    ruleMatched = /^[a-z]{3,}(cracy|archy)$/.test(single) && hasPlausibleWordShape(single);
+  } else if (id === 'wda-ends-esque' || text.includes('ending in -esque')) {
+    ruleMatched = /^[a-z]{3,}esque$/.test(single) && hasPlausibleWordShape(single);
+  } else if (id === 'wda-ends-ectomy' || text.includes('ending in -ectomy')) {
+    ruleMatched = /^[a-z]{3,}ectomy$/.test(single) && hasPlausibleWordShape(single);
+  } else if (id === 'wda-ends-arium-orium' || text.includes('-arium or -orium')) {
+    ruleMatched = /^[a-z]{3,}(arium|orium)$/.test(single) && hasPlausibleWordShape(single);
+  } else if (id === 'field-ends-ology' || text.includes('ending in -ology')) {
+    ruleMatched = /^[a-z]{3,}ology$/.test(single) && hasPlausibleWordShape(single);
+  } else if (id === 'wda-ough-word' || text.includes('containing "ough"')) {
+    ruleMatched = /^[a-z]*ough[a-z]*$/.test(single) && single.length >= 5 && hasPlausibleWordShape(single);
+  } else if (id === 'wda-q-not-u' || text.includes('q without u')) {
+    ruleMatched = /q/.test(single) && !/qu/.test(single) && hasPlausibleWordShape(single);
+  } else if (id === 'wda-no-vowel-word' || text.includes('no a, e, i, o or u')) {
+    ruleMatched = /^[bcdfghjklmnpqrstvwxyz]+$/.test(single) && /y/.test(single) && single.length >= 2 && single.length <= 12 && !/(.)\1\1/.test(single);
+  } else if (id === 'wda-rhymes-cat' || text.includes('rhymes with "cat"')) {
+    ruleMatched = /^[a-z]{1,12}at$/.test(single) && single.length >= 3 && hasPlausibleWordShape(single);
+  } else if (id === 'wda-silent-b' || text.includes('silent b')) {
+    ruleMatched = /^[a-z]+(mb|bt)[a-z]*$/.test(single) && hasPlausibleWordShape(single);
+  } else if (id === 'wda-silent-g' || text.includes('silent g')) {
+    ruleMatched = (/^gn[aeiouy][a-z]+$/.test(single) || /[aeiouy]gn[a-z]*$/.test(single)) && hasPlausibleWordShape(single);
+  } else if (id === 'wda-silent-w' || text.includes('silent w')) {
+    ruleMatched = (/^wr[aeiouy][a-z]{2,}$/.test(single) || /wright$/.test(single)) && hasPlausibleWordShape(single);
+  } else if (id === 'wda-silent-k' || text.includes('silent k')) {
+    ruleMatched = /^kn[aeiouy][a-z]+$/.test(single) && hasPlausibleWordShape(single);
+  } else if (id === 'wda-compound-water' || text.includes('starts with "water"')) {
+    ruleMatched = /^water[a-z]{3,}$/.test(single) && hasPlausibleWordShape(single);
+  } else if (id === 'xmasa-snow-word') {
+    ruleMatched = (/^snow[a-z]{3,}$/.test(single) || /^[a-z]{3,}snow$/.test(single)) && hasPlausibleWordShape(single);
+  } else if (id === 'xmasa-ice-word') {
+    ruleMatched = (/^ice[a-z]{3,}$/.test(single) || /^[a-z]{3,}ice$/.test(single)) && hasPlausibleWordShape(single);
+  } else if (id === 'xmasa-winter-word') {
+    ruleMatched = /^winter[a-z]{3,}$/.test(single) && hasPlausibleWordShape(single);
+  }
+
+  if (!ruleMatched) return null;
+
+  return {
+    matched: true,
+    answer: toDisplayWord(rawInput),
+    tier: 'krillion',
+    score: TIERS.krillion.score,
+    quip: 'deep cut — one in a krillion!'
+  };
+}
+
 export function matchKrillionAnswer(
   rawInput: string,
   candidates: CompactAnswerTuple[],
-  allowFuzzyCorrection: boolean
+  allowFuzzyCorrection: boolean,
+  promptMeta?: KrillionPromptMeta
 ): AnswerLookupOutcome | null {
   const normInput = normalizeAnswerText(rawInput);
   if (!normInput) return null;
@@ -854,7 +973,7 @@ export function matchKrillionAnswer(
 
   const cachedLabelVariants: string[][] = [];
 
-  // 1. Exact, plural, parenthetical, slash, possessive, US/UK spelling, number, abbreviation match
+  // 1. Exact, plural, parenthetical, slash, possessive, US/UK spelling, number, abbreviation, prefix match
   for (let i = 0; i < candidates.length; i++) {
     const [label, code, quip] = candidates[i];
     const normLabel = normalizeAnswerText(label);
@@ -892,7 +1011,11 @@ export function matchKrillionAnswer(
     }
   }
 
-  // 2. Fuzzy typo match across all normalized/expanded variants (distance 1-3 scaled by length)
+  // 2. Dynamic rule-based lexical/structural niche validation (rewards valid deep cuts even if uncurated)
+  const dynamicHit = matchDynamicNicheRule(rawInput, promptMeta);
+  if (dynamicHit) return dynamicHit;
+
+  // 3. Fuzzy typo match across all normalized/expanded variants (distance 1-3 scaled by length)
   if (!allowFuzzyCorrection || normInput.length < 4) return null;
 
   let best: { item: CompactAnswerTuple; dist: number } | null = null;
