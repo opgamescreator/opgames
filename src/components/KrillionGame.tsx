@@ -23,7 +23,7 @@ import { enrichRoundAnswers } from '../data/krillionNicheEnricher';
 import { KrillionDescentEngine } from '../utils/krillionEngine';
 import { krillionAudio } from '../utils/krillionAudio';
 import { resolveAssetUrl } from '../services/gamesStore';
-import { resolveKrillionApiUrl } from '../utils/proxyUrl';
+import { isStaticHostEnv, resolveKrillionApiUrl } from '../utils/proxyUrl';
 
 interface KrillionStats {
   gamesPlayed: number;
@@ -141,6 +141,7 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
 
   const [ccBank, setCcBank] = useState<KrillionCCBank | null>(null);
   const [liveToday, setLiveToday] = useState<KrillionCCBank['today'] | null>(null);
+  const [liveApiReachable, setLiveApiReachable] = useState<boolean>(() => !isStaticHostEnv());
   const [bankLoading, setBankLoading] = useState(true);
   const [prefs, setPrefs] = useState<KrillionPrefs>(loadPrefs);
   const [stats, setStats] = useState<KrillionStats>(loadStats);
@@ -182,13 +183,15 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
   const scoreRef = useRef(0);
   const inputValRef = useRef('');
   const seenCcIdsRef = useRef<string[]>([]);
+  const liveApiReachableRef = useRef<boolean>(!isStaticHostEnv());
 
   roundIdxRef.current = roundIdx;
   resultsRef.current = results;
   scoreRef.current = totalScore;
   inputValRef.current = inputVal;
+  liveApiReachableRef.current = liveApiReachable;
 
-  // Load complete krillion.cc bank + refresh live daily dive from krillion.cc
+  // Load complete krillion.cc bank + refresh live daily dive when API backend returns JSON
   useEffect(() => {
     let cancelled = false;
 
@@ -202,15 +205,30 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
       .catch(() => {});
 
     const loadLiveDaily = fetch(resolveKrillionApiUrl('/api/krillion/deal?mode=daily'), {
-      signal: AbortSignal.timeout(5000)
+      signal: AbortSignal.timeout(3500)
     })
-      .then(r => (r.ok ? r.json() : null))
-      .then((data: KrillionCCBank['today'] | null) => {
-        if (!cancelled && data && Array.isArray(data.prompts) && data.prompts.length > 0) {
+      .then(async r => {
+        const ct = (r.headers.get('content-type') || '').toLowerCase();
+        if (!r.ok || !ct.includes('json')) return null;
+        return (await r.json()) as KrillionCCBank['today'] | null;
+      })
+      .then(data => {
+        if (cancelled) return;
+        if (data && Array.isArray(data.prompts) && data.prompts.length > 0) {
+          liveApiReachableRef.current = true;
+          setLiveApiReachable(true);
           setLiveToday(data);
+        } else if (isStaticHostEnv()) {
+          liveApiReachableRef.current = false;
+          setLiveApiReachable(false);
         }
       })
-      .catch(() => {});
+      .catch(() => {
+        if (!cancelled && isStaticHostEnv()) {
+          liveApiReachableRef.current = false;
+          setLiveApiReachable(false);
+        }
+      });
 
     Promise.allSettled([loadCcBank, loadLiveDaily]).finally(() => {
       if (!cancelled) setBankLoading(false);
@@ -254,7 +272,7 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
         ccCat: p.cat || bankEntry?.cat || 'general',
         ccSource: p.source || bankEntry?.source,
         text: p.text,
-        a: rawA.length > 0 ? enrichRoundAnswers(p.text, rawA) : []
+        a: enrichRoundAnswers(p.text, rawA)
       };
     };
 
@@ -270,7 +288,7 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
       });
     }
 
-    // All 107 finished Archive Dives from krillion.cc (newest first)
+    // All finished Archive Dives from krillion.cc (newest first)
     const sortedArchive = [...(ccBank.archive || [])].sort((a, b) => b.dive - a.dive);
     for (const d of sortedArchive) {
       if (!Array.isArray(d.prompts) || d.prompts.length === 0) continue;
@@ -284,7 +302,8 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
       });
     }
 
-    // Chunk all 2,376 krillion.cc prompts into playable 7-prompt Unlimited & Themed dives
+    // Chunk playable krillion.cc prompts into 7-prompt Unlimited & Themed dives
+    // When offline/static-host (liveApiReachable === false), prioritize prompts with offline answers
     const bucketByMode: Record<'unlimited' | 'movies' | 'sports' | 'geography' | 'lexicon', KrillionCCBank['prompts']> = {
       unlimited: [],
       movies: [],
@@ -292,7 +311,11 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
       geography: [],
       lexicon: []
     };
-    for (const p of ccBank.prompts) {
+    const playablePrompts = liveApiReachable
+      ? ccBank.prompts
+      : ccBank.prompts.filter(p => enrichRoundAnswers(p.text, p.a || []).length > 0);
+
+    for (const p of playablePrompts) {
       const m = catToMode(p.cat, p.source);
       if (m === 'movies' || m === 'sports' || m === 'geography' || m === 'lexicon') {
         bucketByMode[m].push(p);
@@ -326,9 +349,9 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
     });
 
     return list;
-  }, [ccBank, liveToday, ccPromptById, catToMode]);
+  }, [ccBank, liveToday, liveApiReachable, ccPromptById, catToMode]);
 
-  // Flat unique Q&A list across all 2,376+ krillion.cc prompts
+  // Flat unique Q&A list across all krillion.cc prompts
   const allPromptsFlat = useMemo(() => {
     const out: Array<{ key: string; mode: KrillionModeId; gameTitle: string; round: KrillionPromptRound }> = [];
     if (!ccBank) return out;
@@ -346,7 +369,7 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
           ccCat: p.cat,
           ccSource: p.source,
           text: p.text,
-          a: p.a && p.a.length > 0 ? enrichRoundAnswers(p.text, p.a) : []
+          a: enrichRoundAnswers(p.text, p.a || [])
         }
       });
     }
@@ -367,6 +390,7 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
     if (todaySrc?.prompts) {
       todaySrc.prompts.forEach((p, idx) => {
         const found = ccPromptById.get(p.id);
+        const rawA = (p.a && p.a.length > 0 ? p.a : found?.a) || [];
         map.daily.push({
           key: `today-${p.id}-${idx}`,
           mode: 'daily',
@@ -376,7 +400,7 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
             ccId: p.id,
             ccCat: p.cat,
             text: p.text,
-            a: found?.a ? enrichRoundAnswers(p.text, found.a) : []
+            a: enrichRoundAnswers(p.text, rawA)
           }
         });
       });
@@ -496,44 +520,63 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
 
   const launchCcPackDive = useCallback(
     async (pack: CCPackDefinition) => {
-      // Try live krillion.cc deal first so players get fresh shuffled official pack rounds, fall back to ccBank
       let rounds: KrillionPromptRound[] = [];
-      try {
-        const recent = seenCcIdsRef.current.slice(-200).join(',');
-        const url = resolveKrillionApiUrl(
-          `/api/krillion/deal?mode=pack&pack=${encodeURIComponent(pack.slug)}${recent ? `&recent=${encodeURIComponent(recent)}` : ''}`
-        );
-        const r = await fetch(url, { signal: AbortSignal.timeout(3500) });
-        if (r.ok) {
-          const data = await r.json();
-          if (Array.isArray(data?.prompts) && data.prompts.length >= ROUNDS_PER_DIVE) {
-            rounds = data.prompts.slice(0, ROUNDS_PER_DIVE).map((p: any, i: number) => {
-              const found = ccPromptById.get(p.id);
-              if (!seenCcIdsRef.current.includes(p.id)) seenCcIdsRef.current.push(p.id);
-              return {
-                id: `${p.id}-${i}`,
-                ccId: p.id,
-                ccCat: p.cat || found?.cat || pack.slug,
-                text: p.text,
-                a: found?.a ? enrichRoundAnswers(p.text, found.a) : []
-              };
-            });
+      if (liveApiReachableRef.current) {
+        try {
+          const recent = seenCcIdsRef.current.slice(-200).join(',');
+          const url = resolveKrillionApiUrl(
+            `/api/krillion/deal?mode=pack&pack=${encodeURIComponent(pack.slug)}${recent ? `&recent=${encodeURIComponent(recent)}` : ''}`
+          );
+          const r = await fetch(url, { signal: AbortSignal.timeout(3500) });
+          const ct = (r.headers.get('content-type') || '').toLowerCase();
+          if (r.ok && ct.includes('json')) {
+            const data = await r.json();
+            if (Array.isArray(data?.prompts) && data.prompts.length >= ROUNDS_PER_DIVE) {
+              rounds = data.prompts.slice(0, ROUNDS_PER_DIVE).map((p: any, i: number) => {
+                const found = ccPromptById.get(p.id);
+                if (!seenCcIdsRef.current.includes(p.id)) seenCcIdsRef.current.push(p.id);
+                const rawA = (Array.isArray(p.a) && p.a.length > 0 ? p.a : found?.a) || [];
+                return {
+                  id: `${p.id}-${i}`,
+                  ccId: p.id,
+                  ccCat: p.cat || found?.cat || pack.slug,
+                  text: p.text,
+                  a: enrichRoundAnswers(p.text, rawA)
+                };
+              });
+            }
+          } else if (isStaticHostEnv()) {
+            liveApiReachableRef.current = false;
+            setLiveApiReachable(false);
           }
-        }
-      } catch {}
+        } catch {}
+      }
 
       if (rounds.length < ROUNDS_PER_DIVE && ccBank?.prompts) {
         const catSet = new Set(pack.cats);
-        const pool = ccBank.prompts.filter(
+        const allInPack = ccBank.prompts.filter(
           p => catSet.has((p.cat || '').toLowerCase()) || p.source === `pack:${pack.slug}`
         );
-        const picked = [...pool].sort(() => Math.random() - 0.5).slice(0, ROUNDS_PER_DIVE);
-        rounds = picked.map((p, i) => ({
+        const withAnswers = allInPack
+          .map(p => ({ p, a: enrichRoundAnswers(p.text, p.a || []) }))
+          .filter(x => x.a.length > 0);
+        const chosen = withAnswers.length >= ROUNDS_PER_DIVE
+          ? [...withAnswers].sort(() => Math.random() - 0.5).slice(0, ROUNDS_PER_DIVE)
+          : [
+              ...withAnswers,
+              ...allInPack
+                .filter(p => !withAnswers.some(w => w.p.id === p.id))
+                .map(p => ({ p, a: enrichRoundAnswers(p.text, p.a || []) }))
+            ]
+              .sort(() => Math.random() - 0.5)
+              .slice(0, ROUNDS_PER_DIVE);
+
+        rounds = chosen.map(({ p, a }, i) => ({
           id: `${p.id}-${i}`,
           ccId: p.id,
           ccCat: p.cat,
           text: p.text,
-          a: p.a ? enrichRoundAnswers(p.text, p.a) : []
+          a
         }));
       }
 
@@ -554,14 +597,15 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
 
   const launchModeShuffle = useCallback(
     async (modeId: KrillionModeId | 'all' = 'all') => {
-      if (modeId === 'all' || modeId === 'unlimited') {
+      if ((modeId === 'all' || modeId === 'unlimited') && liveApiReachableRef.current) {
         try {
           const recent = seenCcIdsRef.current.slice(-200).join(',');
           const url = resolveKrillionApiUrl(
             `/api/krillion/deal?mode=unlimited${recent ? `&recent=${encodeURIComponent(recent)}` : ''}`
           );
           const r = await fetch(url, { signal: AbortSignal.timeout(3500) });
-          if (r.ok) {
+          const ct = (r.headers.get('content-type') || '').toLowerCase();
+          if (r.ok && ct.includes('json')) {
             const data = await r.json();
             if (Array.isArray(data?.prompts) && data.prompts.length >= ROUNDS_PER_DIVE) {
               const num = Math.floor(100 + Math.random() * 899);
@@ -573,22 +617,28 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
                 rounds: data.prompts.slice(0, ROUNDS_PER_DIVE).map((p: any, rIdx: number) => {
                   const found = ccPromptById.get(p.id);
                   if (!seenCcIdsRef.current.includes(p.id)) seenCcIdsRef.current.push(p.id);
+                  const rawA = (Array.isArray(p.a) && p.a.length > 0 ? p.a : found?.a) || [];
                   return {
                     id: `${p.id}-${rIdx}`,
                     ccId: p.id,
                     ccCat: p.cat || found?.cat,
                     text: p.text,
-                    a: found?.a ? enrichRoundAnswers(p.text, found.a) : []
+                    a: enrichRoundAnswers(p.text, rawA)
                   };
                 })
               });
               return;
             }
+          } else if (isStaticHostEnv()) {
+            liveApiReachableRef.current = false;
+            setLiveApiReachable(false);
           }
         } catch {}
       }
 
-      const source = modeId === 'all' ? allPromptsFlat : promptsByMode[modeId];
+      const rawSource = modeId === 'all' ? allPromptsFlat : promptsByMode[modeId];
+      const populatedSource = rawSource.filter(item => item.round.a.length > 0);
+      const source = populatedSource.length >= ROUNDS_PER_DIVE ? populatedSource : rawSource;
       if (source.length < ROUNDS_PER_DIVE) return;
       const pickedIdx = new Set<number>();
       while (pickedIdx.size < ROUNDS_PER_DIVE) {
@@ -735,6 +785,7 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
       | { kind: 'refused'; reason: string }
       | { kind: 'unavailable' }
     > => {
+      if (!liveApiReachableRef.current) return { kind: 'unavailable' };
       try {
         const res = await fetch(resolveKrillionApiUrl('/api/krillion/answer'), {
           method: 'POST',
@@ -742,7 +793,14 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
           body: JSON.stringify({ promptId: ccId, answer: answerText, confirm }),
           signal: AbortSignal.timeout(4500)
         });
-        if (!res.ok) return { kind: 'unavailable' };
+        const ct = (res.headers.get('content-type') || '').toLowerCase();
+        if (!res.ok || !ct.includes('json')) {
+          if (isStaticHostEnv() || !ct.includes('json')) {
+            liveApiReachableRef.current = false;
+            setLiveApiReachable(false);
+          }
+          return { kind: 'unavailable' };
+        }
         const data = await res.json();
         if (data?.status === 'scored') {
           const tier = CC_TIER_BY_INDEX[Number(data.tier)] ?? 'schooler';
@@ -804,9 +862,9 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
           });
           return;
         }
-        // Check last typed text at buzzer via live krillion.cc or offline bank
+        // Check last typed text at buzzer via live krillion.cc (if reachable) or offline bank
         (async () => {
-          if (prompt.ccId) {
+          if (prompt.ccId && liveApiReachableRef.current) {
             const live = await checkLiveKrillionAnswer(prompt.ccId, trimmed, true);
             if (roundResolvedRef.current || roundIdxRef.current !== curIdx) return;
             if (live.kind === 'scored') {
@@ -899,8 +957,9 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
       return;
     }
 
-    // Live check with krillion.cc API (accepts 100% of real & niche answers!)
-    if (prompt.ccId) {
+    // Check offline/enriched bank immediately if live API is unreachable, or after live API if live refuses/unavailable
+    let refusedReason: string | null = null;
+    if (prompt.ccId && liveApiReachableRef.current) {
       checkingRef.current = true;
       setIsCheckingAnswer(true);
       try {
@@ -959,12 +1018,8 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
         }
 
         if (live.kind === 'refused') {
-          setRejectMsg(`“${trimmed}”: ${live.reason}`);
-          setRejectShake(true);
-          setTimeout(() => setRejectShake(false), 450);
-          engineRef.current?.rejectFx();
-          if (prefs.clearRejected) setInputVal('');
-          return;
+          // Record refusal reason, but still check local answer bank before rejecting!
+          refusedReason = live.reason;
         }
       } finally {
         checkingRef.current = false;
@@ -972,11 +1027,17 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
       }
     }
 
-    // Offline fallback against scraped krillion.cc answer bank
+    // Offline & enriched krillion.cc answer bank verification
     if (roundResolvedRef.current || roundIdxRef.current !== curIdx) return;
-    const match = matchKrillionAnswer(trimmed, prompt.a, prefs.answerCorrections);
+    const match = matchKrillionAnswer(
+      trimmed,
+      prompt.a,
+      refusedReason ? false : prefs.answerCorrections
+    );
     if (!match) {
-      setRejectMsg(`“${trimmed}” didn’t register — try another answer!`);
+      setRejectMsg(
+        refusedReason ? `“${trimmed}”: ${refusedReason}` : `“${trimmed}” didn’t register — try another answer!`
+      );
       setRejectShake(true);
       setTimeout(() => setRejectShake(false), 450);
       engineRef.current?.rejectFx();
