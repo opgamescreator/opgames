@@ -2512,5 +2512,2879 @@
     "artist": "Radiohead",
     "title": "The Tourist",
     "durationSec": 324
+  },
+  "mf-doom-madvillainy-01.mp3": {
+    "url": "https://archive.org/download/madvillainy-flac/01%20-%20The%20Illest%20Villains.mp3",
+    "artist": "MF DOOM",
+    "title": "The Illest Villains",
+    "durationSec": 116
+  },
+  "mf-doom-madvillainy-02.mp3": {
+    "url": "https://archive.org/download/madvillainy-flac/02%20-%20Accordion.mp3",
+    "artist": "MF DOOM",
+    "title": "Accordion",
+    "durationSec": 118
+  },
+  "mf-doom-madvillainy-03.mp3": {
+    "url": "https://archive.org/download/madvillainy-flac/03%20-%20Meat%20Grinder.mp3",
+    "artist": "MF DOOM",
+    "title": "Meat Grinder",
+    "durationSec": 132
+  },
+  "mf-doom-madvillainy-04.mp3": {
+    "url": "https://archive.org/download/madvillainy-flac/04%20-%20Bistro.mp3",
+    "artist": "MF DOOM",
+    "title": "Bistro",
+    "durationSec": 67
+  },
+  "mf-doom-madvillainy-05.mp3": {
+    "url": "https://archive.org/download/madvillainy-flac/05%20-%20Raid.mp3",
+    "artist": "MF DOOM",
+    "title": "Raid",
+    "durationSec": 151
+  },
+  "mf-doom-madvillainy-06.mp3": {
+    "url": "https://archive.org/download/madvillainy-flac/06%20-%20America's%20Most%20Blunted.mp3",
+    "artist": "MF DOOM",
+    "title": "America's Most Blunted",
+    "durationSec": 234
+  },
+  "mf-doom-madvillainy-07.mp3": {
+    "url": "https://archive.org/download/madvillainy-flac/07%20-%20Sickfit.mp3",
+    "artist": "MF DOOM",
+    "title": "Sickfit",
+    "durationSec": 82
+  },
+  "mf-doom-madvillainy-08.mp3": {
+    "url": "https://archive.org/download/madvillainy-flac/08%20-%20Rainbows.mp3",
+    "artist": "MF DOOM",
+    "title": "Rainbows",
+    "durationSec": 172
+  },
+  "mf-doom-madvillainy-09.mp3": {
+    "url": "https://archive.org/download/madvillainy-flac/09%20-%20Curls.mp3",
+    "artist": "MF DOOM",
+    "title": "Curls",
+    "durationSec": 96
+  },
+  "mf-doom-madvillainy-10.mp3": {
+    "url": "https://archive.org/download/madvillainy-flac/10%20-%20Do%20Not%20Fire!.mp3",
+    "artist": "MF DOOM",
+    "title": "Do Not Fire!",
+    "durationSec": 53
+  },
+  "mf-doom-madvillainy-11.mp3": {
+    "url": "https://archive.org/download/madvillainy-flac/11%20-%20Money%20Folder.mp3",
+    "artist": "MF DOOM",
+    "title": "Money Folder",
+    "durationSec": 183
+  },
+  "mf-doom-madvillainy-12.mp3": {
+    "url": "https://archive.org/download/madvillainy-flac/12%20-%20Shadows%20of%20Tomorrow.mp3",
+    "artist": "MF DOOM",
+    "title": "Shadows Of Tomorrow",
+    "durationSec": 156
+  },
+  "mf-doom-madvillainy-13.mp3": {
+    "url": "https://archive.org/download/madvillainy-flac/13%20-%20Operation%20Lifesaver%20aka%20Mint%20Test.mp3",
+    "artist": "MF DOOM",
+    "title": "Operation Lifesaver aka Mint Test",
+    "durationSec": 90
+  },
+  "mf-doom-madvillainy-14.mp3": {
+    "url": "https://archive.org/download/madvillainy-flac/14%20-%20Figaro.mp3",
+    "artist": "MF DOOM",
+    "title": "Figaro",
+    "durationSec": 145
+  },
+  "mf-doom-madvillainy-15.mp3": {
+    "url": "https://archive.org/download/madvillainy-flac/15%20-%20Hardcore%20Hustle.mp3",
+    "artist": "MF DOOM",
+    "title": "Hardcore Hustle",
+    "durationSec": 82
+  },
+  "mf-doom-madvillainy-16.mp3": {
+    "url": "https://archive.org/download/madvillainy-flac/16%20-%20Strange%20Ways.mp3",
+    "artist": "MF DOOM",
+    "title": "Strange Ways",
+    "durationSec": 112
+  },
+  "mf-doom-mm-food-01.mp3": {
+    "url": "https://archive.org/download/mm-food-flac/01%20Beef%20Rap.mp3",
+    "artist": "MF DOOM",
+    "title": "Beef Rap",
+    "durationSec": 280
+  },
+  "mf-doom-mm-food-02.mp3": {
+    "url": "https://archive.org/download/mm-food-flac/02%20Hoe%20Cakes.mp3",
+    "artist": "MF DOOM",
+    "title": "Hoe Cakes",
+    "durationSec": 234
+  },
+  "mf-doom-mm-food-03.mp3": {
+    "url": "https://archive.org/download/mm-food-flac/03%20Potholderz%20feat.%20Count%20Bass%20D.mp3",
+    "artist": "MF DOOM",
+    "title": "Potholderz feat. Count Bass D",
+    "durationSec": 201
+  },
+  "mf-doom-mm-food-04.mp3": {
+    "url": "https://archive.org/download/mm-food-flac/04%20One%20Beer.mp3",
+    "artist": "MF DOOM",
+    "title": "One Beer",
+    "durationSec": 259
+  },
+  "mf-doom-mm-food-05.mp3": {
+    "url": "https://archive.org/download/mm-food-flac/05%20Deep%20Fried%20Frenz.mp3",
+    "artist": "MF DOOM",
+    "title": "Deep Fried Frenz",
+    "durationSec": 300
+  },
+  "mf-doom-mm-food-06.mp3": {
+    "url": "https://archive.org/download/mm-food-flac/06%20Poo-Putt%20Platter.mp3",
+    "artist": "MF DOOM",
+    "title": "Poo-Putt Platter",
+    "durationSec": 74
+  },
+  "mf-doom-mm-food-07.mp3": {
+    "url": "https://archive.org/download/mm-food-flac/07%20Fillet-O-Rapper.mp3",
+    "artist": "MF DOOM",
+    "title": "Fillet-O-Rapper",
+    "durationSec": 64
+  },
+  "mf-doom-mm-food-08.mp3": {
+    "url": "https://archive.org/download/mm-food-flac/08%20Gumbo.mp3",
+    "artist": "MF DOOM",
+    "title": "Gumbo",
+    "durationSec": 49
+  },
+  "mf-doom-mm-food-09.mp3": {
+    "url": "https://archive.org/download/mm-food-flac/09%20Fig%20Leaf%20Bi-Carbonate.mp3",
+    "artist": "MF DOOM",
+    "title": "Fig Leaf Bi-Carbonate",
+    "durationSec": 199
+  },
+  "mf-doom-mm-food-10.mp3": {
+    "url": "https://archive.org/download/mm-food-flac/10%20Kon%20Karne.mp3",
+    "artist": "MF DOOM",
+    "title": "Kon Karne",
+    "durationSec": 172
+  },
+  "mf-doom-mm-food-11.mp3": {
+    "url": "https://archive.org/download/mm-food-flac/11%20Guinnesses%20feat.%20Angelika%20%26%204ize.mp3",
+    "artist": "MF DOOM",
+    "title": "Guinnesses feat. Angelika & 4ize",
+    "durationSec": 282
+  },
+  "mf-doom-mm-food-12.mp3": {
+    "url": "https://archive.org/download/mm-food-flac/12%20Kon%20Queso.mp3",
+    "artist": "MF DOOM",
+    "title": "Kon Queso",
+    "durationSec": 240
+  },
+  "mf-doom-mm-food-13.mp3": {
+    "url": "https://archive.org/download/mm-food-flac/13%20Rapp%20Snitch%20Knishes%20feat.%20Mr.%20Fantas.mp3",
+    "artist": "MF DOOM",
+    "title": "Rapp Snitch Knishes feat. Mr. Fantastik",
+    "durationSec": 173
+  },
+  "mf-doom-mm-food-14.mp3": {
+    "url": "https://archive.org/download/mm-food-flac/14%20Vomitspit.mp3",
+    "artist": "MF DOOM",
+    "title": "Vomitspit",
+    "durationSec": 168
+  },
+  "mf-doom-mm-food-15.mp3": {
+    "url": "https://archive.org/download/mm-food-flac/15%20Kookies.mp3",
+    "artist": "MF DOOM",
+    "title": "Kookies",
+    "durationSec": 242
+  },
+  "mf-doom-doomsday-01.mp3": {
+    "url": "https://archive.org/download/operation-doomsday-disc1-flac/01%20-%20The%20Time%20We%20Faced%20Doom%20(Skit).mp3",
+    "artist": "MF DOOM",
+    "title": "The Time We Faced Doom (Skit)",
+    "durationSec": 125
+  },
+  "mf-doom-doomsday-02.mp3": {
+    "url": "https://archive.org/download/operation-doomsday-disc1-flac/Disc%202/01%20-%20Dead%20Bent%20-%2012inch%20Version.mp3",
+    "artist": "MF DOOM",
+    "title": "Dead Bent - 12\" Version",
+    "durationSec": 197
+  },
+  "mf-doom-doomsday-03.mp3": {
+    "url": "https://archive.org/download/operation-doomsday-disc1-flac/02%20-%20Doomsday.mp3",
+    "artist": "MF DOOM",
+    "title": "Doomsday",
+    "durationSec": 298
+  },
+  "mf-doom-doomsday-04.mp3": {
+    "url": "https://archive.org/download/operation-doomsday-disc1-flac/Disc%202/02%20-%20Gas%20Drawls%20-%2012inch%20Version.mp3",
+    "artist": "MF DOOM",
+    "title": "Gas Drawls - 12\" Version",
+    "durationSec": 238
+  },
+  "mf-doom-doomsday-05.mp3": {
+    "url": "https://archive.org/download/operation-doomsday-disc1-flac/03%20-%20Rhymes%20Like%20Dimes.mp3",
+    "artist": "MF DOOM",
+    "title": "Rhymes Like Dimes",
+    "durationSec": 259
+  },
+  "mf-doom-doomsday-06.mp3": {
+    "url": "https://archive.org/download/operation-doomsday-disc1-flac/Disc%202/03%20-%20Hey%20-%2012inch%20Version.mp3",
+    "artist": "MF DOOM",
+    "title": "Hey - 12\" Version",
+    "durationSec": 248
+  },
+  "mf-doom-doomsday-07.mp3": {
+    "url": "https://archive.org/download/operation-doomsday-disc1-flac/04%20-%20The%20Finest.mp3",
+    "artist": "MF DOOM",
+    "title": "The Finest",
+    "durationSec": 241
+  },
+  "mf-doom-doomsday-08.mp3": {
+    "url": "https://archive.org/download/operation-doomsday-disc1-flac/Disc%202/04%20-%20Greenbacks%20-%2012inch%20Version.mp3",
+    "artist": "MF DOOM",
+    "title": "Greenbacks - 12\" Version",
+    "durationSec": 238
+  },
+  "mf-doom-doomsday-09.mp3": {
+    "url": "https://archive.org/download/operation-doomsday-disc1-flac/05%20-%20Back%20In%20The%20Days%20(Skit).mp3",
+    "artist": "MF DOOM",
+    "title": "Back In The Days (Skit)",
+    "durationSec": 45
+  },
+  "mf-doom-doomsday-10.mp3": {
+    "url": "https://archive.org/download/operation-doomsday-disc1-flac/Disc%202/05%20-%20Go%20With%20The%20Flow%20-%2012inch%20Version.mp3",
+    "artist": "MF DOOM",
+    "title": "Go With The Flow - 12\" Version",
+    "durationSec": 223
+  },
+  "mf-doom-doomsday-11.mp3": {
+    "url": "https://archive.org/download/operation-doomsday-disc1-flac/06%20-%20Go%20With%20The%20Flow.mp3",
+    "artist": "MF DOOM",
+    "title": "Go With The Flow",
+    "durationSec": 217
+  },
+  "mf-doom-doomsday-12.mp3": {
+    "url": "https://archive.org/download/operation-doomsday-disc1-flac/Disc%202/06%20-%20Go%20With%20The%20Flow%20-%20Raw%20Rhymes.mp3",
+    "artist": "MF DOOM",
+    "title": "Go With The Flow - Raw Rhymes",
+    "durationSec": 223
+  },
+  "mf-doom-doomsday-13.mp3": {
+    "url": "https://archive.org/download/operation-doomsday-disc1-flac/07%20-%20Tick%2C%20Tick.mp3",
+    "artist": "MF DOOM",
+    "title": "Tick, Tick...",
+    "durationSec": 245
+  },
+  "mf-doom-doomsday-14.mp3": {
+    "url": "https://archive.org/download/operation-doomsday-disc1-flac/Disc%202/07%20-%20I%20Hear%20Voices%20Pt.%201%20-%2012inch%20Version.mp3",
+    "artist": "MF DOOM",
+    "title": "I Hear Voices Pt. 1 - 12\" Version",
+    "durationSec": 172
+  },
+  "mf-doom-doomsday-15.mp3": {
+    "url": "https://archive.org/download/operation-doomsday-disc1-flac/08%20-%20Red%20And%20Gold.mp3",
+    "artist": "MF DOOM",
+    "title": "Red And Gold",
+    "durationSec": 283
+  },
+  "mf-doom-doomsday-16.mp3": {
+    "url": "https://archive.org/download/operation-doomsday-disc1-flac/Disc%202/08%20-%20I%20Hear%20Voices%20Pt.%202%20-%2012inch%20Version.mp3",
+    "artist": "MF DOOM",
+    "title": "I Hear Voices Pt. 2 - 12\" Version",
+    "durationSec": 127
+  },
+  "mac-miller-swimming-01.mp3": {
+    "url": "https://archive.org/download/mac-miller-swimming_202506/Hurt%20Feelings.mp3",
+    "artist": "Mac Miller",
+    "title": "Hurt Feelings",
+    "durationSec": 246
+  },
+  "mac-miller-swimming-02.mp3": {
+    "url": "https://archive.org/download/mac-miller-swimming_202506/What's%20the%20Use-.mp3",
+    "artist": "Mac Miller",
+    "title": "What's the Use?",
+    "durationSec": 289
+  },
+  "mac-miller-swimming-03.mp3": {
+    "url": "https://archive.org/download/mac-miller-swimming_202506/Perfecto.mp3",
+    "artist": "Mac Miller",
+    "title": "Perfecto",
+    "durationSec": 215
+  },
+  "mac-miller-swimming-04.mp3": {
+    "url": "https://archive.org/download/mac-miller-swimming_202506/Self%20Care.mp3",
+    "artist": "Mac Miller",
+    "title": "Self Care",
+    "durationSec": 345
+  },
+  "mac-miller-swimming-05.mp3": {
+    "url": "https://archive.org/download/mac-miller-swimming_202506/Wings.mp3",
+    "artist": "Mac Miller",
+    "title": "Wings",
+    "durationSec": 250
+  },
+  "mac-miller-swimming-06.mp3": {
+    "url": "https://archive.org/download/mac-miller-swimming_202506/Ladders.mp3",
+    "artist": "Mac Miller",
+    "title": "Ladders",
+    "durationSec": 287
+  },
+  "mac-miller-swimming-07.mp3": {
+    "url": "https://archive.org/download/mac-miller-swimming_202506/Small%20Worlds.mp3",
+    "artist": "Mac Miller",
+    "title": "Small Worlds",
+    "durationSec": 272
+  },
+  "mac-miller-swimming-08.mp3": {
+    "url": "https://archive.org/download/mac-miller-swimming_202506/Conversation%20Pt.%201.mp3",
+    "artist": "Mac Miller",
+    "title": "Conversation Pt. 1",
+    "durationSec": 210
+  },
+  "mac-miller-swimming-09.mp3": {
+    "url": "https://archive.org/download/mac-miller-swimming_202506/Dunno.mp3",
+    "artist": "Mac Miller",
+    "title": "Dunno",
+    "durationSec": 237
+  },
+  "mac-miller-swimming-10.mp3": {
+    "url": "https://archive.org/download/mac-miller-swimming_202506/Jet%20Fuel.mp3",
+    "artist": "Mac Miller",
+    "title": "Jet Fuel",
+    "durationSec": 345
+  },
+  "mac-miller-swimming-11.mp3": {
+    "url": "https://archive.org/download/mac-miller-swimming_202506/2009.mp3",
+    "artist": "Mac Miller",
+    "title": "2009",
+    "durationSec": 348
+  },
+  "mac-miller-swimming-12.mp3": {
+    "url": "https://archive.org/download/mac-miller-swimming_202506/So%20It%20Goes.mp3",
+    "artist": "Mac Miller",
+    "title": "So It Goes",
+    "durationSec": 313
+  },
+  "carti-wlr-01.mp3": {
+    "url": "https://archive.org/download/playboi-carti-whole-lotta-red_202404/01%20Rockstar%20Made.mp3",
+    "artist": "Playboi Carti",
+    "title": "Rockstar Made",
+    "durationSec": 193
+  },
+  "carti-wlr-02.mp3": {
+    "url": "https://archive.org/download/playboi-carti-whole-lotta-red_202404/02%20Go2DaMoon%20(feat.%20Kanye%20West).mp3",
+    "artist": "Playboi Carti",
+    "title": "Go2DaMoon (feat. Kanye West)",
+    "durationSec": 119
+  },
+  "carti-wlr-03.mp3": {
+    "url": "https://archive.org/download/playboi-carti-whole-lotta-red_202404/03%20Stop%20Breathing.mp3",
+    "artist": "Playboi Carti",
+    "title": "Stop Breathing",
+    "durationSec": 218
+  },
+  "carti-wlr-04.mp3": {
+    "url": "https://archive.org/download/playboi-carti-whole-lotta-red_202404/04%20Beno!.mp3",
+    "artist": "Playboi Carti",
+    "title": "Beno!",
+    "durationSec": 153
+  },
+  "carti-wlr-05.mp3": {
+    "url": "https://archive.org/download/playboi-carti-whole-lotta-red_202404/05%20JumpOutTheHouse.mp3",
+    "artist": "Playboi Carti",
+    "title": "JumpOutTheHouse",
+    "durationSec": 93
+  },
+  "carti-wlr-06.mp3": {
+    "url": "https://archive.org/download/playboi-carti-whole-lotta-red_202404/06%20M3tamorphosis%20(feat.%20Kid%20Cudi).mp3",
+    "artist": "Playboi Carti",
+    "title": "M3tamorphosis (feat. Kid Cudi)",
+    "durationSec": 312
+  },
+  "carti-wlr-07.mp3": {
+    "url": "https://archive.org/download/playboi-carti-whole-lotta-red_202404/07%20Slay3r.mp3",
+    "artist": "Playboi Carti",
+    "title": "Slay3r",
+    "durationSec": 164
+  },
+  "carti-wlr-08.mp3": {
+    "url": "https://archive.org/download/playboi-carti-whole-lotta-red_202404/08%20No%20Sl33p.mp3",
+    "artist": "Playboi Carti",
+    "title": "No Sl33p",
+    "durationSec": 88
+  },
+  "carti-wlr-09.mp3": {
+    "url": "https://archive.org/download/playboi-carti-whole-lotta-red_202404/09%20New%20Tank.mp3",
+    "artist": "Playboi Carti",
+    "title": "New Tank",
+    "durationSec": 89
+  },
+  "carti-wlr-10.mp3": {
+    "url": "https://archive.org/download/playboi-carti-whole-lotta-red_202404/10%20Teen%20X%20(feat.%20Future).mp3",
+    "artist": "Playboi Carti",
+    "title": "Teen X (feat. Future)",
+    "durationSec": 205
+  },
+  "carti-wlr-11.mp3": {
+    "url": "https://archive.org/download/playboi-carti-whole-lotta-red_202404/11%20Meh.mp3",
+    "artist": "Playboi Carti",
+    "title": "Meh",
+    "durationSec": 118
+  },
+  "carti-wlr-12.mp3": {
+    "url": "https://archive.org/download/playboi-carti-whole-lotta-red_202404/12%20Vamp%20Anthem.mp3",
+    "artist": "Playboi Carti",
+    "title": "Vamp Anthem",
+    "durationSec": 124
+  },
+  "carti-wlr-13.mp3": {
+    "url": "https://archive.org/download/playboi-carti-whole-lotta-red_202404/13%20New%20N3on.mp3",
+    "artist": "Playboi Carti",
+    "title": "New N3on",
+    "durationSec": 116
+  },
+  "carti-wlr-14.mp3": {
+    "url": "https://archive.org/download/playboi-carti-whole-lotta-red_202404/14%20Control.mp3",
+    "artist": "Playboi Carti",
+    "title": "Control",
+    "durationSec": 197
+  },
+  "carti-wlr-15.mp3": {
+    "url": "https://archive.org/download/playboi-carti-whole-lotta-red_202404/15%20Punk%20Monk.mp3",
+    "artist": "Playboi Carti",
+    "title": "Punk Monk",
+    "durationSec": 229
+  },
+  "carti-wlr-16.mp3": {
+    "url": "https://archive.org/download/playboi-carti-whole-lotta-red_202404/16%20On%20That%20Time.mp3",
+    "artist": "Playboi Carti",
+    "title": "On That Time",
+    "durationSec": 102
+  },
+  "asap-alla-01.mp3": {
+    "url": "https://archive.org/download/aap-rocky-at.long.last.aap/Holy%20Ghost%20(Ft.%20Joe%20Fox).mp3",
+    "artist": "A$AP Rocky",
+    "title": "Holy Ghost (Ft. Joe Fox)",
+    "durationSec": 191
+  },
+  "asap-alla-02.mp3": {
+    "url": "https://archive.org/download/aap-rocky-at.long.last.aap/Canal%20St.%20(Ft.%20Bones).mp3",
+    "artist": "A$AP Rocky",
+    "title": "Canal St. (Ft. Bones)",
+    "durationSec": 227
+  },
+  "asap-alla-03.mp3": {
+    "url": "https://archive.org/download/aap-rocky-at.long.last.aap/Fine%20Whine%20(Ft.%20Joe%20Fox%2C%20Future%20%26%20M.I.A.).mp3",
+    "artist": "A$AP Rocky",
+    "title": "Fine Whine (Ft. Joe Fox, Future & M.I.A.)",
+    "durationSec": 219
+  },
+  "asap-alla-04.mp3": {
+    "url": "https://archive.org/download/aap-rocky-at.long.last.aap/L%24D.mp3",
+    "artist": "A$AP Rocky",
+    "title": "L$D",
+    "durationSec": 238
+  },
+  "asap-alla-05.mp3": {
+    "url": "https://archive.org/download/aap-rocky-at.long.last.aap/Excuse%20Me.mp3",
+    "artist": "A$AP Rocky",
+    "title": "Excuse Me",
+    "durationSec": 238
+  },
+  "asap-alla-06.mp3": {
+    "url": "https://archive.org/download/aap-rocky-at.long.last.aap/JD.mp3",
+    "artist": "A$AP Rocky",
+    "title": "JD",
+    "durationSec": 106
+  },
+  "asap-alla-07.mp3": {
+    "url": "https://archive.org/download/aap-rocky-at.long.last.aap/Lord%20Pretty%20Flacko%20Jodye%202%20(LPFJ2).mp3",
+    "artist": "A$AP Rocky",
+    "title": "Lord Pretty Flacko Jodye 2 (LPFJ2)",
+    "durationSec": 127
+  },
+  "asap-alla-08.mp3": {
+    "url": "https://archive.org/download/aap-rocky-at.long.last.aap/Electric%20Body%20(Ft.%20ScHoolboy%20Q).mp3",
+    "artist": "A$AP Rocky",
+    "title": "Electric Body (Ft. ScHoolboy Q)",
+    "durationSec": 255
+  },
+  "asap-alla-09.mp3": {
+    "url": "https://archive.org/download/aap-rocky-at.long.last.aap/Jukebox%20Joints%20(Ft.%20Joe%20Fox%20%26%20Kanye%20West).mp3",
+    "artist": "A$AP Rocky",
+    "title": "Jukebox Joints (Ft. Joe Fox & Kanye West)",
+    "durationSec": 324
+  },
+  "asap-alla-10.mp3": {
+    "url": "https://archive.org/download/aap-rocky-at.long.last.aap/Max%20B%20(Ft.%20Joe%20Fox).mp3",
+    "artist": "A$AP Rocky",
+    "title": "Max B (Ft. Joe Fox)",
+    "durationSec": 241
+  },
+  "asap-alla-11.mp3": {
+    "url": "https://archive.org/download/aap-rocky-at.long.last.aap/Pharsyde%20(Ft.%20Joe%20Fox).mp3",
+    "artist": "A$AP Rocky",
+    "title": "Pharsyde (Ft. Joe Fox)",
+    "durationSec": 222
+  },
+  "asap-alla-12.mp3": {
+    "url": "https://archive.org/download/aap-rocky-at.long.last.aap/Wavybone%20(Ft.%20Juicy%20J%20%26%20UGK).mp3",
+    "artist": "A$AP Rocky",
+    "title": "Wavybone (Ft. Juicy J & UGK)",
+    "durationSec": 303
+  },
+  "asap-alla-13.mp3": {
+    "url": "https://archive.org/download/aap-rocky-at.long.last.aap/West%20Side%20Highway%20(Ft.%20James%20Fauntleroy).mp3",
+    "artist": "A$AP Rocky",
+    "title": "West Side Highway (Ft. James Fauntleroy)",
+    "durationSec": 177
+  },
+  "asap-alla-14.mp3": {
+    "url": "https://archive.org/download/aap-rocky-at.long.last.aap/Better%20Things.mp3",
+    "artist": "A$AP Rocky",
+    "title": "Better Things",
+    "durationSec": 200
+  },
+  "asap-alla-15.mp3": {
+    "url": "https://archive.org/download/aap-rocky-at.long.last.aap/M'%24%20(Ft.%20Lil'%20Wayne).mp3",
+    "artist": "A$AP Rocky",
+    "title": "M'$ (Ft. Lil' Wayne)",
+    "durationSec": 233
+  },
+  "asap-alla-16.mp3": {
+    "url": "https://archive.org/download/aap-rocky-at.long.last.aap/Dreams%20(Interlude).mp3",
+    "artist": "A$AP Rocky",
+    "title": "Dreams (Interlude)",
+    "durationSec": 137
+  },
+  "kid-cudi-motm-01.mp3": {
+    "url": "https://archive.org/download/man-on-the-moon-kid-cudi/In%20My%20Dreams%20(Cudder%20Anthem).mp3",
+    "artist": "Kid Cudi",
+    "title": "In My Dreams (Cudder Anthem)",
+    "durationSec": 199
+  },
+  "kid-cudi-motm-02.mp3": {
+    "url": "https://archive.org/download/man-on-the-moon-kid-cudi/Simple%20As....mp3",
+    "artist": "Kid Cudi",
+    "title": "Simple As...",
+    "durationSec": 151
+  },
+  "kid-cudi-motm-03.mp3": {
+    "url": "https://archive.org/download/man-on-the-moon-kid-cudi/Solo%20Dolo%20(Nightmare).mp3",
+    "artist": "Kid Cudi",
+    "title": "Solo Dolo (Nightmare)",
+    "durationSec": 266
+  },
+  "kid-cudi-motm-04.mp3": {
+    "url": "https://archive.org/download/man-on-the-moon-kid-cudi/My%20World.mp3",
+    "artist": "Kid Cudi",
+    "title": "My World",
+    "durationSec": 243
+  },
+  "kid-cudi-motm-05.mp3": {
+    "url": "https://archive.org/download/man-on-the-moon-kid-cudi/Day%20'N'%20Nite%20(Nightmare).mp3",
+    "artist": "Kid Cudi",
+    "title": "Day 'N' Nite (Nightmare)",
+    "durationSec": 228
+  },
+  "kid-cudi-motm-06.mp3": {
+    "url": "https://archive.org/download/man-on-the-moon-kid-cudi/Sky%20Might%20Fall.mp3",
+    "artist": "Kid Cudi",
+    "title": "Sky Might Fall",
+    "durationSec": 221
+  },
+  "kid-cudi-motm-07.mp3": {
+    "url": "https://archive.org/download/man-on-the-moon-kid-cudi/Alive%20(Nightmare).mp3",
+    "artist": "Kid Cudi",
+    "title": "Alive (Nightmare)",
+    "durationSec": 247
+  },
+  "kid-cudi-motm-08.mp3": {
+    "url": "https://archive.org/download/man-on-the-moon-kid-cudi/Cudi%20Zone.mp3",
+    "artist": "Kid Cudi",
+    "title": "Cudi Zone",
+    "durationSec": 259
+  },
+  "kid-cudi-motm-09.mp3": {
+    "url": "https://archive.org/download/man-on-the-moon-kid-cudi/Make%20Her%20Say.mp3",
+    "artist": "Kid Cudi",
+    "title": "Make Her Say",
+    "durationSec": 198
+  },
+  "kid-cudi-motm-10.mp3": {
+    "url": "https://archive.org/download/man-on-the-moon-kid-cudi/Pursuit%20Of%20Happiness%20(Nightmare).mp3",
+    "artist": "Kid Cudi",
+    "title": "Pursuit Of Happiness (Nightmare)",
+    "durationSec": 295
+  },
+  "kid-cudi-motm-11.mp3": {
+    "url": "https://archive.org/download/man-on-the-moon-kid-cudi/Hyyerr.mp3",
+    "artist": "Kid Cudi",
+    "title": "Hyyerr",
+    "durationSec": 212
+  },
+  "kid-cudi-motm-12.mp3": {
+    "url": "https://archive.org/download/man-on-the-moon-kid-cudi/Up%20Up%20%26%20Away.mp3",
+    "artist": "Kid Cudi",
+    "title": "Up Up & Away",
+    "durationSec": 251
+  },
+  "kid-cudi-motm-13.mp3": {
+    "url": "https://archive.org/download/man-on-the-moon-kid-cudi/Man%20On%20The%20Moon.mp3",
+    "artist": "Kid Cudi",
+    "title": "Man On The Moon",
+    "durationSec": 211
+  },
+  "kid-cudi-motm-14.mp3": {
+    "url": "https://archive.org/download/man-on-the-moon-kid-cudi/T.G.I.F..mp3",
+    "artist": "Kid Cudi",
+    "title": "T.G.I.F.",
+    "durationSec": 151
+  },
+  "kid-cudi-motm-15.mp3": {
+    "url": "https://archive.org/download/man-on-the-moon-kid-cudi/Is%20There%20Any%20Love.mp3",
+    "artist": "Kid Cudi",
+    "title": "Is There Any Love",
+    "durationSec": 211
+  },
+  "gambino-awaken-01.mp3": {
+    "url": "https://archive.org/download/2016-childish-gambino-awaken-my-love/01%20-%20Me%20and%20Your%20Mama.mp3",
+    "artist": "Childish Gambino",
+    "title": "Me and Your Mama",
+    "durationSec": 200
+  },
+  "gambino-awaken-02.mp3": {
+    "url": "https://archive.org/download/2016-childish-gambino-awaken-my-love/02%20-%20Have%20Some%20Love.mp3",
+    "artist": "Childish Gambino",
+    "title": "Have Some Love",
+    "durationSec": 200
+  },
+  "gambino-awaken-03.mp3": {
+    "url": "https://archive.org/download/2016-childish-gambino-awaken-my-love/03%20-%20Boogieman.mp3",
+    "artist": "Childish Gambino",
+    "title": "Boogieman",
+    "durationSec": 200
+  },
+  "gambino-awaken-04.mp3": {
+    "url": "https://archive.org/download/2016-childish-gambino-awaken-my-love/04%20-%20Zombies.mp3",
+    "artist": "Childish Gambino",
+    "title": "Zombies",
+    "durationSec": 200
+  },
+  "gambino-awaken-05.mp3": {
+    "url": "https://archive.org/download/2016-childish-gambino-awaken-my-love/05%20-%20Riot.mp3",
+    "artist": "Childish Gambino",
+    "title": "Riot",
+    "durationSec": 200
+  },
+  "gambino-awaken-06.mp3": {
+    "url": "https://archive.org/download/2016-childish-gambino-awaken-my-love/06%20-%20Redbone.mp3",
+    "artist": "Childish Gambino",
+    "title": "Redbone",
+    "durationSec": 200
+  },
+  "gambino-awaken-07.mp3": {
+    "url": "https://archive.org/download/2016-childish-gambino-awaken-my-love/07%20-%20California.mp3",
+    "artist": "Childish Gambino",
+    "title": "California",
+    "durationSec": 200
+  },
+  "gambino-awaken-08.mp3": {
+    "url": "https://archive.org/download/2016-childish-gambino-awaken-my-love/08%20-%20Terrified.mp3",
+    "artist": "Childish Gambino",
+    "title": "Terrified",
+    "durationSec": 200
+  },
+  "gambino-awaken-09.mp3": {
+    "url": "https://archive.org/download/2016-childish-gambino-awaken-my-love/09%20-%20Baby%20Boy.mp3",
+    "artist": "Childish Gambino",
+    "title": "Baby Boy",
+    "durationSec": 200
+  },
+  "gambino-awaken-10.mp3": {
+    "url": "https://archive.org/download/2016-childish-gambino-awaken-my-love/10%20-%20The%20Night%20Me%20and%20Your%20Mama%20Met.mp3",
+    "artist": "Childish Gambino",
+    "title": "The Night Me and Your Mama Met",
+    "durationSec": 200
+  },
+  "gambino-awaken-11.mp3": {
+    "url": "https://archive.org/download/2016-childish-gambino-awaken-my-love/11%20-%20Stand%20Tall.mp3",
+    "artist": "Childish Gambino",
+    "title": "Stand Tall",
+    "durationSec": 200
+  },
+  "outkast-stankonia-01.mp3": {
+    "url": "https://archive.org/download/12-stanklove/01%20Gangsta%20Shit.mp3",
+    "artist": "OutKast",
+    "title": "Gangsta Shit",
+    "durationSec": 282
+  },
+  "outkast-stankonia-02.mp3": {
+    "url": "https://archive.org/download/12-stanklove/02%20So%20Fresh%20So%20Clean.mp3",
+    "artist": "OutKast",
+    "title": "So Fresh So Clean",
+    "durationSec": 249
+  },
+  "outkast-stankonia-03.mp3": {
+    "url": "https://archive.org/download/12-stanklove/03%20Ms%20Jackson.mp3",
+    "artist": "OutKast",
+    "title": "Ms Jackson",
+    "durationSec": 275
+  },
+  "outkast-stankonia-04.mp3": {
+    "url": "https://archive.org/download/12-stanklove/04%20Red%20Velvet.mp3",
+    "artist": "OutKast",
+    "title": "Red Velvet",
+    "durationSec": 246
+  },
+  "outkast-stankonia-05.mp3": {
+    "url": "https://archive.org/download/12-stanklove/05%20Gasoline%20Dreams.mp3",
+    "artist": "OutKast",
+    "title": "Gasoline Dreams",
+    "durationSec": 220
+  },
+  "outkast-stankonia-06.mp3": {
+    "url": "https://archive.org/download/12-stanklove/06%20Snappin%20and%20Trappin.mp3",
+    "artist": "OutKast",
+    "title": "Snappin and Trappin",
+    "durationSec": 265
+  },
+  "outkast-stankonia-07.mp3": {
+    "url": "https://archive.org/download/12-stanklove/07%20B%20O%20B%20(Bombs%20Over%20Baghdad).mp3",
+    "artist": "OutKast",
+    "title": "B O B (Bombs Over Baghdad)",
+    "durationSec": 304
+  },
+  "outkast-stankonia-08.mp3": {
+    "url": "https://archive.org/download/12-stanklove/08%20Spaghetti%20Junction.mp3",
+    "artist": "OutKast",
+    "title": "Spaghetti Junction",
+    "durationSec": 238
+  },
+  "outkast-stankonia-09.mp3": {
+    "url": "https://archive.org/download/12-stanklove/09%20Humble%20Mumble.mp3",
+    "artist": "OutKast",
+    "title": "Humble Mumble",
+    "durationSec": 307
+  },
+  "outkast-stankonia-10.mp3": {
+    "url": "https://archive.org/download/12-stanklove/10%20Slum%20Beautiful.mp3",
+    "artist": "OutKast",
+    "title": "Slum Beautiful",
+    "durationSec": 247
+  },
+  "outkast-stankonia-11.mp3": {
+    "url": "https://archive.org/download/12-stanklove/11%20Call%20Before%20I%20Come.mp3",
+    "artist": "OutKast",
+    "title": "Call Before I Come",
+    "durationSec": 259
+  },
+  "outkast-stankonia-12.mp3": {
+    "url": "https://archive.org/download/12-stanklove/12%20Stanklove.mp3",
+    "artist": "OutKast",
+    "title": "Stanklove",
+    "durationSec": 414
+  },
+  "outkast-stankonia-13.mp3": {
+    "url": "https://archive.org/download/12-stanklove/13%20Untitled.mp3",
+    "artist": "OutKast",
+    "title": "Untitled",
+    "durationSec": 94
+  },
+  "nas-illmatic-01.mp3": {
+    "url": "https://archive.org/download/illmatic1992/01.%20Nas%20-%20The%20Genesis.mp3",
+    "artist": "Nas",
+    "title": "The Genesis",
+    "durationSec": 195
+  },
+  "nas-illmatic-02.mp3": {
+    "url": "https://archive.org/download/illmatic1992/02.%20Nas%20-%20N.Y.%20State%20of%20Mind.mp3",
+    "artist": "Nas",
+    "title": "N.Y. State of Mind",
+    "durationSec": 195
+  },
+  "nas-illmatic-03.mp3": {
+    "url": "https://archive.org/download/illmatic1992/03.%20Nas%20-%20Life's%20a%20Bitch%20(feat.%20AZ%20%26%20Olu%20Dara).mp3",
+    "artist": "Nas",
+    "title": "Life's a Bitch (feat. AZ & Olu Dara)",
+    "durationSec": 195
+  },
+  "nas-illmatic-04.mp3": {
+    "url": "https://archive.org/download/illmatic1992/04.%20Nas%20-%20The%20World%20Is%20Yours.mp3",
+    "artist": "Nas",
+    "title": "The World Is Yours",
+    "durationSec": 195
+  },
+  "nas-illmatic-05.mp3": {
+    "url": "https://archive.org/download/illmatic1992/05.%20Nas%20-%20Halftime.mp3",
+    "artist": "Nas",
+    "title": "Halftime",
+    "durationSec": 195
+  },
+  "nas-illmatic-06.mp3": {
+    "url": "https://archive.org/download/illmatic1992/06.%20Nas%20-%20Memory%20Lane%20(Sittin'%20in%20da%20Park).mp3",
+    "artist": "Nas",
+    "title": "Memory Lane (Sittin' in da Park)",
+    "durationSec": 195
+  },
+  "nas-illmatic-07.mp3": {
+    "url": "https://archive.org/download/illmatic1992/07.%20Nas%20-%20One%20Love%20(feat.%20Q-Tip).mp3",
+    "artist": "Nas",
+    "title": "One Love (feat. Q-Tip)",
+    "durationSec": 195
+  },
+  "nas-illmatic-08.mp3": {
+    "url": "https://archive.org/download/illmatic1992/08.%20Nas%20-%20One%20Time%204%20Your%20Mind.mp3",
+    "artist": "Nas",
+    "title": "One Time 4 Your Mind",
+    "durationSec": 195
+  },
+  "nas-illmatic-09.mp3": {
+    "url": "https://archive.org/download/illmatic1992/09.%20Nas%20-%20Represent.mp3",
+    "artist": "Nas",
+    "title": "Represent",
+    "durationSec": 195
+  },
+  "nas-illmatic-10.mp3": {
+    "url": "https://archive.org/download/illmatic1992/10.%20Nas%20-%20It%20Ain't%20Hard%20to%20Tell.mp3",
+    "artist": "Nas",
+    "title": "It Ain't Hard to Tell",
+    "durationSec": 195
+  },
+  "j-dilla-donuts-01.mp3": {
+    "url": "https://archive.org/download/2006-j-dilla-donuts/02%20Workinonit.mp3",
+    "artist": "J Dilla",
+    "title": "Workinonit",
+    "durationSec": 195
+  },
+  "j-dilla-donuts-02.mp3": {
+    "url": "https://archive.org/download/2006-j-dilla-donuts/03%20Waves.mp3",
+    "artist": "J Dilla",
+    "title": "Waves",
+    "durationSec": 195
+  },
+  "j-dilla-donuts-03.mp3": {
+    "url": "https://archive.org/download/2006-j-dilla-donuts/04%20Light%20My%20Fire.mp3",
+    "artist": "J Dilla",
+    "title": "Light My Fire",
+    "durationSec": 195
+  },
+  "j-dilla-donuts-04.mp3": {
+    "url": "https://archive.org/download/2006-j-dilla-donuts/05%20The%20New.mp3",
+    "artist": "J Dilla",
+    "title": "The New",
+    "durationSec": 195
+  },
+  "j-dilla-donuts-05.mp3": {
+    "url": "https://archive.org/download/2006-j-dilla-donuts/06%20Stop.mp3",
+    "artist": "J Dilla",
+    "title": "Stop",
+    "durationSec": 195
+  },
+  "j-dilla-donuts-06.mp3": {
+    "url": "https://archive.org/download/2006-j-dilla-donuts/07%20People.mp3",
+    "artist": "J Dilla",
+    "title": "People",
+    "durationSec": 195
+  },
+  "j-dilla-donuts-07.mp3": {
+    "url": "https://archive.org/download/2006-j-dilla-donuts/08%20The%20Diff%E2%80%99rence.mp3",
+    "artist": "J Dilla",
+    "title": "The Diff’rence",
+    "durationSec": 195
+  },
+  "j-dilla-donuts-08.mp3": {
+    "url": "https://archive.org/download/2006-j-dilla-donuts/09%20Mash.mp3",
+    "artist": "J Dilla",
+    "title": "Mash",
+    "durationSec": 195
+  },
+  "j-dilla-donuts-09.mp3": {
+    "url": "https://archive.org/download/2006-j-dilla-donuts/11%20Glazed.mp3",
+    "artist": "J Dilla",
+    "title": "Glazed",
+    "durationSec": 195
+  },
+  "j-dilla-donuts-10.mp3": {
+    "url": "https://archive.org/download/2006-j-dilla-donuts/12%20Airworks.mp3",
+    "artist": "J Dilla",
+    "title": "Airworks",
+    "durationSec": 195
+  },
+  "j-dilla-donuts-11.mp3": {
+    "url": "https://archive.org/download/2006-j-dilla-donuts/13%20Lightworks.mp3",
+    "artist": "J Dilla",
+    "title": "Lightworks",
+    "durationSec": 195
+  },
+  "j-dilla-donuts-12.mp3": {
+    "url": "https://archive.org/download/2006-j-dilla-donuts/14%20Stepson%20of%20the%20Clapper.mp3",
+    "artist": "J Dilla",
+    "title": "Stepson of the Clapper",
+    "durationSec": 195
+  },
+  "j-dilla-donuts-13.mp3": {
+    "url": "https://archive.org/download/2006-j-dilla-donuts/15%20The%20Twister%20(Huh%2C%20What).mp3",
+    "artist": "J Dilla",
+    "title": "The Twister (Huh, What)",
+    "durationSec": 195
+  },
+  "j-dilla-donuts-14.mp3": {
+    "url": "https://archive.org/download/2006-j-dilla-donuts/16%20One%20Eleven.mp3",
+    "artist": "J Dilla",
+    "title": "One Eleven",
+    "durationSec": 195
+  },
+  "j-dilla-donuts-15.mp3": {
+    "url": "https://archive.org/download/2006-j-dilla-donuts/17%20Two%20Can%20Win.mp3",
+    "artist": "J Dilla",
+    "title": "Two Can Win",
+    "durationSec": 195
+  },
+  "j-dilla-donuts-16.mp3": {
+    "url": "https://archive.org/download/2006-j-dilla-donuts/18%20Don%E2%80%99t%20Cry.mp3",
+    "artist": "J Dilla",
+    "title": "Don’t Cry",
+    "durationSec": 195
+  },
+  "nujabes-modal-soul-01.mp3": {
+    "url": "https://archive.org/download/NuMoSoul05/01.%20Feather%20(feat.%20Cise%20Starr%20%26%20Akin).mp3",
+    "artist": "Nujabes",
+    "title": "Feather",
+    "durationSec": 175
+  },
+  "nujabes-modal-soul-02.mp3": {
+    "url": "https://archive.org/download/NuMoSoul05/02.%20Ordinary%20Joe%20(feat.%20Terry%20Callier).mp3",
+    "artist": "Nujabes",
+    "title": "Ordinary Joe",
+    "durationSec": 308
+  },
+  "nujabes-modal-soul-03.mp3": {
+    "url": "https://archive.org/download/NuMoSoul05/03.%20Reflection%20Eternal.mp3",
+    "artist": "Nujabes",
+    "title": "Reflection Eternal",
+    "durationSec": 257
+  },
+  "nujabes-modal-soul-04.mp3": {
+    "url": "https://archive.org/download/NuMoSoul05/04.%20Luv%20(Sic.)%20Pt.%203%20(feat.%20Shing02).mp3",
+    "artist": "Nujabes",
+    "title": "Luv (Sic) Pt. 3",
+    "durationSec": 337
+  },
+  "nujabes-modal-soul-05.mp3": {
+    "url": "https://archive.org/download/NuMoSoul05/05.%20Music%20Is%20Mine.mp3",
+    "artist": "Nujabes",
+    "title": "Music Is Mine",
+    "durationSec": 261
+  },
+  "nujabes-modal-soul-06.mp3": {
+    "url": "https://archive.org/download/NuMoSoul05/06.%20Eclipse%20(feat.%20Substantial).mp3",
+    "artist": "Nujabes",
+    "title": "Eclipse",
+    "durationSec": 214
+  },
+  "nujabes-modal-soul-07.mp3": {
+    "url": "https://archive.org/download/NuMoSoul05/07.%20The%20Sign%20(feat.%20Pase%20Rock).mp3",
+    "artist": "Nujabes",
+    "title": "Sign",
+    "durationSec": 290
+  },
+  "nujabes-modal-soul-08.mp3": {
+    "url": "https://archive.org/download/NuMoSoul05/08.%20Thank%20You%20(feat.%20Apani%20B).mp3",
+    "artist": "Nujabes",
+    "title": "Thank You",
+    "durationSec": 249
+  },
+  "nujabes-modal-soul-09.mp3": {
+    "url": "https://archive.org/download/NuMoSoul05/09.%20World's%20End%20Rhapsody.mp3",
+    "artist": "Nujabes",
+    "title": "World's End Rhapsody",
+    "durationSec": 341
+  },
+  "nujabes-modal-soul-10.mp3": {
+    "url": "https://archive.org/download/NuMoSoul05/10.%20Modal%20Soul%20(feat.%20Uyama%20Hiroto).mp3",
+    "artist": "Nujabes",
+    "title": "Modal Soul",
+    "durationSec": 281
+  },
+  "nujabes-modal-soul-11.mp3": {
+    "url": "https://archive.org/download/NuMoSoul05/11.%20Flowers.mp3",
+    "artist": "Nujabes",
+    "title": "Flowers",
+    "durationSec": 240
+  },
+  "nujabes-modal-soul-12.mp3": {
+    "url": "https://archive.org/download/NuMoSoul05/12.%20Sea%20Of%20Cloud.mp3",
+    "artist": "Nujabes",
+    "title": "Sea Of Cloud",
+    "durationSec": 182
+  },
+  "nujabes-modal-soul-13.mp3": {
+    "url": "https://archive.org/download/NuMoSoul05/13.%20Light%20On%20The%20Land.mp3",
+    "artist": "Nujabes",
+    "title": "Light On The Land",
+    "durationSec": 235
+  },
+  "nujabes-modal-soul-14.mp3": {
+    "url": "https://archive.org/download/NuMoSoul05/14.%20Horizon.mp3",
+    "artist": "Nujabes",
+    "title": "Horizon",
+    "durationSec": 440
+  },
+  "sza-ctrl-01.mp3": {
+    "url": "https://archive.org/download/love-20-galore/2AM.mp3",
+    "artist": "SZA",
+    "title": "2AM",
+    "durationSec": 243
+  },
+  "sza-ctrl-02.mp3": {
+    "url": "https://archive.org/download/love-20-galore/20%20Something.mp3",
+    "artist": "SZA",
+    "title": "Something",
+    "durationSec": 198
+  },
+  "sza-ctrl-03.mp3": {
+    "url": "https://archive.org/download/love-20-galore/Anything.mp3",
+    "artist": "SZA",
+    "title": "Anything",
+    "durationSec": 149
+  },
+  "sza-ctrl-04.mp3": {
+    "url": "https://archive.org/download/love-20-galore/Awkward.mp3",
+    "artist": "SZA",
+    "title": "Awkward",
+    "durationSec": 178
+  },
+  "sza-ctrl-05.mp3": {
+    "url": "https://archive.org/download/love-20-galore/Love%20Galore%20(Alternate%20Version).mp3",
+    "artist": "SZA",
+    "title": "Love Galore (Alternate Version)",
+    "durationSec": 274
+  },
+  "sza-ctrl-06.mp3": {
+    "url": "https://archive.org/download/love-20-galore/Love%2520Galore.mp3",
+    "artist": "SZA",
+    "title": "Love%20Galore",
+    "durationSec": 275
+  },
+  "sza-ctrl-07.mp3": {
+    "url": "https://archive.org/download/love-20-galore/Miles.mp3",
+    "artist": "SZA",
+    "title": "Miles",
+    "durationSec": 70
+  },
+  "sza-ctrl-08.mp3": {
+    "url": "https://archive.org/download/love-20-galore/Normal%20Girl.mp3",
+    "artist": "SZA",
+    "title": "Normal Girl",
+    "durationSec": 254
+  },
+  "sza-ctrl-09.mp3": {
+    "url": "https://archive.org/download/love-20-galore/Percolator.mp3",
+    "artist": "SZA",
+    "title": "Percolator",
+    "durationSec": 84
+  },
+  "sza-ctrl-10.mp3": {
+    "url": "https://archive.org/download/love-20-galore/Pretty%20Little%20Birds.mp3",
+    "artist": "SZA",
+    "title": "Pretty Little Birds",
+    "durationSec": 246
+  },
+  "sza-ctrl-11.mp3": {
+    "url": "https://archive.org/download/love-20-galore/Prom.mp3",
+    "artist": "SZA",
+    "title": "Prom",
+    "durationSec": 196
+  },
+  "sza-ctrl-12.mp3": {
+    "url": "https://archive.org/download/love-20-galore/Supermodel.mp3",
+    "artist": "SZA",
+    "title": "Supermodel",
+    "durationSec": 181
+  },
+  "sza-ctrl-13.mp3": {
+    "url": "https://archive.org/download/love-20-galore/The%20Weekend.mp3",
+    "artist": "SZA",
+    "title": "The Weekend",
+    "durationSec": 272
+  },
+  "sza-ctrl-14.mp3": {
+    "url": "https://archive.org/download/love-20-galore/Tread%20Carefully.mp3",
+    "artist": "SZA",
+    "title": "Tread Carefully",
+    "durationSec": 182
+  },
+  "sza-ctrl-15.mp3": {
+    "url": "https://archive.org/download/love-20-galore/Wavy%20(Interlude).mp3",
+    "artist": "SZA",
+    "title": "Wavy (Interlude)",
+    "durationSec": 76
+  },
+  "daniel-caesar-freudian-01.mp3": {
+    "url": "https://archive.org/download/freudian_daniel-caesar/freudian%20Daniel%20Caesar/Get%20You%20(feat.%20Kali%20Uchis).mp3",
+    "artist": "Daniel Caesar",
+    "title": "Get You (feat. Kali Uchis)",
+    "durationSec": 278
+  },
+  "daniel-caesar-freudian-02.mp3": {
+    "url": "https://archive.org/download/freudian_daniel-caesar/freudian%20Daniel%20Caesar/Hold%20Me%20Down.mp3",
+    "artist": "Daniel Caesar",
+    "title": "Hold Me Down",
+    "durationSec": 231
+  },
+  "daniel-caesar-freudian-03.mp3": {
+    "url": "https://archive.org/download/freudian_daniel-caesar/freudian%20Daniel%20Caesar/Neu%20Roses%20(Transgressor's%20Song).mp3",
+    "artist": "Daniel Caesar",
+    "title": "Neu Roses (Transgressor's Song)",
+    "durationSec": 182
+  },
+  "daniel-caesar-freudian-04.mp3": {
+    "url": "https://archive.org/download/freudian_daniel-caesar/freudian%20Daniel%20Caesar/Loose.mp3",
+    "artist": "Daniel Caesar",
+    "title": "Loose",
+    "durationSec": 186
+  },
+  "daniel-caesar-freudian-05.mp3": {
+    "url": "https://archive.org/download/freudian_daniel-caesar/freudian%20Daniel%20Caesar/We%20Find%20Love.mp3",
+    "artist": "Daniel Caesar",
+    "title": "We Find Love",
+    "durationSec": 255
+  },
+  "daniel-caesar-freudian-06.mp3": {
+    "url": "https://archive.org/download/freudian_daniel-caesar/freudian%20Daniel%20Caesar/Blessed.mp3",
+    "artist": "Daniel Caesar",
+    "title": "Blessed",
+    "durationSec": 240
+  },
+  "daniel-caesar-freudian-07.mp3": {
+    "url": "https://archive.org/download/freudian_daniel-caesar/freudian%20Daniel%20Caesar/Take%20Me%20Away%20(feat.%20Syd).mp3",
+    "artist": "Daniel Caesar",
+    "title": "Take Me Away (feat. Syd)",
+    "durationSec": 226
+  },
+  "daniel-caesar-freudian-08.mp3": {
+    "url": "https://archive.org/download/freudian_daniel-caesar/freudian%20Daniel%20Caesar/Transform%20(feat.%20Charlotte%20Day%20Wilson).mp3",
+    "artist": "Daniel Caesar",
+    "title": "Transform (feat. Charlotte Day Wilson)",
+    "durationSec": 281
+  },
+  "daniel-caesar-freudian-09.mp3": {
+    "url": "https://archive.org/download/freudian_daniel-caesar/freudian%20Daniel%20Caesar/Freudian.mp3",
+    "artist": "Daniel Caesar",
+    "title": "Freudian",
+    "durationSec": 602
+  },
+  "kali-uchis-isolation-01.mp3": {
+    "url": "https://archive.org/download/isolation-kali-uchis/Body%20Language%20-%20Intro.mp3",
+    "artist": "Kali Uchis",
+    "title": "Body Language - Intro",
+    "durationSec": 136
+  },
+  "kali-uchis-isolation-02.mp3": {
+    "url": "https://archive.org/download/isolation-kali-uchis/Miami%20(feat.%20BIA).mp3",
+    "artist": "Kali Uchis",
+    "title": "Miami (feat. BIA)",
+    "durationSec": 244
+  },
+  "kali-uchis-isolation-03.mp3": {
+    "url": "https://archive.org/download/isolation-kali-uchis/Just%20A%20Stranger%20(feat.%20Steve%20Lacy).mp3",
+    "artist": "Kali Uchis",
+    "title": "Just A Stranger (feat. Steve Lacy)",
+    "durationSec": 178
+  },
+  "kali-uchis-isolation-04.mp3": {
+    "url": "https://archive.org/download/isolation-kali-uchis/Flight%2022.mp3",
+    "artist": "Kali Uchis",
+    "title": "Flight 22",
+    "durationSec": 217
+  },
+  "kali-uchis-isolation-05.mp3": {
+    "url": "https://archive.org/download/isolation-kali-uchis/Your%20Teeth%20In%20My%20Neck.mp3",
+    "artist": "Kali Uchis",
+    "title": "Your Teeth In My Neck",
+    "durationSec": 186
+  },
+  "kali-uchis-isolation-06.mp3": {
+    "url": "https://archive.org/download/isolation-kali-uchis/Tyrant%20(feat.%20Jorja%20Smith).mp3",
+    "artist": "Kali Uchis",
+    "title": "Tyrant (feat. Jorja Smith)",
+    "durationSec": 204
+  },
+  "kali-uchis-isolation-07.mp3": {
+    "url": "https://archive.org/download/isolation-kali-uchis/Dead%20To%20Me.mp3",
+    "artist": "Kali Uchis",
+    "title": "Dead To Me",
+    "durationSec": 200
+  },
+  "kali-uchis-isolation-08.mp3": {
+    "url": "https://archive.org/download/isolation-kali-uchis/Nuestro%20Planeta%20(feat.%20Reykon).mp3",
+    "artist": "Kali Uchis",
+    "title": "Nuestro Planeta (feat. Reykon)",
+    "durationSec": 203
+  },
+  "kali-uchis-isolation-09.mp3": {
+    "url": "https://archive.org/download/isolation-kali-uchis/In%20My%20Dreams.mp3",
+    "artist": "Kali Uchis",
+    "title": "In My Dreams",
+    "durationSec": 201
+  },
+  "kali-uchis-isolation-10.mp3": {
+    "url": "https://archive.org/download/isolation-kali-uchis/Gotta%20Get%20Up%20-%20Interlude.mp3",
+    "artist": "Kali Uchis",
+    "title": "Gotta Get Up - Interlude",
+    "durationSec": 113
+  },
+  "kali-uchis-isolation-11.mp3": {
+    "url": "https://archive.org/download/isolation-kali-uchis/Tomorrow.mp3",
+    "artist": "Kali Uchis",
+    "title": "Tomorrow",
+    "durationSec": 190
+  },
+  "kali-uchis-isolation-12.mp3": {
+    "url": "https://archive.org/download/isolation-kali-uchis/Coming%20Home%20-%20Interlude.mp3",
+    "artist": "Kali Uchis",
+    "title": "Coming Home - Interlude",
+    "durationSec": 160
+  },
+  "kali-uchis-isolation-13.mp3": {
+    "url": "https://archive.org/download/isolation-kali-uchis/After%20The%20Storm%20(feat.%20Tyler%2C%20The%20Creator%20%26%20Bootsy%20Collins).mp3",
+    "artist": "Kali Uchis",
+    "title": "After The Storm (feat. Tyler, The Creator & Bootsy Collins)",
+    "durationSec": 207
+  },
+  "kali-uchis-isolation-14.mp3": {
+    "url": "https://archive.org/download/isolation-kali-uchis/Feel%20Like%20A%20Fool.mp3",
+    "artist": "Kali Uchis",
+    "title": "Feel Like A Fool",
+    "durationSec": 185
+  },
+  "kali-uchis-isolation-15.mp3": {
+    "url": "https://archive.org/download/isolation-kali-uchis/Killer.mp3",
+    "artist": "Kali Uchis",
+    "title": "Killer",
+    "durationSec": 172
+  },
+  "brent-faiyaz-wasteland-01.mp3": {
+    "url": "https://archive.org/download/brent-faiyaz-wasteland_202406/WASTELAND%20(2022)/Brent%20Faiyaz%20W%2001VILLAIN'S%20THEME.mp3",
+    "artist": "Brent Faiyaz",
+    "title": "VILLAIN’S THEME",
+    "durationSec": 141
+  },
+  "brent-faiyaz-wasteland-02.mp3": {
+    "url": "https://archive.org/download/brent-faiyaz-wasteland_202406/WASTELAND%20(2022)/Brent%20Faiyaz%20W%2002%20LOOSE%20CHANGE.mp3",
+    "artist": "Brent Faiyaz",
+    "title": "LOOSE CHANGE",
+    "durationSec": 226
+  },
+  "brent-faiyaz-wasteland-03.mp3": {
+    "url": "https://archive.org/download/brent-faiyaz-wasteland_202406/WASTELAND%20(2022)/Brent%20Faiyaz%20W%2003%20GRAVITY%20(ft.DJ%20Dahi%20%26%20Tyler%2C%20The%20Creator).mp3",
+    "artist": "Brent Faiyaz",
+    "title": "GRAVITY (ft. DJ Dahi & Tyler, The Creator)",
+    "durationSec": 215
+  },
+  "brent-faiyaz-wasteland-04.mp3": {
+    "url": "https://archive.org/download/brent-faiyaz-wasteland_202406/WASTELAND%20(2022)/Brent%20Faiyaz%20W%2005%20SKIT_EGOMANIAC.mp3",
+    "artist": "Brent Faiyaz",
+    "title": "SKIT: EGOMANIAC",
+    "durationSec": 86
+  },
+  "brent-faiyaz-wasteland-05.mp3": {
+    "url": "https://archive.org/download/brent-faiyaz-wasteland_202406/WASTELAND%20(2022)/Brent%20Faiyaz%20W%2006%20ALL%20MINE.mp3",
+    "artist": "Brent Faiyaz",
+    "title": "ALL MINE",
+    "durationSec": 216
+  },
+  "brent-faiyaz-wasteland-06.mp3": {
+    "url": "https://archive.org/download/brent-faiyaz-wasteland_202406/WASTELAND%20(2022)/Brent%20Faiyaz%20W%2007%20PRICE%20OF%20FAME.mp3",
+    "artist": "Brent Faiyaz",
+    "title": "PRICE OF FAME",
+    "durationSec": 379
+  },
+  "brent-faiyaz-wasteland-07.mp3": {
+    "url": "https://archive.org/download/brent-faiyaz-wasteland_202406/WASTELAND%20(2022)/Brent%20Faiyaz%20W%2008%20GHETTO%20GATSBY%20(ft.%20Alicia%20Keys).mp3",
+    "artist": "Brent Faiyaz",
+    "title": "GHETTO GATSBY (ft. Alicia Keys)",
+    "durationSec": 198
+  },
+  "brent-faiyaz-wasteland-08.mp3": {
+    "url": "https://archive.org/download/brent-faiyaz-wasteland_202406/WASTELAND%20(2022)/Brent%20Faiyaz%20W%2009%20WASTING%20TIME%20(ft.%20Drake).mp3",
+    "artist": "Brent Faiyaz",
+    "title": "WASTING TIME (ft. Drake)",
+    "durationSec": 301
+  },
+  "brent-faiyaz-wasteland-09.mp3": {
+    "url": "https://archive.org/download/brent-faiyaz-wasteland_202406/WASTELAND%20(2022)/Brent%20Faiyaz%20W%2010%20ROLLING%20STONE.mp3",
+    "artist": "Brent Faiyaz",
+    "title": "ROLLING STONE",
+    "durationSec": 162
+  },
+  "brent-faiyaz-wasteland-10.mp3": {
+    "url": "https://archive.org/download/brent-faiyaz-wasteland_202406/WASTELAND%20(2022)/Brent%20Faiyaz%20W%2011%20FYTB%20(ft.Joony).mp3",
+    "artist": "Brent Faiyaz",
+    "title": "FYTB (ft. Joony)",
+    "durationSec": 198
+  },
+  "brent-faiyaz-wasteland-11.mp3": {
+    "url": "https://archive.org/download/brent-faiyaz-wasteland_202406/WASTELAND%20(2022)/Brent%20Faiyaz%20W%2012%20SKIT_OBLIVION.mp3",
+    "artist": "Brent Faiyaz",
+    "title": "SKIT: OBLIVION",
+    "durationSec": 167
+  },
+  "brent-faiyaz-wasteland-12.mp3": {
+    "url": "https://archive.org/download/brent-faiyaz-wasteland_202406/WASTELAND%20(2022)/Brent%20Faiyaz%20W%2013%20DEAD%20MAN%20WALKING.mp3",
+    "artist": "Brent Faiyaz",
+    "title": "DEAD MAN WALKING",
+    "durationSec": 247
+  },
+  "brent-faiyaz-wasteland-13.mp3": {
+    "url": "https://archive.org/download/brent-faiyaz-wasteland_202406/WASTELAND%20(2022)/Brent%20Faiyaz%20W%2014%20ADDICTION%20(ft.%20Tre'Aman).mp3",
+    "artist": "Brent Faiyaz",
+    "title": "ADDICTION (ft. Tre' Amani)",
+    "durationSec": 192
+  },
+  "brent-faiyaz-wasteland-14.mp3": {
+    "url": "https://archive.org/download/brent-faiyaz-wasteland_202406/WASTELAND%20(2022)/Brent%20Faiyaz%20W%2015%20ROLE%20MODEL.mp3",
+    "artist": "Brent Faiyaz",
+    "title": "ROLE MODEL",
+    "durationSec": 194
+  },
+  "brent-faiyaz-wasteland-15.mp3": {
+    "url": "https://archive.org/download/brent-faiyaz-wasteland_202406/WASTELAND%20(2022)/Brent%20Faiyaz%20W%2016%20JACKIE%20BROWN.mp3",
+    "artist": "Brent Faiyaz",
+    "title": "JACKIE BROWN",
+    "durationSec": 169
+  },
+  "brent-faiyaz-wasteland-16.mp3": {
+    "url": "https://archive.org/download/brent-faiyaz-wasteland_202406/WASTELAND%20(2022)/Brent%20Faiyaz%20W%2017%20BAD%20LUCK.mp3",
+    "artist": "Brent Faiyaz",
+    "title": "BAD LUCK",
+    "durationSec": 162
+  },
+  "clairo-immunity-01.mp3": {
+    "url": "https://archive.org/download/immunity-clairo/Alewife.mp3",
+    "artist": "Clairo",
+    "title": "Alewife",
+    "durationSec": 213
+  },
+  "clairo-immunity-02.mp3": {
+    "url": "https://archive.org/download/immunity-clairo/Bags.mp3",
+    "artist": "Clairo",
+    "title": "Bags",
+    "durationSec": 261
+  },
+  "clairo-immunity-03.mp3": {
+    "url": "https://archive.org/download/immunity-clairo/Closer%20to%20You.mp3",
+    "artist": "Clairo",
+    "title": "Closer to You",
+    "durationSec": 184
+  },
+  "clairo-immunity-04.mp3": {
+    "url": "https://archive.org/download/immunity-clairo/Feel%20Something.mp3",
+    "artist": "Clairo",
+    "title": "Feel Something",
+    "durationSec": 176
+  },
+  "clairo-immunity-05.mp3": {
+    "url": "https://archive.org/download/immunity-clairo/Impossible.mp3",
+    "artist": "Clairo",
+    "title": "Impossible",
+    "durationSec": 230
+  },
+  "clairo-immunity-06.mp3": {
+    "url": "https://archive.org/download/immunity-clairo/I%20wouldn't%20ask%20you.mp3",
+    "artist": "Clairo",
+    "title": "I Wouldn't Ask You",
+    "durationSec": 416
+  },
+  "clairo-immunity-07.mp3": {
+    "url": "https://archive.org/download/immunity-clairo/North.mp3",
+    "artist": "Clairo",
+    "title": "North",
+    "durationSec": 213
+  },
+  "clairo-immunity-08.mp3": {
+    "url": "https://archive.org/download/immunity-clairo/Sinking.mp3",
+    "artist": "Clairo",
+    "title": "Sinking",
+    "durationSec": 190
+  },
+  "clairo-immunity-09.mp3": {
+    "url": "https://archive.org/download/immunity-clairo/Sofia.mp3",
+    "artist": "Clairo",
+    "title": "Sofia",
+    "durationSec": 188
+  },
+  "clairo-immunity-10.mp3": {
+    "url": "https://archive.org/download/immunity-clairo/Softly.mp3",
+    "artist": "Clairo",
+    "title": "Softly",
+    "durationSec": 186
+  },
+  "clairo-immunity-11.mp3": {
+    "url": "https://archive.org/download/immunity-clairo/White%20flag.mp3",
+    "artist": "Clairo",
+    "title": "White Flag",
+    "durationSec": 181
+  },
+  "lana-born-to-die-01.mp3": {
+    "url": "https://archive.org/download/neiro-lana-del-rey-born-to-die-paradise-edition-2012/01.%20Lana%20Del%20Rey%20-%20Born%20To%20Die.m4a",
+    "artist": "Lana Del Rey",
+    "title": "Born To Die",
+    "durationSec": 285
+  },
+  "lana-born-to-die-02.mp3": {
+    "url": "https://archive.org/download/neiro-lana-del-rey-born-to-die-paradise-edition-2012/02.%20Lana%20Del%20Rey%20-%20Off%20To%20The%20Races.m4a",
+    "artist": "Lana Del Rey",
+    "title": "Off To The Races",
+    "durationSec": 300
+  },
+  "lana-born-to-die-03.mp3": {
+    "url": "https://archive.org/download/neiro-lana-del-rey-born-to-die-paradise-edition-2012/03.%20Lana%20Del%20Rey%20-%20Blue%20Jeans.m4a",
+    "artist": "Lana Del Rey",
+    "title": "Blue Jeans",
+    "durationSec": 209
+  },
+  "lana-born-to-die-04.mp3": {
+    "url": "https://archive.org/download/neiro-lana-del-rey-born-to-die-paradise-edition-2012/04.%20Lana%20Del%20Rey%20-%20Video%20Games.m4a",
+    "artist": "Lana Del Rey",
+    "title": "Video Games",
+    "durationSec": 282
+  },
+  "lana-born-to-die-05.mp3": {
+    "url": "https://archive.org/download/neiro-lana-del-rey-born-to-die-paradise-edition-2012/05.%20Lana%20Del%20Rey%20-%20Diet%20Mountain%20Dew.m4a",
+    "artist": "Lana Del Rey",
+    "title": "Diet Mountain Dew",
+    "durationSec": 223
+  },
+  "lana-born-to-die-06.mp3": {
+    "url": "https://archive.org/download/neiro-lana-del-rey-born-to-die-paradise-edition-2012/06.%20Lana%20Del%20Rey%20-%20National%20Anthem.m4a",
+    "artist": "Lana Del Rey",
+    "title": "National Anthem",
+    "durationSec": 231
+  },
+  "lana-born-to-die-07.mp3": {
+    "url": "https://archive.org/download/neiro-lana-del-rey-born-to-die-paradise-edition-2012/07.%20Lana%20Del%20Rey%20-%20Dark%20Paradise.m4a",
+    "artist": "Lana Del Rey",
+    "title": "Dark Paradise",
+    "durationSec": 243
+  },
+  "lana-born-to-die-08.mp3": {
+    "url": "https://archive.org/download/neiro-lana-del-rey-born-to-die-paradise-edition-2012/08.%20Lana%20Del%20Rey%20-%20Radio.m4a",
+    "artist": "Lana Del Rey",
+    "title": "Radio",
+    "durationSec": 215
+  },
+  "lana-born-to-die-09.mp3": {
+    "url": "https://archive.org/download/neiro-lana-del-rey-born-to-die-paradise-edition-2012/09.%20Lana%20Del%20Rey%20-%20Carmen.m4a",
+    "artist": "Lana Del Rey",
+    "title": "Carmen",
+    "durationSec": 249
+  },
+  "lana-born-to-die-10.mp3": {
+    "url": "https://archive.org/download/neiro-lana-del-rey-born-to-die-paradise-edition-2012/10.%20Lana%20Del%20Rey%20-%20Million%20Dollar%20Man.m4a",
+    "artist": "Lana Del Rey",
+    "title": "Million Dollar Man",
+    "durationSec": 232
+  },
+  "lana-born-to-die-11.mp3": {
+    "url": "https://archive.org/download/neiro-lana-del-rey-born-to-die-paradise-edition-2012/11.%20Lana%20Del%20Rey%20-%20Summertime%20Sadness.m4a",
+    "artist": "Lana Del Rey",
+    "title": "Summertime Sadness",
+    "durationSec": 265
+  },
+  "lana-born-to-die-12.mp3": {
+    "url": "https://archive.org/download/neiro-lana-del-rey-born-to-die-paradise-edition-2012/12.%20Lana%20Del%20Rey%20-%20This%20Is%20What%20Makes%20Us%20Girls.m4a",
+    "artist": "Lana Del Rey",
+    "title": "This Is What Makes Us Girls",
+    "durationSec": 238
+  },
+  "lana-born-to-die-13.mp3": {
+    "url": "https://archive.org/download/neiro-lana-del-rey-born-to-die-paradise-edition-2012/13.%20Lana%20Del%20Rey%20-%20Without%20You.m4a",
+    "artist": "Lana Del Rey",
+    "title": "Without You",
+    "durationSec": 229
+  },
+  "lana-born-to-die-14.mp3": {
+    "url": "https://archive.org/download/neiro-lana-del-rey-born-to-die-paradise-edition-2012/14.%20Lana%20Del%20Rey%20-%20Lolita.m4a",
+    "artist": "Lana Del Rey",
+    "title": "Lolita",
+    "durationSec": 220
+  },
+  "lana-born-to-die-15.mp3": {
+    "url": "https://archive.org/download/neiro-lana-del-rey-born-to-die-paradise-edition-2012/15.%20Lana%20Del%20Rey%20-%20Lucky%20Ones.m4a",
+    "artist": "Lana Del Rey",
+    "title": "Lucky Ones",
+    "durationSec": 225
+  },
+  "lana-born-to-die-16.mp3": {
+    "url": "https://archive.org/download/neiro-lana-del-rey-born-to-die-paradise-edition-2012/16.%20Lana%20Del%20Rey%20-%20Ride.m4a",
+    "artist": "Lana Del Rey",
+    "title": "Ride",
+    "durationSec": 289
+  },
+  "phoebe-punisher-01.mp3": {
+    "url": "https://archive.org/download/punished-phoebe-bridgers/01.%20DVD%20Menu.mp3",
+    "artist": "Phoebe Bridgers",
+    "title": "DVD Menu",
+    "durationSec": 70
+  },
+  "phoebe-punisher-02.mp3": {
+    "url": "https://archive.org/download/punished-phoebe-bridgers/02.%20Garden%20Song.mp3",
+    "artist": "Phoebe Bridgers",
+    "title": "Garden Song",
+    "durationSec": 220
+  },
+  "phoebe-punisher-03.mp3": {
+    "url": "https://archive.org/download/punished-phoebe-bridgers/03.%20Kyoto.mp3",
+    "artist": "Phoebe Bridgers",
+    "title": "Kyoto",
+    "durationSec": 185
+  },
+  "phoebe-punisher-04.mp3": {
+    "url": "https://archive.org/download/punished-phoebe-bridgers/04.%20Punisher.mp3",
+    "artist": "Phoebe Bridgers",
+    "title": "Punisher",
+    "durationSec": 190
+  },
+  "phoebe-punisher-05.mp3": {
+    "url": "https://archive.org/download/punished-phoebe-bridgers/05.%20Halloween.mp3",
+    "artist": "Phoebe Bridgers",
+    "title": "Halloween",
+    "durationSec": 271
+  },
+  "phoebe-punisher-06.mp3": {
+    "url": "https://archive.org/download/punished-phoebe-bridgers/06.%20Chinese%20Satellite.mp3",
+    "artist": "Phoebe Bridgers",
+    "title": "Chinese Satellite",
+    "durationSec": 217
+  },
+  "phoebe-punisher-07.mp3": {
+    "url": "https://archive.org/download/punished-phoebe-bridgers/07.%20Moon%20Song.mp3",
+    "artist": "Phoebe Bridgers",
+    "title": "Moon Song",
+    "durationSec": 278
+  },
+  "phoebe-punisher-08.mp3": {
+    "url": "https://archive.org/download/punished-phoebe-bridgers/08.%20Savior%20Complex.mp3",
+    "artist": "Phoebe Bridgers",
+    "title": "Savior Complex",
+    "durationSec": 242
+  },
+  "phoebe-punisher-09.mp3": {
+    "url": "https://archive.org/download/punished-phoebe-bridgers/09.%20ICU.mp3",
+    "artist": "Phoebe Bridgers",
+    "title": "ICU",
+    "durationSec": 190
+  },
+  "phoebe-punisher-10.mp3": {
+    "url": "https://archive.org/download/punished-phoebe-bridgers/10.%20Graceland%20Too.mp3",
+    "artist": "Phoebe Bridgers",
+    "title": "Graceland Too",
+    "durationSec": 236
+  },
+  "phoebe-punisher-11.mp3": {
+    "url": "https://archive.org/download/punished-phoebe-bridgers/11.%20I%20Know%20The%20End.mp3",
+    "artist": "Phoebe Bridgers",
+    "title": "I Know The End",
+    "durationSec": 345
+  },
+  "mitski-cowboy-01.mp3": {
+    "url": "https://archive.org/download/14-two-slow-dancers/Mitski%20-%20Be%20The%20Cowboy/01%20-%20Geyser.mp3",
+    "artist": "Mitski",
+    "title": "Geyser",
+    "durationSec": 144
+  },
+  "mitski-cowboy-02.mp3": {
+    "url": "https://archive.org/download/14-two-slow-dancers/Mitski%20-%20Be%20The%20Cowboy/02%20-%20Why%20Didn't%20You%20Stop%20Me.mp3",
+    "artist": "Mitski",
+    "title": "Why Didn't You Stop Me?",
+    "durationSec": 142
+  },
+  "mitski-cowboy-03.mp3": {
+    "url": "https://archive.org/download/14-two-slow-dancers/Mitski%20-%20Be%20The%20Cowboy/03%20-%20Old%20Friend.mp3",
+    "artist": "Mitski",
+    "title": "Old Friend",
+    "durationSec": 113
+  },
+  "mitski-cowboy-04.mp3": {
+    "url": "https://archive.org/download/14-two-slow-dancers/Mitski%20-%20Be%20The%20Cowboy/04%20-%20A%20Pearl.mp3",
+    "artist": "Mitski",
+    "title": "A Pearl",
+    "durationSec": 156
+  },
+  "mitski-cowboy-05.mp3": {
+    "url": "https://archive.org/download/14-two-slow-dancers/Mitski%20-%20Be%20The%20Cowboy/05%20-%20Lonesome%20Love.mp3",
+    "artist": "Mitski",
+    "title": "Lonesome Love",
+    "durationSec": 111
+  },
+  "mitski-cowboy-06.mp3": {
+    "url": "https://archive.org/download/14-two-slow-dancers/Mitski%20-%20Be%20The%20Cowboy/06%20-%20Remember%20My%20Name.mp3",
+    "artist": "Mitski",
+    "title": "Remember My Name",
+    "durationSec": 135
+  },
+  "mitski-cowboy-07.mp3": {
+    "url": "https://archive.org/download/14-two-slow-dancers/Mitski%20-%20Be%20The%20Cowboy/07%20-%20Me%20and%20My%20Husband.mp3",
+    "artist": "Mitski",
+    "title": "Me and My Husband",
+    "durationSec": 137
+  },
+  "mitski-cowboy-08.mp3": {
+    "url": "https://archive.org/download/14-two-slow-dancers/Mitski%20-%20Be%20The%20Cowboy/08%20-%20Come%20into%20the%20Water.mp3",
+    "artist": "Mitski",
+    "title": "Come into the Water",
+    "durationSec": 92
+  },
+  "mitski-cowboy-09.mp3": {
+    "url": "https://archive.org/download/14-two-slow-dancers/Mitski%20-%20Be%20The%20Cowboy/09%20-%20Nobody.mp3",
+    "artist": "Mitski",
+    "title": "Nobody",
+    "durationSec": 193
+  },
+  "mitski-cowboy-10.mp3": {
+    "url": "https://archive.org/download/14-two-slow-dancers/Mitski%20-%20Be%20The%20Cowboy/10%20-%20Pink%20in%20the%20Night.mp3",
+    "artist": "Mitski",
+    "title": "Pink in the Night",
+    "durationSec": 137
+  },
+  "mitski-cowboy-11.mp3": {
+    "url": "https://archive.org/download/14-two-slow-dancers/Mitski%20-%20Be%20The%20Cowboy/11%20-%20A%20Horse%20Named%20Cold%20Air.mp3",
+    "artist": "Mitski",
+    "title": "A Horse Named Cold Air",
+    "durationSec": 123
+  },
+  "mitski-cowboy-12.mp3": {
+    "url": "https://archive.org/download/14-two-slow-dancers/Mitski%20-%20Be%20The%20Cowboy/13%20-%20Blue%20Light.mp3",
+    "artist": "Mitski",
+    "title": "Blue Light",
+    "durationSec": 104
+  },
+  "mitski-cowboy-13.mp3": {
+    "url": "https://archive.org/download/14-two-slow-dancers/Mitski%20-%20Be%20The%20Cowboy/14%20-%20Two%20Slow%20Dancers.mp3",
+    "artist": "Mitski",
+    "title": "Two Slow Dancers",
+    "durationSec": 239
+  },
+  "tv-girl-cares-01.mp3": {
+    "url": "https://archive.org/download/whorllycares/Who%20Really%20Cares/Taking%20What%C2%B4s%20Not%20Yours.mp3",
+    "artist": "TV Girl",
+    "title": "Taking What's Not Yours",
+    "durationSec": 206
+  },
+  "tv-girl-cares-02.mp3": {
+    "url": "https://archive.org/download/whorllycares/Who%20Really%20Cares/Song%20About%20Me%20(Feat.%20Maddie%20Acid).mp3",
+    "artist": "TV Girl",
+    "title": "Song About Me (feat. Maddie Acid)",
+    "durationSec": 244
+  },
+  "tv-girl-cares-03.mp3": {
+    "url": "https://archive.org/download/whorllycares/Who%20Really%20Cares/Cigarettes%20Out%20The%20Window.mp3",
+    "artist": "TV Girl",
+    "title": "Cigarettes Out The Window",
+    "durationSec": 199
+  },
+  "tv-girl-cares-04.mp3": {
+    "url": "https://archive.org/download/whorllycares/Who%20Really%20Cares/Till%20You%20Tell%20Me%20To%20Leave.mp3",
+    "artist": "TV Girl",
+    "title": "Till You Tell Me to Leave",
+    "durationSec": 207
+  },
+  "tv-girl-cares-05.mp3": {
+    "url": "https://archive.org/download/whorllycares/Who%20Really%20Cares/Not%20Allowed.mp3",
+    "artist": "TV Girl",
+    "title": "Not Allowed",
+    "durationSec": 168
+  },
+  "tv-girl-cares-06.mp3": {
+    "url": "https://archive.org/download/whorllycares/Who%20Really%20Cares/(Do%20The)%20Act%20Like%20You%20Never%20Met%20Me.mp3",
+    "artist": "TV Girl",
+    "title": "(Do The) Act Like You Never Met Me",
+    "durationSec": 255
+  },
+  "tv-girl-cares-07.mp3": {
+    "url": "https://archive.org/download/whorllycares/Who%20Really%20Cares/Safe%20Word.mp3",
+    "artist": "TV Girl",
+    "title": "Safe Word",
+    "durationSec": 217
+  },
+  "tv-girl-cares-08.mp3": {
+    "url": "https://archive.org/download/whorllycares/Who%20Really%20Cares/For%20You.mp3",
+    "artist": "TV Girl",
+    "title": "For You",
+    "durationSec": 215
+  },
+  "tv-girl-cares-09.mp3": {
+    "url": "https://archive.org/download/whorllycares/Who%20Really%20Cares/Loving%20Machine.mp3",
+    "artist": "TV Girl",
+    "title": "Loving Machine",
+    "durationSec": 227
+  },
+  "tv-girl-cares-10.mp3": {
+    "url": "https://archive.org/download/whorllycares/Who%20Really%20Cares/Heaven%20Is%20A%20Bedroom.mp3",
+    "artist": "TV Girl",
+    "title": "Heaven is a Bedroom",
+    "durationSec": 279
+  },
+  "mac-demarco-salad-01.mp3": {
+    "url": "https://archive.org/download/mac-demarco-salad-days-cd-rip/01%20Salad%20Days.mp3",
+    "artist": "Mac DeMarco",
+    "title": "Salad Days",
+    "durationSec": 195
+  },
+  "mac-demarco-salad-02.mp3": {
+    "url": "https://archive.org/download/mac-demarco-salad-days-cd-rip/02%20Blue%20Boy.mp3",
+    "artist": "Mac DeMarco",
+    "title": "Blue Boy",
+    "durationSec": 195
+  },
+  "mac-demarco-salad-03.mp3": {
+    "url": "https://archive.org/download/mac-demarco-salad-days-cd-rip/03%20Brother.mp3",
+    "artist": "Mac DeMarco",
+    "title": "Brother",
+    "durationSec": 195
+  },
+  "mac-demarco-salad-04.mp3": {
+    "url": "https://archive.org/download/mac-demarco-salad-days-cd-rip/04%20Let%20Her%20Go.mp3",
+    "artist": "Mac DeMarco",
+    "title": "Let Her Go",
+    "durationSec": 195
+  },
+  "mac-demarco-salad-05.mp3": {
+    "url": "https://archive.org/download/mac-demarco-salad-days-cd-rip/05%20Goodbye%20Weekend.mp3",
+    "artist": "Mac DeMarco",
+    "title": "Goodbye Weekend",
+    "durationSec": 195
+  },
+  "mac-demarco-salad-06.mp3": {
+    "url": "https://archive.org/download/mac-demarco-salad-days-cd-rip/06%20Let%20My%20Baby%20Stay.mp3",
+    "artist": "Mac DeMarco",
+    "title": "Let My Baby Stay",
+    "durationSec": 195
+  },
+  "mac-demarco-salad-07.mp3": {
+    "url": "https://archive.org/download/mac-demarco-salad-days-cd-rip/07%20Passing%20Out%20Pieces.mp3",
+    "artist": "Mac DeMarco",
+    "title": "Passing Out Pieces",
+    "durationSec": 195
+  },
+  "mac-demarco-salad-08.mp3": {
+    "url": "https://archive.org/download/mac-demarco-salad-days-cd-rip/08%20Treat%20Her%20Better.mp3",
+    "artist": "Mac DeMarco",
+    "title": "Treat Her Better",
+    "durationSec": 195
+  },
+  "mac-demarco-salad-09.mp3": {
+    "url": "https://archive.org/download/mac-demarco-salad-days-cd-rip/09%20Chamber%20Of%20Reflection.mp3",
+    "artist": "Mac DeMarco",
+    "title": "Chamber Of Reflection",
+    "durationSec": 195
+  },
+  "mac-demarco-salad-10.mp3": {
+    "url": "https://archive.org/download/mac-demarco-salad-days-cd-rip/10%20Go%20Easy.mp3",
+    "artist": "Mac DeMarco",
+    "title": "Go Easy",
+    "durationSec": 195
+  },
+  "mac-demarco-salad-11.mp3": {
+    "url": "https://archive.org/download/mac-demarco-salad-days-cd-rip/11%20Jonny's%20Odyssey.mp3",
+    "artist": "Mac DeMarco",
+    "title": "Jonny's Odyssey",
+    "durationSec": 195
+  },
+  "tame-impala-currents-01.mp3": {
+    "url": "https://archive.org/download/flac-tame-impala-currents-bb49f16f/01.%20Let%20It%20Happen.mp3",
+    "artist": "Tame Impala",
+    "title": "Let It Happen",
+    "durationSec": 195
+  },
+  "tame-impala-currents-02.mp3": {
+    "url": "https://archive.org/download/flac-tame-impala-currents-bb49f16f/02.%20Nangs.mp3",
+    "artist": "Tame Impala",
+    "title": "Nangs",
+    "durationSec": 195
+  },
+  "tame-impala-currents-03.mp3": {
+    "url": "https://archive.org/download/flac-tame-impala-currents-bb49f16f/03.%20The%20Moment.mp3",
+    "artist": "Tame Impala",
+    "title": "The Moment",
+    "durationSec": 195
+  },
+  "tame-impala-currents-04.mp3": {
+    "url": "https://archive.org/download/flac-tame-impala-currents-bb49f16f/04.%20Yes%20I'm%20Changing.mp3",
+    "artist": "Tame Impala",
+    "title": "Yes I'm Changing",
+    "durationSec": 195
+  },
+  "tame-impala-currents-05.mp3": {
+    "url": "https://archive.org/download/flac-tame-impala-currents-bb49f16f/05.%20Eventually.mp3",
+    "artist": "Tame Impala",
+    "title": "Eventually",
+    "durationSec": 195
+  },
+  "tame-impala-currents-06.mp3": {
+    "url": "https://archive.org/download/flac-tame-impala-currents-bb49f16f/06.%20Gossip.mp3",
+    "artist": "Tame Impala",
+    "title": "Gossip",
+    "durationSec": 195
+  },
+  "tame-impala-currents-07.mp3": {
+    "url": "https://archive.org/download/flac-tame-impala-currents-bb49f16f/07.%20The%20Less%20I%20Know%20The%20Better.mp3",
+    "artist": "Tame Impala",
+    "title": "The Less I Know The Better",
+    "durationSec": 195
+  },
+  "tame-impala-currents-08.mp3": {
+    "url": "https://archive.org/download/flac-tame-impala-currents-bb49f16f/08.%20Past%20Life.mp3",
+    "artist": "Tame Impala",
+    "title": "Past Life",
+    "durationSec": 195
+  },
+  "tame-impala-currents-09.mp3": {
+    "url": "https://archive.org/download/flac-tame-impala-currents-bb49f16f/09.%20Disciples.mp3",
+    "artist": "Tame Impala",
+    "title": "Disciples",
+    "durationSec": 195
+  },
+  "tame-impala-currents-10.mp3": {
+    "url": "https://archive.org/download/flac-tame-impala-currents-bb49f16f/10.%20'Cause%20I'm%20A%20Man.mp3",
+    "artist": "Tame Impala",
+    "title": "'Cause I'm A Man",
+    "durationSec": 195
+  },
+  "tame-impala-currents-11.mp3": {
+    "url": "https://archive.org/download/flac-tame-impala-currents-bb49f16f/11.%20Reality%20In%20Motion.mp3",
+    "artist": "Tame Impala",
+    "title": "Reality In Motion",
+    "durationSec": 195
+  },
+  "tame-impala-currents-12.mp3": {
+    "url": "https://archive.org/download/flac-tame-impala-currents-bb49f16f/12.%20Love%E2%88%95Paranoia.mp3",
+    "artist": "Tame Impala",
+    "title": "Love/Paranoia",
+    "durationSec": 195
+  },
+  "tame-impala-currents-13.mp3": {
+    "url": "https://archive.org/download/flac-tame-impala-currents-bb49f16f/13.%20New%20Person%2C%20Same%20Old%20Mistakes.mp3",
+    "artist": "Tame Impala",
+    "title": "New Person, Same Old Mistakes",
+    "durationSec": 195
+  },
+  "gorillaz-demon-days-01.mp3": {
+    "url": "https://archive.org/download/gorillaz-demon-days/01%20-%20Intro.mp3",
+    "artist": "Gorillaz",
+    "title": "Intro",
+    "durationSec": 91
+  },
+  "gorillaz-demon-days-02.mp3": {
+    "url": "https://archive.org/download/gorillaz-demon-days/02%20-%20Last%20Living%20Souls.mp3",
+    "artist": "Gorillaz",
+    "title": "Last Living Souls",
+    "durationSec": 190
+  },
+  "gorillaz-demon-days-03.mp3": {
+    "url": "https://archive.org/download/gorillaz-demon-days/03%20-%20Kids%20with%20Guns.mp3",
+    "artist": "Gorillaz",
+    "title": "Kids with Guns",
+    "durationSec": 219
+  },
+  "gorillaz-demon-days-04.mp3": {
+    "url": "https://archive.org/download/gorillaz-demon-days/04%20-%20O%20Green%20World.mp3",
+    "artist": "Gorillaz",
+    "title": "O Green World",
+    "durationSec": 284
+  },
+  "gorillaz-demon-days-05.mp3": {
+    "url": "https://archive.org/download/gorillaz-demon-days/05%20-%20Dirty%20Harry.mp3",
+    "artist": "Gorillaz",
+    "title": "Dirty Harry",
+    "durationSec": 224
+  },
+  "gorillaz-demon-days-06.mp3": {
+    "url": "https://archive.org/download/gorillaz-demon-days/06%20-%20Feel%20Good%20Inc..mp3",
+    "artist": "Gorillaz",
+    "title": "Feel Good Inc.",
+    "durationSec": 216
+  },
+  "gorillaz-demon-days-07.mp3": {
+    "url": "https://archive.org/download/gorillaz-demon-days/07%20-%20El%20Ma%C3%B1ana.mp3",
+    "artist": "Gorillaz",
+    "title": "El Mañana",
+    "durationSec": 230
+  },
+  "gorillaz-demon-days-08.mp3": {
+    "url": "https://archive.org/download/gorillaz-demon-days/08%20-%20Every%20Planet%20We%20Reach%20Is%20Dead.mp3",
+    "artist": "Gorillaz",
+    "title": "Every Planet We Reach Is Dead",
+    "durationSec": 287
+  },
+  "gorillaz-demon-days-09.mp3": {
+    "url": "https://archive.org/download/gorillaz-demon-days/09%20-%20November%20Has%20Come.mp3",
+    "artist": "Gorillaz",
+    "title": "November Has Come",
+    "durationSec": 160
+  },
+  "gorillaz-demon-days-10.mp3": {
+    "url": "https://archive.org/download/gorillaz-demon-days/10%20-%20All%20Alone.mp3",
+    "artist": "Gorillaz",
+    "title": "All Alone",
+    "durationSec": 207
+  },
+  "gorillaz-demon-days-11.mp3": {
+    "url": "https://archive.org/download/gorillaz-demon-days/11%20-%20White%20Light.mp3",
+    "artist": "Gorillaz",
+    "title": "White Light",
+    "durationSec": 129
+  },
+  "gorillaz-demon-days-12.mp3": {
+    "url": "https://archive.org/download/gorillaz-demon-days/12%20-%20DARE.mp3",
+    "artist": "Gorillaz",
+    "title": "DARE",
+    "durationSec": 238
+  },
+  "gorillaz-demon-days-13.mp3": {
+    "url": "https://archive.org/download/gorillaz-demon-days/13%20-%20Fire%20Coming%20out%20of%20the%20Monkey's%20Head.mp3",
+    "artist": "Gorillaz",
+    "title": "Fire Coming out of the Monkey's Head",
+    "durationSec": 195
+  },
+  "gorillaz-demon-days-14.mp3": {
+    "url": "https://archive.org/download/gorillaz-demon-days/14%20-%20Don't%20Get%20Lost%20in%20Heaven.mp3",
+    "artist": "Gorillaz",
+    "title": "Don't Get Lost in Heaven",
+    "durationSec": 128
+  },
+  "gorillaz-demon-days-15.mp3": {
+    "url": "https://archive.org/download/gorillaz-demon-days/15%20-%20Demon%20Days.mp3",
+    "artist": "Gorillaz",
+    "title": "Demon Days",
+    "durationSec": 261
+  },
+  "daft-punk-discovery-01.mp3": {
+    "url": "https://archive.org/download/discovery-daft-punk-2001-flac/01%20One%20More%20Time.mp3",
+    "artist": "Daft Punk",
+    "title": "One More Time",
+    "durationSec": 195
+  },
+  "daft-punk-discovery-02.mp3": {
+    "url": "https://archive.org/download/discovery-daft-punk-2001-flac/02%20Aerodynamic.mp3",
+    "artist": "Daft Punk",
+    "title": "Aerodynamic",
+    "durationSec": 195
+  },
+  "daft-punk-discovery-03.mp3": {
+    "url": "https://archive.org/download/discovery-daft-punk-2001-flac/03%20Digital%20Love.mp3",
+    "artist": "Daft Punk",
+    "title": "Digital Love",
+    "durationSec": 195
+  },
+  "daft-punk-discovery-04.mp3": {
+    "url": "https://archive.org/download/discovery-daft-punk-2001-flac/04%20Harder%2C%20Better%2C%20Faster%2C%20Stronger.mp3",
+    "artist": "Daft Punk",
+    "title": "Harder, Better, Faster, Stronger",
+    "durationSec": 195
+  },
+  "daft-punk-discovery-05.mp3": {
+    "url": "https://archive.org/download/discovery-daft-punk-2001-flac/05%20Crescendolls.mp3",
+    "artist": "Daft Punk",
+    "title": "Crescendolls",
+    "durationSec": 195
+  },
+  "daft-punk-discovery-06.mp3": {
+    "url": "https://archive.org/download/discovery-daft-punk-2001-flac/06%20Nightvision.mp3",
+    "artist": "Daft Punk",
+    "title": "Nightvision",
+    "durationSec": 195
+  },
+  "daft-punk-discovery-07.mp3": {
+    "url": "https://archive.org/download/discovery-daft-punk-2001-flac/07%20Superheroes.mp3",
+    "artist": "Daft Punk",
+    "title": "Superheroes",
+    "durationSec": 195
+  },
+  "daft-punk-discovery-08.mp3": {
+    "url": "https://archive.org/download/discovery-daft-punk-2001-flac/08%20High%20Life.mp3",
+    "artist": "Daft Punk",
+    "title": "High Life",
+    "durationSec": 195
+  },
+  "daft-punk-discovery-09.mp3": {
+    "url": "https://archive.org/download/discovery-daft-punk-2001-flac/09%20Something%20About%20Us.mp3",
+    "artist": "Daft Punk",
+    "title": "Something About Us",
+    "durationSec": 195
+  },
+  "daft-punk-discovery-10.mp3": {
+    "url": "https://archive.org/download/discovery-daft-punk-2001-flac/10%20Voyager.mp3",
+    "artist": "Daft Punk",
+    "title": "Voyager",
+    "durationSec": 195
+  },
+  "daft-punk-discovery-11.mp3": {
+    "url": "https://archive.org/download/discovery-daft-punk-2001-flac/11%20Veridis%20Quo.mp3",
+    "artist": "Daft Punk",
+    "title": "Veridis Quo",
+    "durationSec": 195
+  },
+  "daft-punk-discovery-12.mp3": {
+    "url": "https://archive.org/download/discovery-daft-punk-2001-flac/12%20Short%20Circuit.mp3",
+    "artist": "Daft Punk",
+    "title": "Short Circuit",
+    "durationSec": 195
+  },
+  "daft-punk-discovery-13.mp3": {
+    "url": "https://archive.org/download/discovery-daft-punk-2001-flac/13%20Face%20to%20Face.mp3",
+    "artist": "Daft Punk",
+    "title": "Face to Face",
+    "durationSec": 195
+  },
+  "daft-punk-discovery-14.mp3": {
+    "url": "https://archive.org/download/discovery-daft-punk-2001-flac/14%20Too%20Long.mp3",
+    "artist": "Daft Punk",
+    "title": "Too Long",
+    "durationSec": 195
+  },
+  "nirvana-nevermind-01.mp3": {
+    "url": "https://archive.org/download/never-minds/Breed.mp3",
+    "artist": "Nirvana",
+    "title": "Breed",
+    "durationSec": 183
+  },
+  "nirvana-nevermind-02.mp3": {
+    "url": "https://archive.org/download/never-minds/Come%20As%20You%20Are.mp3",
+    "artist": "Nirvana",
+    "title": "Come As You Are",
+    "durationSec": 224
+  },
+  "nirvana-nevermind-03.mp3": {
+    "url": "https://archive.org/download/never-minds/Drain%20You.mp3",
+    "artist": "Nirvana",
+    "title": "Drain You",
+    "durationSec": 224
+  },
+  "nirvana-nevermind-04.mp3": {
+    "url": "https://archive.org/download/never-minds/Endless%2C%20Nameless.mp3",
+    "artist": "Nirvana",
+    "title": "Endless, Nameless",
+    "durationSec": 404
+  },
+  "nirvana-nevermind-05.mp3": {
+    "url": "https://archive.org/download/never-minds/In%20Bloom.mp3",
+    "artist": "Nirvana",
+    "title": "In Bloom",
+    "durationSec": 253
+  },
+  "nirvana-nevermind-06.mp3": {
+    "url": "https://archive.org/download/never-minds/Lithium.mp3",
+    "artist": "Nirvana",
+    "title": "Lithium",
+    "durationSec": 255
+  },
+  "nirvana-nevermind-07.mp3": {
+    "url": "https://archive.org/download/never-minds/Lounge%20Act.mp3",
+    "artist": "Nirvana",
+    "title": "Lounge Act",
+    "durationSec": 157
+  },
+  "nirvana-nevermind-08.mp3": {
+    "url": "https://archive.org/download/never-minds/On%20A%20Plain.mp3",
+    "artist": "Nirvana",
+    "title": "On A Plain",
+    "durationSec": 195
+  },
+  "nirvana-nevermind-09.mp3": {
+    "url": "https://archive.org/download/never-minds/Polly.mp3",
+    "artist": "Nirvana",
+    "title": "Polly",
+    "durationSec": 174
+  },
+  "nirvana-nevermind-10.mp3": {
+    "url": "https://archive.org/download/never-minds/Smells%20Like%20Teen%20Spirit.mp3",
+    "artist": "Nirvana",
+    "title": "Smells Like Teen Spirit",
+    "durationSec": 278
+  },
+  "nirvana-nevermind-11.mp3": {
+    "url": "https://archive.org/download/never-minds/Something%20In%20The%20Way.mp3",
+    "artist": "Nirvana",
+    "title": "Something In The Way",
+    "durationSec": 231
+  },
+  "nirvana-nevermind-12.mp3": {
+    "url": "https://archive.org/download/never-minds/Stay%20Away.mp3",
+    "artist": "Nirvana",
+    "title": "Stay Away",
+    "durationSec": 212
+  },
+  "nirvana-nevermind-13.mp3": {
+    "url": "https://archive.org/download/never-minds/Territorial%20Pissings.mp3",
+    "artist": "Nirvana",
+    "title": "Territorial Pissings",
+    "durationSec": 143
+  },
+  "deftones-white-pony-01.mp3": {
+    "url": "https://archive.org/download/deftones-white-pony-2000./01%20Feiticeira.m4a",
+    "artist": "Deftones",
+    "title": "Feiticeira",
+    "durationSec": 190
+  },
+  "deftones-white-pony-02.mp3": {
+    "url": "https://archive.org/download/deftones-white-pony-2000./02%20Digital%20Bath.m4a",
+    "artist": "Deftones",
+    "title": "Digital Bath",
+    "durationSec": 255
+  },
+  "deftones-white-pony-03.mp3": {
+    "url": "https://archive.org/download/deftones-white-pony-2000./03%20Elite.m4a",
+    "artist": "Deftones",
+    "title": "Elite",
+    "durationSec": 242
+  },
+  "deftones-white-pony-04.mp3": {
+    "url": "https://archive.org/download/deftones-white-pony-2000./04%20Rx%20Queen.m4a",
+    "artist": "Deftones",
+    "title": "Rx Queen",
+    "durationSec": 268
+  },
+  "deftones-white-pony-05.mp3": {
+    "url": "https://archive.org/download/deftones-white-pony-2000./05%20Street%20Carp.m4a",
+    "artist": "Deftones",
+    "title": "Street Carp",
+    "durationSec": 162
+  },
+  "deftones-white-pony-06.mp3": {
+    "url": "https://archive.org/download/deftones-white-pony-2000./06%20Teenager.m4a",
+    "artist": "Deftones",
+    "title": "Teenager",
+    "durationSec": 201
+  },
+  "deftones-white-pony-07.mp3": {
+    "url": "https://archive.org/download/deftones-white-pony-2000./08%20Korea.m4a",
+    "artist": "Deftones",
+    "title": "Korea",
+    "durationSec": 204
+  },
+  "deftones-white-pony-08.mp3": {
+    "url": "https://archive.org/download/deftones-white-pony-2000./09%20Passenger.m4a",
+    "artist": "Deftones",
+    "title": "Passenger",
+    "durationSec": 369
+  },
+  "deftones-white-pony-09.mp3": {
+    "url": "https://archive.org/download/deftones-white-pony-2000./10%20Change%20(In%20The%20House%20Of%20Flies).m4a",
+    "artist": "Deftones",
+    "title": "Change (In The House Of Flies)",
+    "durationSec": 301
+  },
+  "deftones-white-pony-10.mp3": {
+    "url": "https://archive.org/download/deftones-white-pony-2000./11%20Pink%20Maggit.m4a",
+    "artist": "Deftones",
+    "title": "Pink Maggit",
+    "durationSec": 453
+  },
+  "weezer-blue-01.mp3": {
+    "url": "https://archive.org/download/WeezerOppositeSidesoftheSameGoodOlFence/01%20Say%20It%20Ain't%20So.mp3",
+    "artist": "Weezer",
+    "title": "Say It Ain't So",
+    "durationSec": 195
+  },
+  "weezer-blue-02.mp3": {
+    "url": "https://archive.org/download/WeezerOppositeSidesoftheSameGoodOlFence/02%20The%20World%20Has%20Turned%20And%20Left%20Me%20Here.mp3",
+    "artist": "Weezer",
+    "title": "The World Has Turned And Left Me Here",
+    "durationSec": 195
+  },
+  "weezer-blue-03.mp3": {
+    "url": "https://archive.org/download/WeezerOppositeSidesoftheSameGoodOlFence/03%20Paperface.mp3",
+    "artist": "Weezer",
+    "title": "Paperface",
+    "durationSec": 195
+  },
+  "weezer-blue-04.mp3": {
+    "url": "https://archive.org/download/WeezerOppositeSidesoftheSameGoodOlFence/04%20Undone%20(The%20Sweater%20Song).mp3",
+    "artist": "Weezer",
+    "title": "Undone (The Sweater Song)",
+    "durationSec": 195
+  },
+  "weezer-blue-05.mp3": {
+    "url": "https://archive.org/download/WeezerOppositeSidesoftheSameGoodOlFence/05%20Thief%2C%20You've%20Taken%20All%20That%20Was%20Me.mp3",
+    "artist": "Weezer",
+    "title": "Thief, You've Taken All That Was Me",
+    "durationSec": 195
+  },
+  "weezer-blue-06.mp3": {
+    "url": "https://archive.org/download/WeezerOppositeSidesoftheSameGoodOlFence/06%20My%20Name%20Is%20Jonas.mp3",
+    "artist": "Weezer",
+    "title": "My Name Is Jonas",
+    "durationSec": 195
+  },
+  "weezer-blue-07.mp3": {
+    "url": "https://archive.org/download/WeezerOppositeSidesoftheSameGoodOlFence/07%20Let's%20Sew%20Our%20Pants%20Together.mp3",
+    "artist": "Weezer",
+    "title": "Let's Sew Our Pants Together",
+    "durationSec": 195
+  },
+  "weezer-blue-08.mp3": {
+    "url": "https://archive.org/download/WeezerOppositeSidesoftheSameGoodOlFence/08%20Only%20In%20Dreams.mp3",
+    "artist": "Weezer",
+    "title": "Only In Dreams",
+    "durationSec": 195
+  },
+  "strokes-is-this-it-01.mp3": {
+    "url": "https://archive.org/download/strokes-is-this-it/01%20Is%20This%20It.mp3",
+    "artist": "The Strokes",
+    "title": "Is This It",
+    "durationSec": 200
+  },
+  "strokes-is-this-it-02.mp3": {
+    "url": "https://archive.org/download/strokes-is-this-it/02%20The%20Modern%20Age.mp3",
+    "artist": "The Strokes",
+    "title": "The Modern Age",
+    "durationSec": 200
+  },
+  "strokes-is-this-it-03.mp3": {
+    "url": "https://archive.org/download/strokes-is-this-it/03%20Soma.mp3",
+    "artist": "The Strokes",
+    "title": "Soma",
+    "durationSec": 200
+  },
+  "strokes-is-this-it-04.mp3": {
+    "url": "https://archive.org/download/strokes-is-this-it/04%20Barely%20Legal.mp3",
+    "artist": "The Strokes",
+    "title": "Barely Legal",
+    "durationSec": 200
+  },
+  "strokes-is-this-it-05.mp3": {
+    "url": "https://archive.org/download/strokes-is-this-it/05%20Someday.mp3",
+    "artist": "The Strokes",
+    "title": "Someday",
+    "durationSec": 200
+  },
+  "strokes-is-this-it-06.mp3": {
+    "url": "https://archive.org/download/strokes-is-this-it/06%20Alone%2C%20Together.mp3",
+    "artist": "The Strokes",
+    "title": "Alone, Together",
+    "durationSec": 200
+  },
+  "strokes-is-this-it-07.mp3": {
+    "url": "https://archive.org/download/strokes-is-this-it/07%20Last%20Nite.mp3",
+    "artist": "The Strokes",
+    "title": "Last Nite",
+    "durationSec": 200
+  },
+  "strokes-is-this-it-08.mp3": {
+    "url": "https://archive.org/download/strokes-is-this-it/08%20Hard%20to%20Explain.mp3",
+    "artist": "The Strokes",
+    "title": "Hard to Explain",
+    "durationSec": 200
+  },
+  "strokes-is-this-it-09.mp3": {
+    "url": "https://archive.org/download/strokes-is-this-it/09%20When%20It%20Started.mp3",
+    "artist": "The Strokes",
+    "title": "When It Started",
+    "durationSec": 200
+  },
+  "strokes-is-this-it-10.mp3": {
+    "url": "https://archive.org/download/strokes-is-this-it/10%20Trying%20Your%20Luck.mp3",
+    "artist": "The Strokes",
+    "title": "Trying Your Luck",
+    "durationSec": 200
+  },
+  "strokes-is-this-it-11.mp3": {
+    "url": "https://archive.org/download/strokes-is-this-it/11%20Take%20It%20or%20Leave%20It.mp3",
+    "artist": "The Strokes",
+    "title": "Take It or Leave It",
+    "durationSec": 200
+  },
+  "pink-floyd-dsotm-01.mp3": {
+    "url": "https://archive.org/download/pink-floyd-the-dark-side-of-the-moon-1973/The%20Dark%20Side%20Of%20The%20Moon%20UHQR/01.%20Speak%20To%20Me.mp3",
+    "artist": "Pink Floyd",
+    "title": "Speak To Me",
+    "durationSec": 58
+  },
+  "pink-floyd-dsotm-02.mp3": {
+    "url": "https://archive.org/download/pink-floyd-the-dark-side-of-the-moon-1973/The%20Dark%20Side%20Of%20The%20Moon%20UHQR/02.%20Breathe%20(In%20The%20Air).mp3",
+    "artist": "Pink Floyd",
+    "title": "Breathe (In The Air)",
+    "durationSec": 184
+  },
+  "pink-floyd-dsotm-03.mp3": {
+    "url": "https://archive.org/download/pink-floyd-the-dark-side-of-the-moon-1973/The%20Dark%20Side%20Of%20The%20Moon%20UHQR/03.%20On%20The%20Run.mp3",
+    "artist": "Pink Floyd",
+    "title": "On The Run",
+    "durationSec": 222
+  },
+  "pink-floyd-dsotm-04.mp3": {
+    "url": "https://archive.org/download/pink-floyd-the-dark-side-of-the-moon-1973/The%20Dark%20Side%20Of%20The%20Moon%20UHQR/04.%20Time.mp3",
+    "artist": "Pink Floyd",
+    "title": "Time",
+    "durationSec": 418
+  },
+  "pink-floyd-dsotm-05.mp3": {
+    "url": "https://archive.org/download/pink-floyd-the-dark-side-of-the-moon-1973/The%20Dark%20Side%20Of%20The%20Moon%20UHQR/05.%20The%20Great%20Gig%20In%20The%20Sky.mp3",
+    "artist": "Pink Floyd",
+    "title": "The Great Gig In The Sky",
+    "durationSec": 291
+  },
+  "pink-floyd-dsotm-06.mp3": {
+    "url": "https://archive.org/download/pink-floyd-the-dark-side-of-the-moon-1973/The%20Dark%20Side%20Of%20The%20Moon%20UHQR/06.%20Money.mp3",
+    "artist": "Pink Floyd",
+    "title": "Money",
+    "durationSec": 383
+  },
+  "pink-floyd-dsotm-07.mp3": {
+    "url": "https://archive.org/download/pink-floyd-the-dark-side-of-the-moon-1973/The%20Dark%20Side%20Of%20The%20Moon%20UHQR/07.%20Us%20%26%20Them.mp3",
+    "artist": "Pink Floyd",
+    "title": "Us & Them",
+    "durationSec": 470
+  },
+  "pink-floyd-dsotm-08.mp3": {
+    "url": "https://archive.org/download/pink-floyd-the-dark-side-of-the-moon-1973/The%20Dark%20Side%20Of%20The%20Moon%20UHQR/08.%20Any%20Colour%20You%20Like.mp3",
+    "artist": "Pink Floyd",
+    "title": "Any Colour You Like",
+    "durationSec": 206
+  },
+  "pink-floyd-dsotm-09.mp3": {
+    "url": "https://archive.org/download/pink-floyd-the-dark-side-of-the-moon-1973/The%20Dark%20Side%20Of%20The%20Moon%20UHQR/09.%20Brain%20Damage.mp3",
+    "artist": "Pink Floyd",
+    "title": "Brain Damage",
+    "durationSec": 227
+  },
+  "pink-floyd-dsotm-10.mp3": {
+    "url": "https://archive.org/download/pink-floyd-the-dark-side-of-the-moon-1973/The%20Dark%20Side%20Of%20The%20Moon%20UHQR/10.%20Eclipse.mp3",
+    "artist": "Pink Floyd",
+    "title": "Eclipse",
+    "durationSec": 133
+  },
+  "fleetwood-rumours-01.mp3": {
+    "url": "https://archive.org/download/fleetwood_mac-rumours-dolby-atmos/01%20-%20Fleetwood%20Mac%20-%20Second%20Hand%20News%20(Atmos%20Mix).m4a",
+    "artist": "Fleetwood Mac",
+    "title": "Second Hand News",
+    "durationSec": 174
+  },
+  "fleetwood-rumours-02.mp3": {
+    "url": "https://archive.org/download/fleetwood_mac-rumours-dolby-atmos/02%20-%20Fleetwood%20Mac%20-%20Dreams%20(Atmos%20Mix).m4a",
+    "artist": "Fleetwood Mac",
+    "title": "Dreams",
+    "durationSec": 257
+  },
+  "fleetwood-rumours-03.mp3": {
+    "url": "https://archive.org/download/fleetwood_mac-rumours-dolby-atmos/03%20-%20Fleetwood%20Mac%20-%20Never%20Going%20Back%20Again%20(Atmos%20Mix).m4a",
+    "artist": "Fleetwood Mac",
+    "title": "Never Going Back Again",
+    "durationSec": 136
+  },
+  "fleetwood-rumours-04.mp3": {
+    "url": "https://archive.org/download/fleetwood_mac-rumours-dolby-atmos/04%20-%20Fleetwood%20Mac%20-%20Don't%20Stop%20(Atmos%20Mix).m4a",
+    "artist": "Fleetwood Mac",
+    "title": "Don't Stop",
+    "durationSec": 193
+  },
+  "fleetwood-rumours-05.mp3": {
+    "url": "https://archive.org/download/fleetwood_mac-rumours-dolby-atmos/05%20-%20Fleetwood%20Mac%20-%20Go%20Your%20Own%20Way%20(Atmos%20Mix).m4a",
+    "artist": "Fleetwood Mac",
+    "title": "Go Your Own Way",
+    "durationSec": 221
+  },
+  "fleetwood-rumours-06.mp3": {
+    "url": "https://archive.org/download/fleetwood_mac-rumours-dolby-atmos/06%20-%20Fleetwood%20Mac%20-%20Songbird%20(Atmos%20Mix).m4a",
+    "artist": "Fleetwood Mac",
+    "title": "Songbird",
+    "durationSec": 204
+  },
+  "fleetwood-rumours-07.mp3": {
+    "url": "https://archive.org/download/fleetwood_mac-rumours-dolby-atmos/07%20-%20Fleetwood%20Mac%20-%20The%20Chain%20(Atmos%20Mix).m4a",
+    "artist": "Fleetwood Mac",
+    "title": "The Chain",
+    "durationSec": 267
+  },
+  "fleetwood-rumours-08.mp3": {
+    "url": "https://archive.org/download/fleetwood_mac-rumours-dolby-atmos/08%20-%20Fleetwood%20Mac%20-%20You%20Make%20Loving%20Fun%20(Atmos%20Mix).m4a",
+    "artist": "Fleetwood Mac",
+    "title": "You Make Loving Fun",
+    "durationSec": 215
+  },
+  "fleetwood-rumours-09.mp3": {
+    "url": "https://archive.org/download/fleetwood_mac-rumours-dolby-atmos/09%20-%20Fleetwood%20Mac%20-%20I%20Don't%20Want%20to%20Know%20(Atmos%20Mix).m4a",
+    "artist": "Fleetwood Mac",
+    "title": "I Don't Want to Know",
+    "durationSec": 201
+  },
+  "fleetwood-rumours-10.mp3": {
+    "url": "https://archive.org/download/fleetwood_mac-rumours-dolby-atmos/10%20-%20Fleetwood%20Mac%20-%20Oh%20Daddy%20(Atmos%20Mix).m4a",
+    "artist": "Fleetwood Mac",
+    "title": "Oh Daddy",
+    "durationSec": 238
+  },
+  "fleetwood-rumours-11.mp3": {
+    "url": "https://archive.org/download/fleetwood_mac-rumours-dolby-atmos/11%20-%20Fleetwood%20Mac%20-%20Gold%20Dust%20Woman%20(Atmos%20Mix).m4a",
+    "artist": "Fleetwood Mac",
+    "title": "Gold Dust Woman",
+    "durationSec": 296
+  },
+  "2pac-all-eyez-01.mp3": {
+    "url": "https://archive.org/download/12-california-love-remix/01%20Ambitionz%20Az%20A%20Ridah.mp3",
+    "artist": "2Pac",
+    "title": "Ambitionz Az A Ridah",
+    "durationSec": 278
+  },
+  "2pac-all-eyez-02.mp3": {
+    "url": "https://archive.org/download/12-california-love-remix/02%20All%20About%20U.mp3",
+    "artist": "2Pac",
+    "title": "All About U",
+    "durationSec": 277
+  },
+  "2pac-all-eyez-03.mp3": {
+    "url": "https://archive.org/download/12-california-love-remix/03%20Skandalouz.mp3",
+    "artist": "2Pac",
+    "title": "Skandalouz",
+    "durationSec": 249
+  },
+  "2pac-all-eyez-04.mp3": {
+    "url": "https://archive.org/download/12-california-love-remix/04%20Got%20My%20Mind%20Made%20Up.mp3",
+    "artist": "2Pac",
+    "title": "Got My Mind Made Up",
+    "durationSec": 312
+  },
+  "2pac-all-eyez-05.mp3": {
+    "url": "https://archive.org/download/12-california-love-remix/05%20How%20Do%20U%20Want%20It.mp3",
+    "artist": "2Pac",
+    "title": "How Do U Want It",
+    "durationSec": 287
+  },
+  "2pac-all-eyez-06.mp3": {
+    "url": "https://archive.org/download/12-california-love-remix/06%202%20Of%20Amerikaz%20Most%20Wanted.mp3",
+    "artist": "2Pac",
+    "title": "2 Of Amerikaz Most Wanted",
+    "durationSec": 247
+  },
+  "2pac-all-eyez-07.mp3": {
+    "url": "https://archive.org/download/12-california-love-remix/07%20No%20More%20Pain.mp3",
+    "artist": "2Pac",
+    "title": "No More Pain",
+    "durationSec": 374
+  },
+  "2pac-all-eyez-08.mp3": {
+    "url": "https://archive.org/download/12-california-love-remix/09%20Life%20Goes%20On.mp3",
+    "artist": "2Pac",
+    "title": "Life Goes On",
+    "durationSec": 301
+  },
+  "2pac-all-eyez-09.mp3": {
+    "url": "https://archive.org/download/12-california-love-remix/10%20Only%20God%20Can%20Judge%20Me.mp3",
+    "artist": "2Pac",
+    "title": "Only God Can Judge Me",
+    "durationSec": 297
+  },
+  "2pac-all-eyez-10.mp3": {
+    "url": "https://archive.org/download/12-california-love-remix/11%20Tradin'%20War%20Stories.mp3",
+    "artist": "2Pac",
+    "title": "Tradin' War Stories",
+    "durationSec": 329
+  },
+  "2pac-all-eyez-11.mp3": {
+    "url": "https://archive.org/download/12-california-love-remix/12%20California%20Love%20(Remix).mp3",
+    "artist": "2Pac",
+    "title": "California Love (Remix)",
+    "durationSec": 385
+  },
+  "2pac-all-eyez-12.mp3": {
+    "url": "https://archive.org/download/12-california-love-remix/13%20I%20Ain't%20Mad%20At%20Cha.mp3",
+    "artist": "2Pac",
+    "title": "I Ain't Mad At Cha",
+    "durationSec": 293
+  },
+  "2pac-all-eyez-13.mp3": {
+    "url": "https://archive.org/download/12-california-love-remix/14%20Whatz%20Ya%20Phone%20%23.mp3",
+    "artist": "2Pac",
+    "title": "Whatz Ya Phone #",
+    "durationSec": 308
+  },
+  "biggie-ready-to-die-01.mp3": {
+    "url": "https://archive.org/download/ReadyToDieOGVersion/02%20Things%20Done%20Changed(Original%20Version).mp3",
+    "artist": "The Notorious B.I.G.",
+    "title": "Things Done Changed",
+    "durationSec": 230
+  },
+  "biggie-ready-to-die-02.mp3": {
+    "url": "https://archive.org/download/ReadyToDieOGVersion/03%20Gimme%20The%20Loot(Never%20Before%20Heard%20Version).mp3",
+    "artist": "The Notorious B.I.G.",
+    "title": "Gimme The Loot",
+    "durationSec": 298
+  },
+  "biggie-ready-to-die-03.mp3": {
+    "url": "https://archive.org/download/ReadyToDieOGVersion/04%20Machine%20Fun%20Funk(Dj%20Premier%20Version).mp3",
+    "artist": "The Notorious B.I.G.",
+    "title": "Machine Fun Funk(Dj Premier Version)",
+    "durationSec": 201
+  },
+  "biggie-ready-to-die-04.mp3": {
+    "url": "https://archive.org/download/ReadyToDieOGVersion/05%20Warning(Original%20Version).mp3",
+    "artist": "The Notorious B.I.G.",
+    "title": "Warning",
+    "durationSec": 217
+  },
+  "biggie-ready-to-die-05.mp3": {
+    "url": "https://archive.org/download/ReadyToDieOGVersion/06%20Ready%20To%20Die(Original%20Beat%20Version).mp3",
+    "artist": "The Notorious B.I.G.",
+    "title": "Ready To Die(Original Beat Version)",
+    "durationSec": 225
+  },
+  "biggie-ready-to-die-06.mp3": {
+    "url": "https://archive.org/download/ReadyToDieOGVersion/08%20Fuck%20Me(Interlude).mp3",
+    "artist": "The Notorious B.I.G.",
+    "title": "Fuck Me(Interlude)",
+    "durationSec": 89
+  },
+  "biggie-ready-to-die-07.mp3": {
+    "url": "https://archive.org/download/ReadyToDieOGVersion/09%20The%20What(Original%20Unheard%20Lyrics%20Version).mp3",
+    "artist": "The Notorious B.I.G.",
+    "title": "The What(Original Unheard Lyrics Version)",
+    "durationSec": 232
+  },
+  "biggie-ready-to-die-08.mp3": {
+    "url": "https://archive.org/download/ReadyToDieOGVersion/10%20Juicy(Pete%20Rock%20Version).mp3",
+    "artist": "The Notorious B.I.G.",
+    "title": "Juicy(Pete Rock Version)",
+    "durationSec": 275
+  },
+  "biggie-ready-to-die-09.mp3": {
+    "url": "https://archive.org/download/ReadyToDieOGVersion/11%20Everyday%20Struggle(Demo%20Version).mp3",
+    "artist": "The Notorious B.I.G.",
+    "title": "Everyday Struggle(Demo Version)",
+    "durationSec": 314
+  },
+  "biggie-ready-to-die-10.mp3": {
+    "url": "https://archive.org/download/ReadyToDieOGVersion/12%20Me%20And%20My%20Bitch(Original%20Beat%20Version).mp3",
+    "artist": "The Notorious B.I.G.",
+    "title": "Me And My Bitch(Original Beat Version)",
+    "durationSec": 218
+  },
+  "biggie-ready-to-die-11.mp3": {
+    "url": "https://archive.org/download/ReadyToDieOGVersion/13%20Respect(Original%20Extended%20Version).mp3",
+    "artist": "The Notorious B.I.G.",
+    "title": "Respect(Original Extended Version)",
+    "durationSec": 337
+  },
+  "biggie-ready-to-die-12.mp3": {
+    "url": "https://archive.org/download/ReadyToDieOGVersion/14%20Friend%20Of%20Mine(Original%20Demo%20Version).mp3",
+    "artist": "The Notorious B.I.G.",
+    "title": "Friend Of Mine(Original Demo Version)",
+    "durationSec": 203
+  },
+  "biggie-ready-to-die-13.mp3": {
+    "url": "https://archive.org/download/ReadyToDieOGVersion/15%20Whatchu%20Want(Unreleased%20Original%20Version).mp3",
+    "artist": "The Notorious B.I.G.",
+    "title": "Whatchu Want(Unreleased Original Version)",
+    "durationSec": 214
+  },
+  "biggie-ready-to-die-14.mp3": {
+    "url": "https://archive.org/download/ReadyToDieOGVersion/16%20Suicidal%20Thoughts(Pete%20Rock%20Version).mp3",
+    "artist": "The Notorious B.I.G.",
+    "title": "Suicidal Thoughts(Pete Rock Version)",
+    "durationSec": 172
+  },
+  "biggie-ready-to-die-15.mp3": {
+    "url": "https://archive.org/download/ReadyToDieOGVersion/17%20Come%20On(Unreleased%20Original%20Version).mp3",
+    "artist": "The Notorious B.I.G.",
+    "title": "Come On(Unreleased Original Version)",
+    "durationSec": 297
+  },
+  "biggie-ready-to-die-16.mp3": {
+    "url": "https://archive.org/download/ReadyToDieOGVersion/18%20Who%20Shot%20Ya(Original%20Demo%20Version).mp3",
+    "artist": "The Notorious B.I.G.",
+    "title": "Who Shot Ya(Original Demo Version)",
+    "durationSec": 70
+  },
+  "lauryn-miseducation-01.mp3": {
+    "url": "https://archive.org/download/lauryn-hill-the-miseducation-of-lauryn-hill/01%20Intro.m4a",
+    "artist": "Ms. Lauryn Hill",
+    "title": "Intro",
+    "durationSec": 49
+  },
+  "lauryn-miseducation-02.mp3": {
+    "url": "https://archive.org/download/lauryn-hill-the-miseducation-of-lauryn-hill/02%20Lost%20Ones.m4a",
+    "artist": "Ms. Lauryn Hill",
+    "title": "Lost Ones",
+    "durationSec": 336
+  },
+  "lauryn-miseducation-03.mp3": {
+    "url": "https://archive.org/download/lauryn-hill-the-miseducation-of-lauryn-hill/03%20Ex-Factor.m4a",
+    "artist": "Ms. Lauryn Hill",
+    "title": "Ex-Factor",
+    "durationSec": 329
+  },
+  "lauryn-miseducation-04.mp3": {
+    "url": "https://archive.org/download/lauryn-hill-the-miseducation-of-lauryn-hill/04%20To%20Zion.m4a",
+    "artist": "Ms. Lauryn Hill",
+    "title": "To Zion",
+    "durationSec": 371
+  },
+  "lauryn-miseducation-05.mp3": {
+    "url": "https://archive.org/download/lauryn-hill-the-miseducation-of-lauryn-hill/05%20Doo%20Wop%20(That%20Thing).m4a",
+    "artist": "Ms. Lauryn Hill",
+    "title": "Doo Wop (That Thing)",
+    "durationSec": 321
+  },
+  "lauryn-miseducation-06.mp3": {
+    "url": "https://archive.org/download/lauryn-hill-the-miseducation-of-lauryn-hill/06%20Superstar.m4a",
+    "artist": "Ms. Lauryn Hill",
+    "title": "Superstar",
+    "durationSec": 299
+  },
+  "lauryn-miseducation-07.mp3": {
+    "url": "https://archive.org/download/lauryn-hill-the-miseducation-of-lauryn-hill/07%20Final%20Hour.m4a",
+    "artist": "Ms. Lauryn Hill",
+    "title": "Final Hour",
+    "durationSec": 258
+  },
+  "lauryn-miseducation-08.mp3": {
+    "url": "https://archive.org/download/lauryn-hill-the-miseducation-of-lauryn-hill/08%20When%20It%20Hurts%20So%20Bad.m4a",
+    "artist": "Ms. Lauryn Hill",
+    "title": "When It Hurts So Bad",
+    "durationSec": 343
+  },
+  "lauryn-miseducation-09.mp3": {
+    "url": "https://archive.org/download/lauryn-hill-the-miseducation-of-lauryn-hill/09%20I%20Used%20To%20Love%20Him.m4a",
+    "artist": "Ms. Lauryn Hill",
+    "title": "I Used To Love Him",
+    "durationSec": 342
+  },
+  "lauryn-miseducation-10.mp3": {
+    "url": "https://archive.org/download/lauryn-hill-the-miseducation-of-lauryn-hill/10%20Forgive%20Them%20Father.m4a",
+    "artist": "Ms. Lauryn Hill",
+    "title": "Forgive Them Father",
+    "durationSec": 317
+  },
+  "lauryn-miseducation-11.mp3": {
+    "url": "https://archive.org/download/lauryn-hill-the-miseducation-of-lauryn-hill/11%20Every%20Ghetto%2C%20Every%20City.m4a",
+    "artist": "Ms. Lauryn Hill",
+    "title": "Every Ghetto, Every City",
+    "durationSec": 317
+  },
+  "lauryn-miseducation-12.mp3": {
+    "url": "https://archive.org/download/lauryn-hill-the-miseducation-of-lauryn-hill/12%20Nothing%20Even%20Matters.m4a",
+    "artist": "Ms. Lauryn Hill",
+    "title": "Nothing Even Matters",
+    "durationSec": 353
+  },
+  "lauryn-miseducation-13.mp3": {
+    "url": "https://archive.org/download/lauryn-hill-the-miseducation-of-lauryn-hill/13%20Everything%20Is%20Everything.m4a",
+    "artist": "Ms. Lauryn Hill",
+    "title": "Everything Is Everything",
+    "durationSec": 295
+  },
+  "lauryn-miseducation-14.mp3": {
+    "url": "https://archive.org/download/lauryn-hill-the-miseducation-of-lauryn-hill/14%20The%20Miseducation%20Of%20Laury%20Hill.m4a",
+    "artist": "Ms. Lauryn Hill",
+    "title": "The Miseducation Of Laury Hill",
+    "durationSec": 259
+  },
+  "lauryn-miseducation-15.mp3": {
+    "url": "https://archive.org/download/lauryn-hill-the-miseducation-of-lauryn-hill/15%20Final.m4a",
+    "artist": "Ms. Lauryn Hill",
+    "title": "Final",
+    "durationSec": 221
+  },
+  "joji-ballads-1-01.mp3": {
+    "url": "https://archive.org/download/joji-ballads-1-flac/JOJI%20-%20BALLADS%201/01%20-%20Joji%20-%20ATTENTION.mp3",
+    "artist": "Joji",
+    "title": "ATTENTION",
+    "durationSec": 195
+  },
+  "joji-ballads-1-02.mp3": {
+    "url": "https://archive.org/download/joji-ballads-1-flac/JOJI%20-%20BALLADS%201/02%20-%20Joji%20-%20SLOW%20DANCING%20IN%20THE%20DARK.mp3",
+    "artist": "Joji",
+    "title": "SLOW DANCING IN THE DARK",
+    "durationSec": 195
+  },
+  "joji-ballads-1-03.mp3": {
+    "url": "https://archive.org/download/joji-ballads-1-flac/JOJI%20-%20BALLADS%201/03%20-%20Joji%20-%20TEST%20DRIVE.mp3",
+    "artist": "Joji",
+    "title": "TEST DRIVE",
+    "durationSec": 195
+  },
+  "joji-ballads-1-04.mp3": {
+    "url": "https://archive.org/download/joji-ballads-1-flac/JOJI%20-%20BALLADS%201/04%20-%20Joji%20-%20WANTED%20U.mp3",
+    "artist": "Joji",
+    "title": "WANTED U",
+    "durationSec": 195
+  },
+  "joji-ballads-1-05.mp3": {
+    "url": "https://archive.org/download/joji-ballads-1-flac/JOJI%20-%20BALLADS%201/05%20-%20Joji%20feat.%20Clams%20Casino%20-%20CAN%E2%80%99T%20GET%20OVER%20YOU.mp3",
+    "artist": "Joji",
+    "title": "CAN’T GET OVER YOU",
+    "durationSec": 195
+  },
+  "joji-ballads-1-06.mp3": {
+    "url": "https://archive.org/download/joji-ballads-1-flac/JOJI%20-%20BALLADS%201/06%20-%20Joji%20-%20YEAH%20RIGHT.mp3",
+    "artist": "Joji",
+    "title": "YEAH RIGHT",
+    "durationSec": 195
+  },
+  "joji-ballads-1-07.mp3": {
+    "url": "https://archive.org/download/joji-ballads-1-flac/JOJI%20-%20BALLADS%201/07%20-%20Joji%20feat.%20Shlohmo%20%26%20D33J%20-%20WHY%20AM%20I%20STILL%20IN%20LA.mp3",
+    "artist": "Joji",
+    "title": "WHY AM I STILL IN LA",
+    "durationSec": 195
+  },
+  "joji-ballads-1-08.mp3": {
+    "url": "https://archive.org/download/joji-ballads-1-flac/JOJI%20-%20BALLADS%201/08%20-%20Joji%20-%20NO%20FUN.mp3",
+    "artist": "Joji",
+    "title": "NO FUN",
+    "durationSec": 195
+  },
+  "joji-ballads-1-09.mp3": {
+    "url": "https://archive.org/download/joji-ballads-1-flac/JOJI%20-%20BALLADS%201/09%20-%20Joji%20-%20COME%20THRU.mp3",
+    "artist": "Joji",
+    "title": "COME THRU",
+    "durationSec": 195
+  },
+  "joji-ballads-1-10.mp3": {
+    "url": "https://archive.org/download/joji-ballads-1-flac/JOJI%20-%20BALLADS%201/10%20-%20Joji%20feat.%20Trippie%20Redd%20-%20R.I.P..mp3",
+    "artist": "Joji",
+    "title": "R.I.P.",
+    "durationSec": 195
+  },
+  "joji-ballads-1-11.mp3": {
+    "url": "https://archive.org/download/joji-ballads-1-flac/JOJI%20-%20BALLADS%201/11%20-%20Joji%20-%20XNXX.mp3",
+    "artist": "Joji",
+    "title": "XNXX",
+    "durationSec": 195
+  },
+  "joji-ballads-1-12.mp3": {
+    "url": "https://archive.org/download/joji-ballads-1-flac/JOJI%20-%20BALLADS%201/12%20-%20Joji%20-%20I%E2%80%99LL%20SEE%20YOU%20IN%2040.mp3",
+    "artist": "Joji",
+    "title": "I’LL SEE YOU IN 40",
+    "durationSec": 195
+  },
+  "beach-house-teen-dream-01.mp3": {
+    "url": "https://archive.org/download/flac-beach-house-teen-dream-a240745b/01.%20Zebra.mp3",
+    "artist": "Beach House",
+    "title": "Zebra",
+    "durationSec": 195
+  },
+  "beach-house-teen-dream-02.mp3": {
+    "url": "https://archive.org/download/flac-beach-house-teen-dream-a240745b/02.%20Silver%20Soul.mp3",
+    "artist": "Beach House",
+    "title": "Silver Soul",
+    "durationSec": 195
+  },
+  "beach-house-teen-dream-03.mp3": {
+    "url": "https://archive.org/download/flac-beach-house-teen-dream-a240745b/03.%20Norway.mp3",
+    "artist": "Beach House",
+    "title": "Norway",
+    "durationSec": 195
+  },
+  "beach-house-teen-dream-04.mp3": {
+    "url": "https://archive.org/download/flac-beach-house-teen-dream-a240745b/04.%20Walk%20in%20the%20Park.mp3",
+    "artist": "Beach House",
+    "title": "Walk in the Park",
+    "durationSec": 195
+  },
+  "beach-house-teen-dream-05.mp3": {
+    "url": "https://archive.org/download/flac-beach-house-teen-dream-a240745b/05.%20Used%20to%20Be.mp3",
+    "artist": "Beach House",
+    "title": "Used to Be",
+    "durationSec": 195
+  },
+  "beach-house-teen-dream-06.mp3": {
+    "url": "https://archive.org/download/flac-beach-house-teen-dream-a240745b/06.%20Lover%20of%20Mine.mp3",
+    "artist": "Beach House",
+    "title": "Lover of Mine",
+    "durationSec": 195
+  },
+  "beach-house-teen-dream-07.mp3": {
+    "url": "https://archive.org/download/flac-beach-house-teen-dream-a240745b/07.%20Better%20Times.mp3",
+    "artist": "Beach House",
+    "title": "Better Times",
+    "durationSec": 195
+  },
+  "beach-house-teen-dream-08.mp3": {
+    "url": "https://archive.org/download/flac-beach-house-teen-dream-a240745b/08.%2010%20Mile%20Stereo.mp3",
+    "artist": "Beach House",
+    "title": "10 Mile Stereo",
+    "durationSec": 195
+  },
+  "beach-house-teen-dream-09.mp3": {
+    "url": "https://archive.org/download/flac-beach-house-teen-dream-a240745b/09.%20Real%20Love.mp3",
+    "artist": "Beach House",
+    "title": "Real Love",
+    "durationSec": 195
+  },
+  "beach-house-teen-dream-10.mp3": {
+    "url": "https://archive.org/download/flac-beach-house-teen-dream-a240745b/10.%20Take%20Care.mp3",
+    "artist": "Beach House",
+    "title": "Take Care",
+    "durationSec": 195
+  },
+  "adele-21-01.mp3": {
+    "url": "https://archive.org/download/09-one-and-only_202505/21/01%20Rolling%20In%20The%20Deep.mp3",
+    "artist": "Adele",
+    "title": "Rolling In The Deep",
+    "durationSec": 229
+  },
+  "adele-21-02.mp3": {
+    "url": "https://archive.org/download/09-one-and-only_202505/21/02%20Rumour%20Has%20It.mp3",
+    "artist": "Adele",
+    "title": "Rumour Has It",
+    "durationSec": 223
+  },
+  "adele-21-03.mp3": {
+    "url": "https://archive.org/download/09-one-and-only_202505/21/03%20Turning%20Tables.mp3",
+    "artist": "Adele",
+    "title": "Turning Tables",
+    "durationSec": 250
+  },
+  "adele-21-04.mp3": {
+    "url": "https://archive.org/download/09-one-and-only_202505/21/04%20Don't%20You%20Remember-.mp3",
+    "artist": "Adele",
+    "title": "Don't You Remember?",
+    "durationSec": 243
+  },
+  "adele-21-05.mp3": {
+    "url": "https://archive.org/download/09-one-and-only_202505/21/05%20Set%20Fire%20To%20The%20Rain.mp3",
+    "artist": "Adele",
+    "title": "Set Fire To The Rain",
+    "durationSec": 241
+  },
+  "adele-21-06.mp3": {
+    "url": "https://archive.org/download/09-one-and-only_202505/21/06%20He%20Won't%20Go.mp3",
+    "artist": "Adele",
+    "title": "He Won't Go",
+    "durationSec": 277
+  },
+  "adele-21-07.mp3": {
+    "url": "https://archive.org/download/09-one-and-only_202505/21/07%20Take%20It%20All.mp3",
+    "artist": "Adele",
+    "title": "Take It All",
+    "durationSec": 228
+  },
+  "adele-21-08.mp3": {
+    "url": "https://archive.org/download/09-one-and-only_202505/21/08%20I'll%20Be%20Waiting.mp3",
+    "artist": "Adele",
+    "title": "I'll Be Waiting",
+    "durationSec": 241
+  },
+  "adele-21-09.mp3": {
+    "url": "https://archive.org/download/09-one-and-only_202505/21/09%20One%20And%20Only.mp3",
+    "artist": "Adele",
+    "title": "One And Only",
+    "durationSec": 347
+  },
+  "adele-21-10.mp3": {
+    "url": "https://archive.org/download/09-one-and-only_202505/21/10%20Lovesong.mp3",
+    "artist": "Adele",
+    "title": "Lovesong",
+    "durationSec": 315
+  },
+  "adele-21-11.mp3": {
+    "url": "https://archive.org/download/09-one-and-only_202505/21/11%20Someone%20Like%20You.mp3",
+    "artist": "Adele",
+    "title": "Someone Like You",
+    "durationSec": 287
   }
 }

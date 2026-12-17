@@ -1,29 +1,24 @@
-import React, { useState, useRef, useMemo } from 'react';
-import { 
-  Play, 
-  Pause, 
-  SkipForward, 
-  SkipBack, 
-  Volume2, 
-  VolumeX, 
-  Disc3, 
-  Heart, 
-  Search, 
-  Shuffle, 
-  Repeat, 
-  ListMusic, 
-  AlertCircle,
+import React, { useState, useRef, useMemo, useEffect, useCallback } from 'react';
+import {
+  Play,
+  Pause,
+  SkipForward,
+  SkipBack,
+  Volume2,
+  VolumeX,
+  Heart,
+  Search,
+  Shuffle,
+  Repeat,
   Upload,
-  FolderOpen,
-  Music2,
+  ChevronLeft,
+  ChevronRight,
+  Mic2,
+  Disc3,
   Trash2,
-  Sparkles,
-  Album as AlbumIcon,
-  Layers,
-  ArrowRight,
-  Mic2
+  X
 } from 'lucide-react';
-import { POPULAR_ARTISTS, POPULAR_ALBUMS, MusicTrack, MusicAlbum } from '../data/musicData';
+import { POPULAR_ARTISTS, POPULAR_ALBUMS, MusicAlbum, MusicTrack } from '../data/musicData';
 import { ThemeConfig } from '../services/themeStore';
 import { resolveAssetUrl } from '../utils/assetUrl';
 import { useMusic, CustomTrack } from '../context/MusicContext';
@@ -33,7 +28,41 @@ interface MusicViewProps {
   activeTheme?: ThemeConfig;
 }
 
-const DEFAULT_COVER_FALLBACK = 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=500&auto=format&fit=crop&q=60';
+interface CoverImageProps {
+  src: string;
+  alt: string;
+  className?: string;
+}
+
+const CoverImage: React.FC<CoverImageProps> = ({ src, alt, className = '' }) => {
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
+  if (failed || !src) {
+    return (
+      <div
+        className={`flex flex-col items-center justify-center bg-gradient-to-br from-slate-800 via-slate-900 to-black text-slate-400 select-none ${className}`}
+        aria-label={alt}
+      >
+        <Disc3 className="w-14 h-14 opacity-40" />
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      referrerPolicy="no-referrer"
+      draggable={false}
+      onError={() => setFailed(true)}
+      className={className}
+    />
+  );
+};
 
 export const MusicView: React.FC<MusicViewProps> = ({ activeTheme }) => {
   const {
@@ -65,127 +94,234 @@ export const MusicView: React.FC<MusicViewProps> = ({ activeTheme }) => {
 
   const [selectedArtist, setSelectedArtist] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [activeTab, setActiveTab] = useState<'tracks' | 'albums'>('tracks');
-  const [selectedAlbumId, setSelectedAlbumId] = useState<string | null>(null);
-  const [playerMode, setPlayerMode] = useState<'stream' | 'spotify' | 'youtube'>('stream');
-  const [showSpotifyAlbumEmbed, setShowSpotifyAlbumEmbed] = useState<boolean>(false);
+  const [activeDeckIndex, setActiveDeckIndex] = useState<number>(0);
+  const [dragOffsetX, setDragOffsetX] = useState<number>(0);
+  const [isDragging, setIsDragging] = useState<boolean>(false);
   const [showLyrics, setShowLyrics] = useState<boolean>(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  // Selected Album details object
-  const selectedAlbum = useMemo(() => {
-    if (!selectedAlbumId) return null;
-    return POPULAR_ALBUMS.find(a => a.id === selectedAlbumId) || null;
-  }, [selectedAlbumId]);
-
-  // Filtered albums
-  const filteredAlbums = useMemo(() => {
-    return POPULAR_ALBUMS.filter(a => {
-      if (selectedArtist !== 'All' && selectedArtist !== 'My Uploads') {
-        if (!a.artist.toLowerCase().includes(selectedArtist.toLowerCase())) return false;
-      }
-      if (!searchQuery.trim()) return true;
-      const q = searchQuery.toLowerCase();
-      return (
-        a.title.toLowerCase().includes(q) ||
-        a.artist.toLowerCase().includes(q) ||
-        a.genre.toLowerCase().includes(q)
-      );
-    });
-  }, [selectedArtist, searchQuery]);
-
-  // Filtered tracks
-  const filteredTracks = useMemo(() => {
-    let result = allTracks.filter(t => {
-      if (selectedAlbumId) {
-        if (t.albumId !== selectedAlbumId && t.album.toLowerCase() !== selectedAlbumId.toLowerCase()) {
-          const albumObj = POPULAR_ALBUMS.find(a => a.id === selectedAlbumId);
-          if (!albumObj || t.album.toLowerCase() !== albumObj.title.toLowerCase()) {
-            return false;
-          }
-        }
-      } else {
-        if (selectedArtist === 'My Uploads') {
-          if (!t.isCustom) return false;
-        } else if (selectedArtist !== 'All') {
-          if (!t.artist.toLowerCase().includes(selectedArtist.toLowerCase())) return false;
-        }
-      }
-
-      if (!searchQuery.trim()) return true;
-      const q = searchQuery.toLowerCase();
-      return (
-        t.title.toLowerCase().includes(q) ||
-        t.artist.toLowerCase().includes(q) ||
-        t.album.toLowerCase().includes(q) ||
-        t.genre.toLowerCase().includes(q)
-      );
-    });
-
-    if (selectedAlbumId) {
-      result = [...result].sort((a, b) => (a.trackNumber || 0) - (b.trackNumber || 0));
-    }
-    return result;
-  }, [allTracks, selectedArtist, searchQuery, selectedAlbumId]);
+  const swipeStartRef = useRef<{ x: number; y: number; time: number } | null>(null);
+  const wheelCooldownRef = useRef<number>(0);
+  const suppressClickRef = useRef<boolean>(false);
 
   const accent = activeTheme?.accent || '#10b981';
-  const cardBg = activeTheme?.bgCard || '#080f1d';
-  const border = activeTheme?.border || 'rgba(255, 255, 255, 0.1)';
+  const bgPrimary = activeTheme?.bgPrimary || '#020810';
+  const cardBg = activeTheme?.bgCard || '#0b1220';
+  const border = activeTheme?.border || 'rgba(255, 255, 255, 0.08)';
 
-  const handleOpenAlbum = (album: MusicAlbum, autoPlay: boolean = false) => {
-    setSelectedAlbumId(album.id);
-    setSelectedArtist('All');
-    setActiveTab('tracks');
-    setShowSpotifyAlbumEmbed(false);
-    if (autoPlay) {
-      const albumTracks = allTracks.filter(t => t.albumId === album.id || t.album.toLowerCase() === album.title.toLowerCase());
-      const first = albumTracks.sort((a, b) => (a.trackNumber || 0) - (b.trackNumber || 0))[0];
-      if (first) {
-        playTrack(first);
+  // Build album deck (includes virtual "My Uploads" album if user uploaded local files)
+  const allAlbumsDeck: MusicAlbum[] = useMemo(() => {
+    if (customTracks.length === 0) return POPULAR_ALBUMS;
+    const uploadsAlbum: MusicAlbum = {
+      id: 'album-my-uploads',
+      title: 'My Uploaded MP3s',
+      artist: 'My Uploads',
+      year: new Date().getFullYear(),
+      cover: customTracks[0]?.cover || './music/covers/mf_doom_madvillainy.jpg',
+      genre: 'Personal Library',
+      tracksCount: customTracks.length,
+      description: 'Audio files loaded directly from your device.'
+    };
+    return [uploadsAlbum, ...POPULAR_ALBUMS];
+  }, [customTracks]);
+
+  // Filter albums by selected artist + search query (including matching track titles!)
+  const deckAlbums = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return allAlbumsDeck.filter((album) => {
+      if (selectedArtist === 'My Uploads') {
+        if (album.id !== 'album-my-uploads') return false;
+      } else if (selectedArtist !== 'All') {
+        if (!album.artist.toLowerCase().includes(selectedArtist.toLowerCase())) {
+          return false;
+        }
       }
+
+      if (!q) return true;
+      if (
+        album.title.toLowerCase().includes(q) ||
+        album.artist.toLowerCase().includes(q) ||
+        album.genre.toLowerCase().includes(q)
+      ) {
+        return true;
+      }
+      return allTracks.some(
+        (t) =>
+          (t.albumId === album.id || t.album.toLowerCase() === album.title.toLowerCase()) &&
+          t.title.toLowerCase().includes(q)
+      );
+    });
+  }, [allAlbumsDeck, selectedArtist, searchQuery, allTracks]);
+
+  // Keep activeDeckIndex clamped inside deckAlbums
+  const safeIndex = deckAlbums.length > 0 ? Math.min(activeDeckIndex, deckAlbums.length - 1) : 0;
+  const focusedAlbum = deckAlbums[safeIndex] || null;
+
+  // Tracks belonging to the currently swiped album
+  const focusedAlbumTracks: CustomTrack[] = useMemo(() => {
+    if (!focusedAlbum) return [];
+    if (focusedAlbum.id === 'album-my-uploads') return customTracks;
+
+    const list = allTracks.filter(
+      (t) =>
+        !t.isCustom &&
+        (t.albumId === focusedAlbum.id || t.album.toLowerCase() === focusedAlbum.title.toLowerCase())
+    );
+    return [...list].sort((a, b) => (a.trackNumber || 0) - (b.trackNumber || 0));
+  }, [focusedAlbum, allTracks, customTracks]);
+
+  // Artist pills list (clean minimal text tabs)
+  const artistList = useMemo(() => {
+    return [
+      'All',
+      ...(customTracks.length > 0 ? ['My Uploads'] : []),
+      ...POPULAR_ARTISTS.filter((a) => a !== 'All')
+    ];
+  }, [customTracks]);
+
+  // Snap to index smoothly
+  const goToIndex = useCallback(
+    (nextIdx: number) => {
+      if (deckAlbums.length === 0) return;
+      const clamped = Math.max(0, Math.min(deckAlbums.length - 1, nextIdx));
+      setActiveDeckIndex(clamped);
+    },
+    [deckAlbums.length]
+  );
+
+  const stepAlbum = useCallback(
+    (delta: number) => {
+      if (deckAlbums.length === 0) return;
+      const next = (safeIndex + delta + deckAlbums.length) % deckAlbums.length;
+      setActiveDeckIndex(next);
+    },
+    [safeIndex, deckAlbums.length]
+  );
+
+  // Reset to first matching album when artist or search changes
+  useEffect(() => {
+    setActiveDeckIndex(0);
+  }, [selectedArtist, searchQuery]);
+
+  // Keyboard arrow swipe navigation
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        stepAlbum(1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        stepAlbum(-1);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [stepAlbum]);
+
+  // Touch & pointer swipe handlers on big album cover stage
+  const startSwipe = (clientX: number, clientY: number) => {
+    swipeStartRef.current = { x: clientX, y: clientY, time: Date.now() };
+    suppressClickRef.current = false;
+    setIsDragging(true);
+  };
+
+  const moveSwipe = (clientX: number) => {
+    if (!swipeStartRef.current) return;
+    const dx = clientX - swipeStartRef.current.x;
+    if (Math.abs(dx) > 10) {
+      suppressClickRef.current = true;
+    }
+    const maxPull = 220;
+    const damped = Math.max(-maxPull, Math.min(maxPull, dx));
+    setDragOffsetX(damped);
+  };
+
+  const endSwipe = (clientX: number) => {
+    if (!swipeStartRef.current) return;
+    const dx = clientX - swipeStartRef.current.x;
+    const elapsed = Math.max(1, Date.now() - swipeStartRef.current.time);
+    const velocity = Math.abs(dx) / elapsed;
+
+    if (dx < -45 || (dx < -20 && velocity > 0.35)) {
+      stepAlbum(1);
+    } else if (dx > 45 || (dx > 20 && velocity > 0.35)) {
+      stepAlbum(-1);
+    }
+
+    swipeStartRef.current = null;
+    setIsDragging(false);
+    setDragOffsetX(0);
+    setTimeout(() => {
+      suppressClickRef.current = false;
+    }, 60);
+  };
+
+  // Trackpad / horizontal mouse wheel support on cover stage
+  const handleWheelSwipe = (e: React.WheelEvent) => {
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 18) return;
+    const now = Date.now();
+    if (now - wheelCooldownRef.current < 260) return;
+    wheelCooldownRef.current = now;
+    stepAlbum(e.deltaX > 0 ? 1 : -1);
+  };
+
+  const handlePlayFocusedAlbum = () => {
+    if (suppressClickRef.current || focusedAlbumTracks.length === 0) return;
+    const isPlayingFocused = focusedAlbumTracks.some((t) => t.id === currentTrack.id);
+    if (isPlayingFocused) {
+      togglePlay();
+    } else {
+      playTrack(focusedAlbumTracks[0]);
     }
   };
 
-  const handlePlayAlbum = (album: MusicAlbum) => {
-    handleOpenAlbum(album, true);
+  const handleJumpToPlayingAlbum = () => {
+    const idx = deckAlbums.findIndex(
+      (a) => a.id === currentTrack.albumId || a.title.toLowerCase() === currentTrack.album.toLowerCase()
+    );
+    if (idx !== -1) {
+      goToIndex(idx);
+    } else if (selectedArtist !== 'All' || searchQuery) {
+      setSelectedArtist('All');
+      setSearchQuery('');
+    }
   };
 
-  const handleSeekChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    seek(Number(e.target.value));
-  };
-
-  const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setVolume(Number(e.target.value));
-  };
-
-  // Upload custom downloaded MP3 file
   const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (files && files.length > 0) {
       uploadCustomFiles(files);
       setSelectedArtist('All');
-      setSelectedAlbumId(null);
+      setSearchQuery('');
+      setActiveDeckIndex(0);
     }
   };
 
   const formatTime = (secs: number) => {
-    if (Number.isNaN(secs)) return '0:00';
+    if (!Number.isFinite(secs) || secs < 0) return '0:00';
     const m = Math.floor(secs / 60);
     const s = Math.floor(secs % 60);
     return `${m}:${s.toString().padStart(2, '0')}`;
   };
 
-  const artistTabs = useMemo(() => {
-    return ['All', ...(customTracks.length > 0 ? ['My Uploads'] : []), ...POPULAR_ARTISTS.filter(a => a !== 'All')];
-  }, [customTracks]);
+  // Neighboring albums for clean 3-card swipeable cover stage
+  const prevAlbum =
+    deckAlbums.length > 1 ? deckAlbums[(safeIndex - 1 + deckAlbums.length) % deckAlbums.length] : null;
+  const nextAlbum =
+    deckAlbums.length > 1 ? deckAlbums[(safeIndex + 1) % deckAlbums.length] : null;
+
+  const isFocusedPlaying =
+    isPlaying && focusedAlbumTracks.some((t) => t.id === currentTrack.id);
+
+  const uniqueArtistCount = POPULAR_ARTISTS.filter((a) => a !== 'All').length;
 
   return (
-    <div 
-      className="flex-1 flex flex-col min-h-screen text-slate-100 p-4 md:p-6 lg:p-8"
-      style={{ backgroundColor: activeTheme?.bgPrimary || '#020810' }}
+    <div
+      className="flex-1 flex flex-col min-h-screen text-slate-100 px-4 py-5 md:px-8 md:py-7 pb-12"
+      style={{ backgroundColor: bgPrimary }}
     >
-      {/* Hidden file input for uploading downloaded MP3s */}
       <input
         type="file"
         ref={fileInputRef}
@@ -195,880 +331,608 @@ export const MusicView: React.FC<MusicViewProps> = ({ activeTheme }) => {
         className="hidden"
       />
 
-      <div className="max-w-6xl mx-auto w-full flex flex-col gap-8">
-        
-        {/* Top Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex flex-col gap-1.5">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span 
-                className="px-3 py-1 rounded-full border text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 shadow-sm"
-                style={{
-                  backgroundColor: activeTheme?.accentBadge || 'rgba(16, 185, 129, 0.15)',
-                  borderColor: activeTheme?.borderActive || accent,
-                  color: accent
-                }}
-              >
-                <span>{activeTheme?.emoji || '🍉'}</span>
-                <span>opgames44 Music Studio</span>
-              </span>
-              <span className="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[11px] font-mono">
-                🎧 Real MP3 Music
-              </span>
-              <span className="px-2.5 py-1 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30 text-[11px] font-mono flex items-center gap-1">
-                <AlbumIcon className="w-3 h-3" />
-                {POPULAR_ALBUMS.length} Albums
-              </span>
-              <span className="px-2.5 py-1 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-[11px] font-mono flex items-center gap-1">
-                <ListMusic className="w-3 h-3" />
-                {allTracks.length} Genuine MP3 Tracks
-              </span>
-            </div>
-            <h1 className="text-3xl md:text-4xl font-extrabold text-white tracking-tight">
-              Real Popular Music & Studio MP3s
+      <div className="max-w-6xl mx-auto w-full flex flex-col gap-6">
+        {/* Clean Header Bar */}
+        <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-baseline gap-3 flex-wrap">
+            <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-white">
+              Music
             </h1>
-            <p className="text-xs md:text-sm text-slate-400">
-              Listen to actual MP3s in high quality while playing any game on the site. Featuring Tyler, The Creator, Alex G, Kanye West, Drake, Kendrick Lamar, Travis Scott, Frank Ocean, Steve Lacy, The Weeknd & Billie Eilish.
-            </p>
+            <span className="text-xs md:text-sm text-slate-400 tabular-nums">
+              {uniqueArtistCount} artists · {POPULAR_ALBUMS.length} albums · {allTracks.length} tracks
+            </span>
           </div>
 
-          {/* Action Buttons & Search */}
-          <div className="flex items-center gap-3 flex-wrap">
-            <button
-              onClick={() => fileInputRef.current?.click()}
-              className="px-4 py-2.5 rounded-2xl border text-xs font-bold text-white flex items-center gap-2 transition-all cursor-pointer shadow-lg hover:scale-105 shrink-0"
-              style={{
-                backgroundColor: activeTheme?.accentBadge || 'rgba(16, 185, 129, 0.15)',
-                borderColor: accent,
-                color: accent
-              }}
-              title="Select any downloaded MP3 from your device (iPad, Chromebook, PC)"
-            >
-              <Upload className="w-4 h-4" />
-              <span>Load My MP3 File</span>
-            </button>
-
-            {/* Search Input */}
-            <div className="relative w-full sm:w-64">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <div className="flex items-center gap-2.5">
+            <div className="relative flex-1 sm:w-64">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search songs, albums, artists..."
-                className="w-full pl-10 pr-4 py-2.5 rounded-2xl border text-xs text-white placeholder-slate-500 focus:outline-none shadow-md"
-                style={{
-                  backgroundColor: cardBg,
-                  borderColor: border
-                }}
+                placeholder="Search artists, albums, tracks"
+                className="w-full min-h-[44px] pl-10 pr-9 rounded-xl border text-sm text-white placeholder-slate-500 focus:outline-none transition-colors"
+                style={{ backgroundColor: cardBg, borderColor: border }}
               />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 min-w-[36px] min-h-[36px] flex items-center justify-center text-slate-400 hover:text-white cursor-pointer"
+                  aria-label="Clear search"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
             </div>
-          </div>
-        </div>
 
-        {/* View Switcher: Tracks vs Albums */}
-        <div className="flex items-center justify-between border-b pb-4 gap-4 flex-wrap" style={{ borderColor: border }}>
-          <div className="flex items-center gap-2">
             <button
-              onClick={() => { setActiveTab('tracks'); setSelectedAlbumId(null); }}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 border ${
-                activeTab === 'tracks'
-                  ? 'text-black shadow-lg font-extrabold'
-                  : 'text-slate-300 hover:bg-white/10'
-              }`}
-              style={{
-                backgroundColor: activeTab === 'tracks' ? accent : cardBg,
-                borderColor: activeTab === 'tracks' ? accent : border
-              }}
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="min-h-[44px] px-3.5 rounded-xl border text-xs font-semibold text-slate-200 hover:text-white hover:bg-white/5 flex items-center gap-2 transition-colors cursor-pointer shrink-0"
+              style={{ backgroundColor: cardBg, borderColor: border }}
+              title="Upload MP3 files from your device"
             >
-              <ListMusic className="w-4 h-4" />
-              <span>Real MP3 Songs ({filteredTracks.length})</span>
-            </button>
-            <button
-              onClick={() => setActiveTab('albums')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 border ${
-                activeTab === 'albums'
-                  ? 'text-black shadow-lg font-extrabold'
-                  : 'text-slate-300 hover:bg-white/10'
-              }`}
-              style={{
-                backgroundColor: activeTab === 'albums' ? accent : cardBg,
-                borderColor: activeTab === 'albums' ? accent : border
-              }}
-            >
-              <AlbumIcon className="w-4 h-4" />
-              <span>Official Albums ({filteredAlbums.length})</span>
+              <Upload className="w-4 h-4" style={{ color: accent }} />
+              <span className="hidden sm:inline">Upload MP3</span>
             </button>
           </div>
+        </header>
 
-          {selectedAlbumId && (
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-cyan-400 font-mono">
-                Filtered by album: {POPULAR_ALBUMS.find(a => a.id === selectedAlbumId)?.title}
-              </span>
-              <button
-                onClick={() => setSelectedAlbumId(null)}
-                className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs text-white cursor-pointer"
-              >
-                Clear Filter
-              </button>
-            </div>
-          )}
-        </div>
-
-        {/* Artist Filter Chips */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
-          {artistTabs.map(artist => (
-            <button
-              key={artist}
-              onClick={() => {
-                setSelectedArtist(artist);
-                setSelectedAlbumId(null);
-              }}
-              className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap border transition-all cursor-pointer ${
-                selectedArtist === artist
-                  ? 'text-black shadow-lg font-extrabold'
-                  : 'text-slate-300 hover:bg-white/10'
-              }`}
-              style={{
-                backgroundColor: selectedArtist === artist ? accent : cardBg,
-                borderColor: selectedArtist === artist ? accent : border
-              }}
-            >
-              {artist}
-            </button>
-          ))}
-        </div>
-
-        {/* Featured Music Player Showcase Card */}
-        <div 
-          className="p-6 md:p-8 rounded-3xl border shadow-2xl flex flex-col lg:flex-row items-center gap-8 relative overflow-hidden"
-          style={{
-            backgroundColor: cardBg,
-            borderColor: border
-          }}
+        {/* Clean Horizontal Artist Scroller */}
+        <nav
+          aria-label="Filter by artist"
+          className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none border-b"
+          style={{ borderColor: border }}
         >
-          {/* Album Cover with Vinyl Spin Effect */}
-          <div className="relative w-48 h-48 md:w-56 md:h-56 rounded-3xl overflow-hidden shadow-2xl shrink-0 border border-white/10 group">
-            <img
-              src={resolveAssetUrl(currentTrack.cover) || DEFAULT_COVER_FALLBACK}
-              alt={currentTrack.title}
-              onError={(e) => { (e.target as HTMLImageElement).src = DEFAULT_COVER_FALLBACK; }}
-              className={`w-full h-full object-cover transition-transform duration-700 ${isPlaying ? 'scale-105' : ''}`}
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
-            
-            <button
-              onClick={() => toggleLikeTrack(currentTrack.id)}
-              className="absolute top-3 right-3 p-2 rounded-full bg-black/60 backdrop-blur-md text-white transition-all hover:scale-110 cursor-pointer"
-              title="Save to favorites"
-            >
-              <Heart className={`w-4 h-4 ${likedTrackIds.includes(currentTrack.id) ? 'fill-rose-500 text-rose-500' : 'text-slate-300'}`} />
-            </button>
+          {artistList.map((artist) => {
+            const active = selectedArtist === artist;
+            return (
+              <button
+                key={artist}
+                type="button"
+                onClick={() => setSelectedArtist(artist)}
+                className={`min-h-[40px] px-3.5 py-2 text-xs font-semibold whitespace-nowrap border-b-2 transition-colors cursor-pointer ${
+                  active ? 'text-white' : 'text-slate-400 border-transparent hover:text-slate-200'
+                }`}
+                style={{
+                  borderBottomColor: active ? accent : 'transparent',
+                  color: active ? accent : undefined
+                }}
+              >
+                {artist}
+              </button>
+            );
+          })}
+        </nav>
 
-            <div 
-              className="absolute bottom-3 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-mono border"
+        {/* HERO: Big Swipeable Album Cover Stage */}
+        {focusedAlbum ? (
+          <section
+            aria-label="Swipeable album covers"
+            className="relative rounded-3xl border overflow-hidden select-none touch-pan-y"
+            style={{ backgroundColor: cardBg, borderColor: border }}
+            onWheel={handleWheelSwipe}
+            onTouchStart={(e) => startSwipe(e.touches[0].clientX, e.touches[0].clientY)}
+            onTouchMove={(e) => moveSwipe(e.touches[0].clientX)}
+            onTouchEnd={(e) => endSwipe(e.changedTouches[0].clientX)}
+            onPointerDown={(e) => {
+              if (e.pointerType === 'mouse' && e.button === 0) {
+                (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+                startSwipe(e.clientX, e.clientY);
+              }
+            }}
+            onPointerMove={(e) => {
+              if (e.pointerType === 'mouse' && isDragging) {
+                moveSwipe(e.clientX);
+              }
+            }}
+            onPointerUp={(e) => {
+              if (e.pointerType === 'mouse' && isDragging) {
+                endSwipe(e.clientX);
+              }
+            }}
+          >
+            {/* Subtle Ambient Artwork Glow */}
+            <div
+              className="pointer-events-none absolute inset-0 opacity-20 blur-3xl scale-110 transition-opacity duration-500"
               style={{
-                backgroundColor: 'rgba(0, 0, 0, 0.75)',
-                borderColor: accent,
-                color: accent
+                backgroundImage: `url("${resolveAssetUrl(focusedAlbum.cover)}")`,
+                backgroundSize: 'cover',
+                backgroundPosition: 'center'
               }}
-            >
-              {currentTrack.year} · Real MP3
-            </div>
-          </div>
+            />
+            <div
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background: `linear-gradient(180deg, rgba(2,8,16,0.28) 0%, ${cardBg} 94%)`
+              }}
+            />
 
-          {/* Player Controls & Scrubber */}
-          <div className="flex-1 flex flex-col gap-5 w-full">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <span 
-                  className="text-xs font-mono uppercase tracking-wider flex items-center gap-1.5 font-bold"
-                  style={{ color: accent }}
-                >
-                  <Disc3 className={`w-3.5 h-3.5 ${isPlaying ? 'animate-spin' : ''}`} />
-                  {currentTrack.trackNumber ? `Track ${currentTrack.trackNumber} · ` : ''}{currentTrack.genre} · {currentTrack.album}
+            <div className="relative z-10 px-4 py-7 sm:px-8 sm:py-9 flex flex-col items-center gap-6">
+              {/* Top Minimal Album Counter */}
+              <div className="w-full flex items-center justify-between text-xs text-slate-400">
+                <span>Swipe or drag covers</span>
+                <span className="font-mono tabular-nums text-slate-300">
+                  {safeIndex + 1} / {deckAlbums.length}
                 </span>
-                <h2 className="text-2xl md:text-3xl font-extrabold text-white mt-1">
-                  {currentTrack.title}
-                </h2>
-                <div className="flex items-center gap-2.5 flex-wrap mt-1">
-                  <p className="text-sm md:text-base font-semibold text-slate-300">
-                    {currentTrack.artist}
-                  </p>
-                  <span
-                    className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold flex items-center gap-1 border bg-emerald-500/20 text-emerald-300 border-emerald-500/30"
-                  >
-                    <span>✓</span>
-                    Downloaded Full MP3
-                  </span>
-                  <span className="px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/20 text-[10px] font-mono">
-                    🎮 Plays in Background While Gaming
-                  </span>
-                </div>
               </div>
 
-              {/* Mode Badges & Lyrics Toggle */}
-              <div className="flex flex-wrap items-center gap-1.5 bg-black/40 p-1 rounded-xl border border-white/5">
-                <button
-                  onClick={() => setShowLyrics(true)}
-                  className="px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 bg-gradient-to-r from-sky-500/20 to-indigo-500/20 hover:from-sky-500/30 hover:to-indigo-500/30 text-sky-300 border border-sky-400/30 shadow-sm whitespace-nowrap shrink-0"
-                  title="Open Apple Music-style kinetic synchronized lyrics"
-                >
-                  <Mic2 className="w-3.5 h-3.5 text-sky-400" />
-                  <span>Lyrics</span>
-                </button>
-                <button
-                  onClick={() => setPlayerMode('stream')}
-                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-                    playerMode === 'stream' ? 'text-black shadow-md' : 'text-slate-400 hover:text-white'
-                  }`}
-                  style={{ backgroundColor: playerMode === 'stream' ? accent : 'transparent' }}
-                >
-                  Audio Player
-                </button>
-                {currentTrack.spotifyId && (
-                  <button
-                    onClick={() => setPlayerMode('spotify')}
-                    className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-                      playerMode === 'spotify' ? 'bg-[#1DB954] text-black shadow-md' : 'text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    Spotify
-                  </button>
-                )}
-                {currentTrack.youtubeId && (
-                  <button
-                    onClick={() => setPlayerMode('youtube')}
-                    className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-                      playerMode === 'youtube' ? 'bg-[#FF0000] text-white shadow-md' : 'text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    YouTube
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {audioError && (
-              <div className="w-full p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 shrink-0" />
-                  <span>{audioError}</span>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
+              {/* Coverflow Swipe Carousel */}
+              <div className="relative w-full flex items-center justify-center gap-4 sm:gap-8 cursor-grab active:cursor-grabbing py-2">
+                {/* Prev Arrow Button */}
+                {deckAlbums.length > 1 && (
                   <button
                     type="button"
-                    onClick={() => {
-                      if (currentTrack) playTrack(currentTrack);
-                      else togglePlay();
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      stepAlbum(-1);
                     }}
-                    className="font-semibold underline px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 cursor-pointer whitespace-nowrap"
+                    className="hidden sm:flex min-w-[44px] min-h-[44px] rounded-full items-center justify-center bg-black/50 hover:bg-black/75 border border-white/15 text-white transition-transform hover:scale-105 cursor-pointer z-20 shrink-0"
+                    aria-label="Previous album"
                   >
-                    Play / Retry
+                    <ChevronLeft className="w-5 h-5" />
                   </button>
-                </div>
-              </div>
-            )}
+                )}
 
-            {/* Mode-specific embed or audio scrubber */}
-            {playerMode === 'spotify' && currentTrack.spotifyId ? (
-              <div className="w-full h-24 rounded-2xl overflow-hidden border border-white/10">
-                <iframe
-                  src={`https://open.spotify.com/embed/track/${currentTrack.spotifyId}?utm_source=generator&theme=0`}
-                  width="100%"
-                  height="100%"
-                  className="border-0"
-                  allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                  loading="lazy"
-                />
-              </div>
-            ) : playerMode === 'youtube' && currentTrack.youtubeId ? (
-              <div className="w-full aspect-video max-h-52 rounded-2xl overflow-hidden border border-white/10 bg-black">
-                <iframe
-                  src={`https://www.youtube.com/embed/${currentTrack.youtubeId}?autoplay=1`}
-                  title={currentTrack.title}
-                  className="w-full h-full border-0"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                />
-              </div>
-            ) : (
-              <>
-                {/* Audio Progress Scrubber */}
-                <div className="flex flex-col gap-1.5">
-                  <input
-                    type="range"
-                    min={0}
-                    max={duration || 180}
-                    step={0.5}
-                    value={currentTime}
-                    onChange={handleSeekChange}
-                    className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer"
-                    style={{ accentColor: accent }}
-                  />
-                  <div className="flex justify-between text-xs font-mono text-slate-400">
-                    <span>{formatTime(currentTime)}</span>
-                    <span>{formatTime(duration)}</span>
-                  </div>
-                </div>
-
-                {/* Animated Equalizer Waveform bars */}
-                <div className="h-8 flex items-end gap-1 px-1">
-                  {[35, 65, 45, 80, 55, 95, 40, 75, 90, 60, 85, 50, 70, 90, 45, 60, 75, 40, 85, 55, 95, 65, 30, 80].map((h, i) => (
-                    <div
-                      key={i}
-                      className="flex-1 rounded-full transition-all duration-300"
-                      style={{
-                        backgroundColor: isPlaying ? accent : '#334155',
-                        height: isPlaying ? `${Math.max(15, h * 0.9)}%` : '15%',
-                        opacity: isPlaying ? 0.9 : 0.3
-                      }}
-                    />
-                  ))}
-                </div>
-
-                {/* Playback Action Buttons */}
-                <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-                  <div className="flex items-center gap-3">
-                    <button
-                      onClick={toggleShuffle}
-                      className={`p-2.5 rounded-xl border transition-all cursor-pointer ${
-                        isShuffle ? 'shadow-md' : 'bg-white/5 border-white/5 text-slate-400 hover:text-white'
-                      }`}
-                      style={{
-                        backgroundColor: isShuffle ? activeTheme?.accentBadge : undefined,
-                        borderColor: isShuffle ? accent : undefined,
-                        color: isShuffle ? accent : undefined
-                      }}
-                      title="Shuffle playlist"
-                    >
-                      <Shuffle className="w-4 h-4" />
-                    </button>
-                    <button
-                      onClick={prevTrack}
-                      className="p-3 rounded-full bg-white/5 hover:bg-white/10 text-white transition-all cursor-pointer border border-white/10"
-                      title="Previous track"
-                    >
-                      <SkipBack className="w-5 h-5" />
-                    </button>
-                    <button
-                      onClick={togglePlay}
-                      className="w-14 h-14 rounded-full text-black flex items-center justify-center shadow-2xl transition-all cursor-pointer hover:scale-105"
-                      style={{ backgroundColor: accent }}
-                      title={isPlaying ? 'Pause' : 'Play'}
-                    >
-                      {isPlaying ? <Pause className="w-6 h-6 fill-black" /> : <Play className="w-6 h-6 fill-black ml-1" />}
-                    </button>
-                    <button
-                      onClick={nextTrack}
-                      className="p-3 rounded-full bg-white/5 hover:bg-white/10 text-white transition-all cursor-pointer border border-white/10"
-                      title="Next track"
-                    >
-                      <SkipForward className="w-5 h-5" />
-                    </button>
-                    <button
-                      onClick={toggleLoop}
-                      className={`p-2.5 rounded-xl border transition-all cursor-pointer ${
-                        isLoop ? 'shadow-md' : 'bg-white/5 border-white/5 text-slate-400 hover:text-white'
-                      }`}
-                      style={{
-                        backgroundColor: isLoop ? activeTheme?.accentBadge : undefined,
-                        borderColor: isLoop ? accent : undefined,
-                        color: isLoop ? accent : undefined
-                      }}
-                      title="Loop track"
-                    >
-                      <Repeat className="w-4 h-4" />
-                    </button>
-
-                    {/* Lyrics Button */}
-                    <button
-                      onClick={() => setShowLyrics(true)}
-                      className="px-3 py-2 rounded-xl border transition-all cursor-pointer bg-white/5 hover:bg-white/10 border-white/10 text-slate-300 hover:text-white flex items-center gap-1.5 shadow-sm"
-                      title="Open Apple Music-style kinetic synchronized lyrics"
-                    >
-                      <Mic2 className="w-3.5 h-3.5 text-sky-400" />
-                      <span className="text-xs font-bold">Lyrics</span>
-                    </button>
-                  </div>
-
-                  {/* Volume Control */}
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={toggleMute}
-                      className="p-2 rounded-xl text-slate-400 hover:text-white cursor-pointer"
-                      title={isMuted ? 'Unmute' : 'Mute'}
-                    >
-                      {isMuted ? <VolumeX className="w-4 h-4 text-rose-400" /> : <Volume2 className="w-4 h-4" />}
-                    </button>
-                    <input
-                      type="range"
-                      min={0}
-                      max={1}
-                      step={0.05}
-                      value={isMuted ? 0 : volume}
-                      onChange={handleVolumeChange}
-                      className="w-24 h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer"
-                      style={{ accentColor: accent }}
-                      title="Volume control"
-                    />
-                  </div>
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-
-        {/* Albums Carousel / Section */}
-        {activeTab === 'albums' ? (
-          /* Full Albums Grid View */
-          <div className="flex flex-col gap-4">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-bold text-white flex items-center gap-2">
-                <AlbumIcon className="w-4 h-4" style={{ color: accent }} />
-                Official Albums by Popular Artists ({filteredAlbums.length})
-              </span>
-              <span className="text-xs text-slate-400 font-mono">
-                Click any album to explore genuine MP3 tracks
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-              {filteredAlbums.map((album) => {
-                const isSelected = selectedAlbumId === album.id;
-                return (
-                  <div
-                    key={album.id}
-                    onClick={() => handleOpenAlbum(album, false)}
-                    className="p-4 rounded-3xl border transition-all cursor-pointer flex flex-col gap-3 group hover:scale-[1.02] shadow-xl"
+                {/* Left Neighbor Cover */}
+                {prevAlbum && deckAlbums.length > 2 && (
+                  <button
+                    type="button"
+                    onClick={() => !suppressClickRef.current && stepAlbum(-1)}
+                    className="hidden md:block w-44 h-44 lg:w-56 lg:h-56 rounded-2xl overflow-hidden shadow-xl border border-white/10 opacity-45 hover:opacity-75 scale-90 transition-all duration-300 shrink-0 cursor-pointer"
                     style={{
-                      backgroundColor: isSelected ? activeTheme?.accentBadge || 'rgba(16, 185, 129, 0.15)' : cardBg,
-                      borderColor: isSelected ? accent : border
+                      transform: `translateX(${dragOffsetX * 0.35}px) scale(0.92)`
                     }}
+                    aria-label={`Swipe to ${prevAlbum.title}`}
                   >
-                    <div className="relative aspect-square w-full rounded-2xl overflow-hidden shadow-lg bg-black border border-white/5">
-                      <img
-                        src={resolveAssetUrl(album.cover) || DEFAULT_COVER_FALLBACK}
-                        alt={album.title}
-                        onError={(e) => { (e.target as HTMLImageElement).src = DEFAULT_COVER_FALLBACK; }}
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
-                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handlePlayAlbum(album);
-                          }}
-                          className="w-12 h-12 rounded-full flex items-center justify-center text-black shadow-xl font-bold cursor-pointer hover:scale-110 transition-transform"
-                          style={{ backgroundColor: accent }}
-                          title="Play album"
-                        >
-                          <Play className="w-5 h-5 fill-black ml-0.5" />
-                        </button>
-                      </div>
-                      <div className="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-black/80 text-[10px] font-mono text-white border border-white/10">
-                        {album.year}
-                      </div>
-                    </div>
+                    <CoverImage
+                      src={resolveAssetUrl(prevAlbum.cover)}
+                      alt={prevAlbum.title}
+                      className="w-full h-full object-cover"
+                    />
+                  </button>
+                )}
 
-                    <div className="flex flex-col gap-1">
-                      <span className="text-xs font-mono font-bold uppercase tracking-wider line-clamp-1" style={{ color: accent }}>
-                        {album.artist}
-                      </span>
-                      <h3 className="text-sm font-extrabold text-white line-clamp-1 group-hover:text-cyan-300 transition-colors">
-                        {album.title}
-                      </h3>
-                      <p className="text-[11px] text-slate-400 line-clamp-2 leading-relaxed">
-                        {album.description}
-                      </p>
-                      <div className="flex items-center justify-between text-[10px] text-slate-400 font-mono mt-1 pt-2 border-t border-white/5">
-                        <span>{album.genre}</span>
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30">
-                          {album.tracksCount} Real MP3{album.tracksCount > 1 ? 's' : ''}
-                        </span>
-                      </div>
-
-                      <div className="flex items-center gap-2 pt-2">
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handlePlayAlbum(album);
-                          }}
-                          className="flex-1 py-1.5 rounded-xl text-[11px] font-bold text-black flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-md"
-                          style={{ backgroundColor: accent }}
-                        >
-                          <Play className="w-3.5 h-3.5 fill-black" />
-                          <span>Play</span>
-                        </button>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleOpenAlbum(album, false);
-                          }}
-                          className="flex-1 py-1.5 rounded-xl text-[11px] font-bold text-slate-300 hover:text-white border border-white/10 hover:bg-white/10 flex items-center justify-center gap-1 transition-all cursor-pointer"
-                        >
-                          <span>Tracklist</span>
-                          <ArrowRight className="w-3 h-3" />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        ) : (
-          /* Tracks View */
-          <div className="flex flex-col gap-8">
-            
-            {/* If an album is selected, show Dedicated Album Showcase Header */}
-            {selectedAlbum ? (
-              <div 
-                className="p-6 md:p-8 rounded-3xl border shadow-2xl flex flex-col md:flex-row items-center md:items-start gap-6 relative overflow-hidden"
-                style={{ backgroundColor: cardBg, borderColor: border }}
-              >
-                <div className="relative w-40 h-40 md:w-48 md:h-48 rounded-2xl overflow-hidden shadow-2xl shrink-0 border border-white/10 group">
-                  <img
-                    src={resolveAssetUrl(selectedAlbum.cover) || DEFAULT_COVER_FALLBACK}
-                    alt={selectedAlbum.title}
-                    onError={(e) => { (e.target as HTMLImageElement).src = DEFAULT_COVER_FALLBACK; }}
-                    className="w-full h-full object-cover"
+                {/* BIG CENTER HERO ALBUM COVER */}
+                <div
+                  onClick={handlePlayFocusedAlbum}
+                  className="relative w-64 h-64 sm:w-80 sm:h-80 md:w-[340px] md:h-[340px] rounded-3xl overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.7)] border border-white/15 shrink-0 group cursor-pointer"
+                  style={{
+                    transform: `translateX(${dragOffsetX}px) rotate(${dragOffsetX * 0.025}deg)`,
+                    transition: isDragging ? 'none' : 'transform 320ms cubic-bezier(0.22, 1, 0.36, 1)'
+                  }}
+                >
+                  <CoverImage
+                    src={resolveAssetUrl(focusedAlbum.cover)}
+                    alt={`${focusedAlbum.artist} - ${focusedAlbum.title}`}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                   />
-                  <div className="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-black/80 text-[10px] font-mono text-white border border-white/10">
-                    {selectedAlbum.year}
+
+                  {/* Subtle center play hover affordance */}
+                  <div
+                    className={`absolute inset-0 bg-black/30 flex items-center justify-center transition-opacity duration-200 ${
+                      isFocusedPlaying ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+                    }`}
+                  >
+                    <span
+                      className="w-16 h-16 rounded-full flex items-center justify-center text-black shadow-2xl"
+                      style={{ backgroundColor: accent }}
+                    >
+                      {isFocusedPlaying ? (
+                        <Pause className="w-7 h-7 fill-black" />
+                      ) : (
+                        <Play className="w-7 h-7 fill-black ml-0.5" />
+                      )}
+                    </span>
                   </div>
                 </div>
 
-                <div className="flex-1 flex flex-col gap-2.5 text-center md:text-left w-full">
-                  <div className="flex items-center justify-center md:justify-start gap-2 flex-wrap">
-                    <span 
-                      className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider border"
-                      style={{ backgroundColor: activeTheme?.accentBadge || 'rgba(16, 185, 129, 0.15)', borderColor: accent, color: accent }}
-                    >
-                      Official Album
-                    </span>
-                    <span className="text-xs text-slate-400 font-mono">
-                      {selectedAlbum.year} · {selectedAlbum.genre}
-                    </span>
-                    <span className="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/30 text-xs text-emerald-300 font-mono font-bold">
-                      {filteredTracks.length} Real MP3 Track{filteredTracks.length > 1 ? 's' : ''}
-                    </span>
-                  </div>
+                {/* Right Neighbor Cover */}
+                {nextAlbum && (
+                  <button
+                    type="button"
+                    onClick={() => !suppressClickRef.current && stepAlbum(1)}
+                    className="hidden md:block w-44 h-44 lg:w-56 lg:h-56 rounded-2xl overflow-hidden shadow-xl border border-white/10 opacity-45 hover:opacity-75 scale-90 transition-all duration-300 shrink-0 cursor-pointer"
+                    style={{
+                      transform: `translateX(${dragOffsetX * 0.35}px) scale(0.92)`
+                    }}
+                    aria-label={`Swipe to ${nextAlbum.title}`}
+                  >
+                    <CoverImage
+                      src={resolveAssetUrl(nextAlbum.cover)}
+                      alt={nextAlbum.title}
+                      className="w-full h-full object-cover"
+                    />
+                  </button>
+                )}
 
-                  <h2 className="text-2xl md:text-4xl font-black text-white tracking-tight">
-                    {selectedAlbum.title}
-                  </h2>
-                  <button 
-                    onClick={() => setSelectedArtist(selectedAlbum.artist)}
-                    className="text-base font-bold text-slate-300 hover:underline w-fit mx-auto md:mx-0 cursor-pointer"
+                {/* Next Arrow Button */}
+                {deckAlbums.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      stepAlbum(1);
+                    }}
+                    className="hidden sm:flex min-w-[44px] min-h-[44px] rounded-full items-center justify-center bg-black/50 hover:bg-black/75 border border-white/15 text-white transition-transform hover:scale-105 cursor-pointer z-20 shrink-0"
+                    aria-label="Next album"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
+                )}
+              </div>
+
+              {/* Clean Album Metadata & Primary Action */}
+              <div className="flex flex-col items-center text-center gap-2 max-w-xl">
+                <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+                  {focusedAlbum.title}
+                </h2>
+                <p className="text-sm font-medium text-slate-300">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSelectedArtist(
+                        focusedAlbum.artist === 'My Uploads' ? 'My Uploads' : focusedAlbum.artist
+                      )
+                    }
+                    className="hover:underline cursor-pointer font-semibold"
                     style={{ color: accent }}
                   >
-                    {selectedAlbum.artist}
+                    {focusedAlbum.artist}
+                  </button>
+                  {' · '}
+                  <span className="text-slate-400">
+                    {focusedAlbum.year} · {focusedAlbum.genre} · {focusedAlbumTracks.length} tracks
+                  </span>
+                </p>
+
+                <div className="flex items-center justify-center gap-3 mt-2">
+                  {deckAlbums.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => stepAlbum(-1)}
+                      className="sm:hidden min-w-[44px] min-h-[44px] rounded-full border border-white/15 bg-black/40 flex items-center justify-center text-white cursor-pointer"
+                      aria-label="Previous album"
+                    >
+                      <ChevronLeft className="w-5 h-5" />
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={handlePlayFocusedAlbum}
+                    className="min-h-[44px] px-7 rounded-full font-semibold text-sm text-black flex items-center gap-2 shadow-lg hover:brightness-110 transition-all cursor-pointer"
+                    style={{ backgroundColor: accent }}
+                  >
+                    {isFocusedPlaying ? (
+                      <>
+                        <Pause className="w-4 h-4 fill-black" />
+                        <span>Pause Album</span>
+                      </>
+                    ) : (
+                      <>
+                        <Play className="w-4 h-4 fill-black" />
+                        <span>Play Album</span>
+                      </>
+                    )}
                   </button>
 
-                  <p className="text-xs md:text-sm text-slate-400 leading-relaxed max-w-2xl">
-                    {selectedAlbum.description}
-                  </p>
-
-                  <div className="flex items-center justify-center md:justify-start gap-3 pt-3 flex-wrap">
+                  {deckAlbums.length > 1 && (
                     <button
-                      onClick={() => {
-                        if (filteredTracks.length > 0) {
-                          playTrack(filteredTracks[0]);
-                        }
-                      }}
-                      className="px-5 py-2.5 rounded-xl font-bold text-black text-xs flex items-center gap-2 shadow-xl hover:scale-105 transition-all cursor-pointer"
-                      style={{ backgroundColor: accent }}
+                      type="button"
+                      onClick={() => stepAlbum(1)}
+                      className="sm:hidden min-w-[44px] min-h-[44px] rounded-full border border-white/15 bg-black/40 flex items-center justify-center text-white cursor-pointer"
+                      aria-label="Next album"
                     >
-                      <Play className="w-4 h-4 fill-black" />
-                      <span>Play Album</span>
+                      <ChevronRight className="w-5 h-5" />
                     </button>
-
-                    <button
-                      onClick={() => {
-                        toggleShuffle();
-                        nextTrack();
-                      }}
-                      className="px-4 py-2.5 rounded-xl font-bold text-white text-xs flex items-center gap-2 border border-white/10 hover:bg-white/10 transition-all cursor-pointer"
-                    >
-                      <Shuffle className="w-4 h-4" />
-                      <span>Shuffle</span>
-                    </button>
-
-                    {selectedAlbum.spotifyAlbumId && (
-                      <button
-                        onClick={() => setShowSpotifyAlbumEmbed(!showSpotifyAlbumEmbed)}
-                        className="px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition-all cursor-pointer border border-[#1DB954]/40 bg-[#1DB954]/15 text-[#1DB954] hover:bg-[#1DB954]/25"
-                      >
-                        <Disc3 className="w-4 h-4" />
-                        <span>{showSpotifyAlbumEmbed ? 'Hide Spotify' : 'Spotify Album'}</span>
-                      </button>
-                    )}
-
-                    <button
-                      onClick={() => setSelectedAlbumId(null)}
-                      className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white border border-white/5 hover:bg-white/5 transition-all cursor-pointer md:ml-auto"
-                    >
-                      ✕ View All Songs
-                    </button>
-                  </div>
-
-                  {showSpotifyAlbumEmbed && selectedAlbum.spotifyAlbumId && (
-                    <div className="w-full mt-4 h-80 rounded-2xl overflow-hidden border border-white/10 shadow-2xl">
-                      <iframe
-                        src={`https://open.spotify.com/embed/album/${selectedAlbum.spotifyAlbumId}?utm_source=generator&theme=0`}
-                        width="100%"
-                        height="100%"
-                        className="border-0"
-                        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                        loading="lazy"
-                      />
-                    </div>
                   )}
                 </div>
               </div>
-            ) : (
-              /* Quick Albums Shelf when browsing all tracks */
-              <div className="flex flex-col gap-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                    <AlbumIcon className="w-3.5 h-3.5" style={{ color: accent }} />
-                    Albums by {selectedArtist === 'All' ? 'Artists' : selectedArtist}
-                  </span>
-                  <button
-                    onClick={() => setActiveTab('albums')}
-                    className="text-xs font-bold flex items-center gap-1 hover:underline cursor-pointer"
-                    style={{ color: accent }}
-                  >
-                    <span>View All Albums</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
+            </div>
+          </section>
+        ) : (
+          <div
+            className="rounded-3xl border p-12 text-center flex flex-col items-center gap-3"
+            style={{ backgroundColor: cardBg, borderColor: border }}
+          >
+            <p className="text-base font-semibold text-white">No albums match "{searchQuery}"</p>
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery('');
+                setSelectedArtist('All');
+              }}
+              className="min-h-[44px] px-5 rounded-full text-xs font-semibold text-black cursor-pointer"
+              style={{ backgroundColor: accent }}
+            >
+              Show All Albums
+            </button>
+          </div>
+        )}
 
-                <div className="flex items-center gap-3 overflow-x-auto pb-2 scrollbar-none">
-                  {filteredAlbums.map((album) => (
-                    <div
-                      key={album.id}
-                      onClick={() => handleOpenAlbum(album, false)}
-                      className="flex items-center gap-3 p-2.5 pr-4 rounded-2xl border transition-all cursor-pointer hover:bg-white/5 shrink-0"
-                      style={{
-                        backgroundColor: selectedAlbumId === album.id ? activeTheme?.accentBadge : cardBg,
-                        borderColor: selectedAlbumId === album.id ? accent : border
-                      }}
-                    >
-                      <img
-                        src={resolveAssetUrl(album.cover) || DEFAULT_COVER_FALLBACK}
-                        alt={album.title}
-                        onError={(e) => { (e.target as HTMLImageElement).src = DEFAULT_COVER_FALLBACK; }}
-                        className="w-12 h-12 rounded-xl object-cover shrink-0 shadow-md border border-white/5"
-                      />
-                      <div className="flex flex-col max-w-[130px]">
-                        <span className="text-xs font-bold text-white truncate">{album.title}</span>
-                        <span className="text-[10px] text-slate-400 truncate">{album.artist}</span>
-                        <span className="text-[9px] font-mono text-emerald-400 font-bold">{album.tracksCount} Real MP3</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+        {/* Active Playback Controller + Focused Album Tracklist */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Left / Top: Clean Now Playing Console */}
+          <section
+            aria-label="Audio playback controls"
+            className="lg:col-span-5 rounded-2xl border p-5 flex flex-col gap-4 lg:sticky lg:top-6"
+            style={{ backgroundColor: cardBg, borderColor: border }}
+          >
+            <div
+              onClick={handleJumpToPlayingAlbum}
+              className="flex items-center gap-3.5 cursor-pointer group"
+              title="Jump cover stage to playing album"
+            >
+              <div className="w-16 h-16 rounded-xl overflow-hidden shrink-0 border border-white/10 bg-slate-900">
+                <CoverImage
+                  src={resolveAssetUrl(currentTrack.cover)}
+                  alt={currentTrack.title}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-[11px] uppercase tracking-wider font-semibold text-slate-400">
+                  Now Playing
+                </p>
+                <h3 className="text-base font-bold text-white truncate group-hover:underline">
+                  {currentTrack.title}
+                </h3>
+                <p className="text-xs text-slate-400 truncate">
+                  {currentTrack.artist} · {currentTrack.album}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  toggleLikeTrack(currentTrack.id);
+                }}
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-400 hover:text-rose-400 cursor-pointer shrink-0"
+                aria-label="Favorite current track"
+              >
+                <Heart
+                  className={`w-5 h-5 ${
+                    likedTrackIds.includes(currentTrack.id)
+                      ? 'fill-rose-500 text-rose-500'
+                      : ''
+                  }`}
+                />
+              </button>
+            </div>
+
+            {audioError && (
+              <div className="flex items-center justify-between gap-2 text-xs text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-xl px-3 py-2">
+                <span className="truncate">{audioError}</span>
+                <button
+                  type="button"
+                  onClick={() => playTrack(currentTrack)}
+                  className="font-semibold underline shrink-0 cursor-pointer"
+                >
+                  Retry
+                </button>
               </div>
             )}
 
-            {/* Tracks List */}
-            <div className="flex flex-col gap-4">
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-bold text-white flex items-center gap-2">
-                  <ListMusic className="w-4 h-4" style={{ color: accent }} />
-                  {selectedAlbum 
-                    ? `${selectedAlbum.title} — Real MP3 Tracks (${filteredTracks.length})`
-                    : selectedArtist === 'All' 
-                      ? `Real MP3 Songs Catalog (${filteredTracks.length})` 
-                      : `${selectedArtist} Real MP3s (${filteredTracks.length})`
-                  }
-                </span>
+            {/* Scrubber */}
+            <div className="flex flex-col gap-1.5">
+              <input
+                type="range"
+                min={0}
+                max={duration || 180}
+                step={0.5}
+                value={currentTime}
+                onChange={(e) => seek(Number(e.target.value))}
+                className="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer"
+                style={{ accentColor: accent }}
+                aria-label="Track progress"
+              />
+              <div className="flex justify-between text-[11px] font-mono tabular-nums text-slate-400">
+                <span>{formatTime(currentTime)}</span>
+                <span>{formatTime(duration)}</span>
+              </div>
+            </div>
+
+            {/* Transport Buttons */}
+            <div className="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={toggleShuffle}
+                className={`min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center cursor-pointer transition-colors ${
+                  isShuffle ? 'bg-white/10' : 'text-slate-400 hover:text-white'
+                }`}
+                style={{ color: isShuffle ? accent : undefined }}
+                title="Shuffle"
+                aria-label="Shuffle"
+              >
+                <Shuffle className="w-4 h-4" />
+              </button>
+
+              <div className="flex items-center gap-2">
                 <button
-                  onClick={() => fileInputRef.current?.click()}
-                  className="text-xs font-semibold hover:underline flex items-center gap-1.5 cursor-pointer"
-                  style={{ color: accent }}
+                  type="button"
+                  onClick={prevTrack}
+                  className="min-w-[44px] min-h-[44px] rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-white cursor-pointer"
+                  aria-label="Previous track"
                 >
-                  <FolderOpen className="w-3.5 h-3.5" />
-                  <span>+ Load Your Own MP3</span>
+                  <SkipBack className="w-5 h-5" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={togglePlay}
+                  className="w-12 h-12 rounded-full text-black flex items-center justify-center shadow-lg hover:scale-105 transition-transform cursor-pointer"
+                  style={{ backgroundColor: accent }}
+                  aria-label={isPlaying ? 'Pause' : 'Play'}
+                >
+                  {isPlaying ? (
+                    <Pause className="w-5 h-5 fill-black" />
+                  ) : (
+                    <Play className="w-5 h-5 fill-black ml-0.5" />
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={nextTrack}
+                  className="min-w-[44px] min-h-[44px] rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-white cursor-pointer"
+                  aria-label="Next track"
+                >
+                  <SkipForward className="w-5 h-5" />
                 </button>
               </div>
 
-              {/* Numbered Tracklist for Album view vs Grid for All songs */}
-              {selectedAlbum ? (
-                /* Sleek Numbered Album Tracklist Table */
-                <div 
-                  className="rounded-3xl border overflow-hidden shadow-2xl flex flex-col"
-                  style={{ backgroundColor: cardBg, borderColor: border }}
+              <button
+                type="button"
+                onClick={toggleLoop}
+                className={`min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center cursor-pointer transition-colors ${
+                  isLoop ? 'bg-white/10' : 'text-slate-400 hover:text-white'
+                }`}
+                style={{ color: isLoop ? accent : undefined }}
+                title="Repeat"
+                aria-label="Repeat"
+              >
+                <Repeat className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Volume + Lyrics Row */}
+            <div className="flex items-center justify-between gap-3 pt-2 border-t" style={{ borderColor: border }}>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={toggleMute}
+                  className="min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-400 hover:text-white cursor-pointer"
+                  aria-label={isMuted ? 'Unmute' : 'Mute'}
                 >
-                  {filteredTracks.map((track, idx) => {
-                    const isSelected = track.id === currentTrack.id;
-                    const isLiked = likedTrackIds.includes(track.id);
-                    const trackNum = track.trackNumber || (idx + 1);
+                  {isMuted ? <VolumeX className="w-4 h-4 text-rose-400" /> : <Volume2 className="w-4 h-4" />}
+                </button>
+                <input
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.05}
+                  value={isMuted ? 0 : volume}
+                  onChange={(e) => setVolume(Number(e.target.value))}
+                  className="w-24 h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer"
+                  style={{ accentColor: accent }}
+                  aria-label="Volume"
+                />
+              </div>
 
-                    return (
-                      <div
-                        key={track.id}
-                        onClick={() => playTrack(track)}
-                        className={`p-3 md:p-4 border-b last:border-b-0 transition-all cursor-pointer flex items-center justify-between gap-3 group ${
-                          isSelected 
-                            ? 'text-white' 
-                            : 'text-slate-300 hover:bg-white/5'
-                        }`}
-                        style={{
-                          backgroundColor: isSelected ? activeTheme?.accentBadge || 'rgba(16, 185, 129, 0.15)' : 'transparent',
-                          borderColor: border
-                        }}
-                      >
-                        <div className="flex items-center gap-3 md:gap-4 truncate">
-                          {/* Track Number / Play state indicator */}
-                          <div className="w-8 flex items-center justify-center shrink-0">
-                            {isSelected && isPlaying ? (
-                              <div className="w-4 h-4 flex items-end justify-center gap-0.5">
-                                <span className="w-1 bg-current h-full animate-bounce" style={{ color: accent }} />
-                                <span className="w-1 bg-current h-2/3 animate-bounce [animation-delay:0.15s]" style={{ color: accent }} />
-                                <span className="w-1 bg-current h-4/5 animate-bounce [animation-delay:0.3s]" style={{ color: accent }} />
-                              </div>
-                            ) : (
-                              <span className="text-xs font-mono text-slate-500 group-hover:hidden">
-                                {trackNum}
-                              </span>
-                            )}
-                            <Play className={`w-4 h-4 hidden group-hover:block ml-0.5 ${isSelected ? 'fill-current' : 'text-slate-300'}`} style={{ color: isSelected ? accent : undefined }} />
-                          </div>
+              <button
+                type="button"
+                onClick={() => setShowLyrics(true)}
+                className="min-h-[40px] px-3.5 rounded-xl border border-white/10 hover:bg-white/5 text-xs font-semibold text-slate-200 flex items-center gap-1.5 cursor-pointer"
+              >
+                <Mic2 className="w-3.5 h-3.5" style={{ color: accent }} />
+                <span>Lyrics</span>
+              </button>
+            </div>
+          </section>
 
-                          <div className="flex flex-col truncate">
-                            <span 
-                              className="text-xs md:text-sm font-bold truncate"
-                              style={{ color: isSelected ? accent : '#ffffff' }}
-                            >
-                              {track.title}
-                            </span>
-                            <span className="text-[11px] text-slate-400 truncate">
-                              {track.artist}
-                            </span>
-                          </div>
+          {/* Right / Bottom: Tracklist for the Swiped Big Album */}
+          {focusedAlbum && (
+            <section
+              aria-label="Album tracklist"
+              className="lg:col-span-7 rounded-2xl border overflow-hidden"
+              style={{ backgroundColor: cardBg, borderColor: border }}
+            >
+              <div
+                className="px-5 py-4 border-b flex items-center justify-between gap-2"
+                style={{ borderColor: border }}
+              >
+                <div className="min-w-0">
+                  <h3 className="text-sm font-bold text-white truncate">
+                    {focusedAlbum.title}
+                  </h3>
+                  <p className="text-xs text-slate-400 truncate">
+                    {focusedAlbum.artist} · {focusedAlbumTracks.length} songs
+                  </p>
+                </div>
+              </div>
+
+              <div className="divide-y" style={{ borderColor: border }}>
+                {focusedAlbumTracks.map((track, idx) => {
+                  const isSelected = track.id === currentTrack.id;
+                  const isLiked = likedTrackIds.includes(track.id);
+                  const trackNum = track.trackNumber || idx + 1;
+
+                  return (
+                    <div
+                      key={track.id}
+                      onClick={() => playTrack(track)}
+                      className={`px-4 sm:px-5 min-h-[54px] py-2.5 flex items-center justify-between gap-3 cursor-pointer transition-colors group ${
+                        isSelected ? 'bg-white/[0.06]' : 'hover:bg-white/[0.03]'
+                      }`}
+                      style={{ borderColor: border }}
+                    >
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <span
+                          className="w-6 text-right text-xs font-mono tabular-nums shrink-0"
+                          style={{ color: isSelected ? accent : '#64748b' }}
+                        >
+                          {isSelected && isPlaying ? '▶' : trackNum}
+                        </span>
+
+                        <div className="min-w-0 flex flex-col">
+                          <span
+                            className="text-sm font-medium truncate"
+                            style={{ color: isSelected ? accent : '#f8fafc' }}
+                          >
+                            {track.title}
+                          </span>
+                          <span className="text-xs text-slate-400 truncate">{track.artist}</span>
                         </div>
+                      </div>
 
-                        <div className="flex items-center gap-3 shrink-0">
-                          <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-mono font-bold">
-                            Real MP3
-                          </span>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="text-xs font-mono tabular-nums text-slate-500">
+                          {track.duration}
+                        </span>
 
-                          <span className="text-xs font-mono text-slate-400">
-                            {track.duration}
-                          </span>
-
+                        {track.isCustom ? (
                           <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              deleteCustomTrack(track.id);
+                            }}
+                            className="min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-500 hover:text-rose-400 cursor-pointer"
+                            aria-label="Remove uploaded track"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
                             onClick={(e) => {
                               e.stopPropagation();
                               toggleLikeTrack(track.id);
                             }}
-                            className="p-1.5 text-slate-500 hover:text-rose-400 cursor-pointer"
-                            title="Favorite song"
+                            className="min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-500 hover:text-rose-400 cursor-pointer"
+                            aria-label={`Favorite ${track.title}`}
                           >
-                            <Heart className={`w-3.5 h-3.5 ${isLiked ? 'fill-rose-500 text-rose-500' : ''}`} />
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : (
-                /* All Songs Catalog Grid */
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {filteredTracks.map((track) => {
-                    const isSelected = track.id === currentTrack.id;
-                    const isLiked = likedTrackIds.includes(track.id);
-                    return (
-                      <div
-                        key={track.id}
-                        onClick={() => playTrack(track)}
-                        className={`p-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between gap-3 group ${
-                          isSelected 
-                            ? 'text-white shadow-lg' 
-                            : 'text-slate-300 hover:bg-white/5'
-                        }`}
-                        style={{
-                          backgroundColor: isSelected ? activeTheme?.accentBadge || 'rgba(16, 185, 129, 0.15)' : cardBg,
-                          borderColor: isSelected ? activeTheme?.borderActive || accent : border
-                        }}
-                      >
-                        <div className="flex items-center gap-3 truncate">
-                          <div className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 bg-slate-900 border border-white/5">
-                            <img 
-                              src={resolveAssetUrl(track.cover) || DEFAULT_COVER_FALLBACK} 
-                              alt={track.title} 
-                              onError={(e) => { (e.target as HTMLImageElement).src = DEFAULT_COVER_FALLBACK; }}
-                              className="w-full h-full object-cover" 
+                            <Heart
+                              className={`w-4 h-4 ${
+                                isLiked ? 'fill-rose-500 text-rose-500' : ''
+                              }`}
                             />
-                            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                              {isSelected && isPlaying ? (
-                                <Pause className="w-4 h-4 text-white fill-white" />
-                              ) : (
-                                <Play className="w-4 h-4 text-white fill-white ml-0.5" />
-                              )}
-                            </div>
-                          </div>
-                          <div className="flex flex-col truncate">
-                            <span 
-                              className="text-xs md:text-sm font-bold truncate"
-                              style={{ color: isSelected ? accent : '#ffffff' }}
-                            >
-                              {track.title}
-                            </span>
-                            <span className="text-[11px] text-slate-400 truncate">
-                              {track.artist} · {track.album}
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-2 shrink-0">
-                          <span className="text-[11px] font-mono text-slate-500">
-                            {track.duration}
-                          </span>
-                          {track.isCustom ? (
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                deleteCustomTrack(track.id);
-                              }}
-                              className="p-1 text-slate-500 hover:text-rose-400 cursor-pointer"
-                              title="Remove track"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          ) : (
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                toggleLikeTrack(track.id);
-                              }}
-                              className="p-1 text-slate-500 hover:text-rose-400 cursor-pointer"
-                            >
-                              <Heart className={`w-3.5 h-3.5 ${isLiked ? 'fill-rose-500 text-rose-500' : ''}`} />
-                            </button>
-                          )}
-                        </div>
+                          </button>
+                        )}
                       </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+        </div>
       </div>
 
-      {/* Apple Music-Style Synced Lyrics Full-Screen Overlay */}
       {showLyrics && (
-        <SyncedLyricsView 
-          onClose={() => setShowLyrics(false)} 
-          activeTheme={activeTheme} 
-        />
+        <SyncedLyricsView onClose={() => setShowLyrics(false)} activeTheme={activeTheme} />
       )}
     </div>
   );
