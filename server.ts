@@ -1300,6 +1300,20 @@ Example format:
       const text = await upstream.text();
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
       res.setHeader('Cache-Control', 'no-store');
+      if (upstream.ok) {
+        try {
+          const parsed = JSON.parse(text) as { prompts?: Array<{ id?: string; cat?: string; text?: string }> };
+          if (parsed && Array.isArray(parsed.prompts)) {
+            parsed.prompts = parsed.prompts.filter((p) => {
+              const id = String(p?.id || '').toLowerCase();
+              const cat = String(p?.cat || '').toLowerCase();
+              const promptText = String(p?.text || '');
+              return cat !== 'geometry-dash' && !id.startsWith('gd-') && !/geometry\s*dash/i.test(promptText);
+            });
+            return res.status(upstream.status).json(parsed);
+          }
+        } catch {}
+      }
       return res.status(upstream.status).send(text);
     } catch (err: any) {
       return res.status(502).json({ error: err?.message || 'krillion deal unavailable' });

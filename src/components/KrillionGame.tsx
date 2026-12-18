@@ -117,9 +117,16 @@ const CC_PACKS: CCPackDefinition[] = [
   { slug: 'soccer', name: 'Footbillion (Soccer)', badge: '⚽', accent: '#10b981', cats: ['soccer'], mode: 'sports' },
   { slug: 'college', name: 'Kegillion (College)', badge: '🎓', accent: '#e879f9', cats: ['college'], mode: 'unlimited' },
   { slug: 'medicine', name: 'Medical Krillion', badge: '🩺', accent: '#fb7185', cats: ['medicine'], mode: 'unlimited' },
-  { slug: 'geometry-dash', name: 'GD Krillion', badge: '🟦', accent: '#4de3ff', cats: ['geometry-dash'], mode: 'unlimited' },
   { slug: 'christmas', name: 'Holiday / Christmas', badge: '🎄', accent: '#f87171', cats: ['christmas'], mode: 'unlimited' }
 ];
+
+function isGeometryDashPrompt(p: { id?: string; cat?: string; text?: string } | null | undefined): boolean {
+  if (!p) return false;
+  const id = String(p.id || '').toLowerCase();
+  const cat = String(p.cat || '').toLowerCase();
+  const text = String(p.text || '');
+  return cat === 'geometry-dash' || id.startsWith('gd-') || /geometry\s*dash/i.test(text);
+}
 
 type ModalScreen = 'none' | 'menu' | 'settings' | 'packs' | 'archive' | 'buddies' | 'faq' | 'library';
 type DivePhase = 'intro' | 'preview' | 'answering' | 'feedback' | 'done';
@@ -199,7 +206,10 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
       .then(r => (r.ok ? r.json() : null))
       .then((data: KrillionCCBank | null) => {
         if (!cancelled && data && Array.isArray(data.prompts)) {
-          setCcBank(data);
+          setCcBank({
+            ...data,
+            prompts: data.prompts.filter(p => !isGeometryDashPrompt(p))
+          });
         }
       })
       .catch(() => {});
@@ -217,7 +227,10 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
         if (data && Array.isArray(data.prompts) && data.prompts.length > 0) {
           liveApiReachableRef.current = true;
           setLiveApiReachable(true);
-          setLiveToday(data);
+          setLiveToday({
+            ...data,
+            prompts: data.prompts.filter(p => !isGeometryDashPrompt(p))
+          });
         } else if (isStaticHostEnv()) {
           liveApiReachableRef.current = false;
           setLiveApiReachable(false);
@@ -607,27 +620,30 @@ export const KrillionGame: React.FC<KrillionGameProps> = ({
           const ct = (r.headers.get('content-type') || '').toLowerCase();
           if (r.ok && ct.includes('json')) {
             const data = await r.json();
-            if (Array.isArray(data?.prompts) && data.prompts.length >= ROUNDS_PER_DIVE) {
-              const num = Math.floor(100 + Math.random() * 899);
-              startGameObject({
-                id: `shuffle-cc-${Date.now()}`,
-                mode: 'unlimited',
-                gameNumber: num,
-                title: `Unlimited #${num}`,
-                rounds: data.prompts.slice(0, ROUNDS_PER_DIVE).map((p: any, rIdx: number) => {
-                  const found = ccPromptById.get(p.id);
-                  if (!seenCcIdsRef.current.includes(p.id)) seenCcIdsRef.current.push(p.id);
-                  const rawA = (Array.isArray(p.a) && p.a.length > 0 ? p.a : found?.a) || [];
-                  return {
-                    id: `${p.id}-${rIdx}`,
-                    ccId: p.id,
-                    ccCat: p.cat || found?.cat,
-                    text: p.text,
-                    a: enrichRoundAnswers(p.text, rawA)
-                  };
-                })
-              });
-              return;
+            if (Array.isArray(data?.prompts)) {
+              const cleanPrompts = data.prompts.filter((p: any) => !isGeometryDashPrompt(p));
+              if (cleanPrompts.length >= ROUNDS_PER_DIVE) {
+                const num = Math.floor(100 + Math.random() * 899);
+                startGameObject({
+                  id: `shuffle-cc-${Date.now()}`,
+                  mode: 'unlimited',
+                  gameNumber: num,
+                  title: `Unlimited #${num}`,
+                  rounds: cleanPrompts.slice(0, ROUNDS_PER_DIVE).map((p: any, rIdx: number) => {
+                    const found = ccPromptById.get(p.id);
+                    if (!seenCcIdsRef.current.includes(p.id)) seenCcIdsRef.current.push(p.id);
+                    const rawA = (Array.isArray(p.a) && p.a.length > 0 ? p.a : found?.a) || [];
+                    return {
+                      id: `${p.id}-${rIdx}`,
+                      ccId: p.id,
+                      ccCat: p.cat || found?.cat,
+                      text: p.text,
+                      a: enrichRoundAnswers(p.text, rawA)
+                    };
+                  })
+                });
+                return;
+              }
             }
           } else if (isStaticHostEnv()) {
             liveApiReachableRef.current = false;
