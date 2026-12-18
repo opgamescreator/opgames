@@ -48,10 +48,10 @@ const GROUP_CHATS_COLLECTION = 'groupChats';
 const FRIEND_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const DISCOVERABLE_PREF_KEY = 'owen_chat_discoverable';
 const ONLINE_FRESHNESS_MS = 15 * 60 * 1000;
-const PRESENCE_SYNC_COOLDOWN_MS = 45 * 60 * 1000;
-const DIRECTORY_CACHE_TTL_MS = 30 * 60 * 1000;
-const MISSING_CONTACT_LOOKUP_TTL_MS = 30 * 60 * 1000;
-const CONTACTS_CACHE_TTL_MS = 60 * 60 * 1000;
+const PRESENCE_SYNC_COOLDOWN_MS = 8 * 60 * 1000;
+const DIRECTORY_CACHE_TTL_MS = 5 * 60 * 1000;
+const MISSING_CONTACT_LOOKUP_TTL_MS = 10 * 60 * 1000;
+const CONTACTS_CACHE_TTL_MS = 10 * 60 * 1000;
 const CONTACTS_CHANGED_EVENT = 'owen-contacts-changed';
 const PRESENCE_SESSION_KEY = 'owen_presence_sync_v1';
 const DIRECTORY_STORAGE_KEY = 'owen_dir_cache_v1';
@@ -901,7 +901,7 @@ export async function fetchMyChatThreadsOnce(myUid: string): Promise<ChatThread[
   try {
     if (typeof window !== 'undefined' && window.sessionStorage) {
       const last = Number(window.sessionStorage.getItem(tsKey) || 0) || 0;
-      if (last > 0 && Date.now() - last < 60 * 60 * 1000) {
+      if (last > 0 && Date.now() - last < 5 * 60 * 1000) {
         hydratedRecently = true;
       }
     }
@@ -947,7 +947,7 @@ export async function fetchMyGroupChatsOnce(myUid: string): Promise<GroupChat[]>
   try {
     if (typeof window !== 'undefined' && window.sessionStorage) {
       const last = Number(window.sessionStorage.getItem(tsKey) || 0) || 0;
-      if (last > 0 && Date.now() - last < 60 * 60 * 1000) {
+      if (last > 0 && Date.now() - last < 5 * 60 * 1000) {
         hydratedRecently = true;
       }
     }
@@ -1161,8 +1161,24 @@ export function subscribeThreadMessages(
     attachFirestoreListener();
   });
 
+  const handleWake = () => {
+    if (disposed || document.visibilityState === 'hidden' || !peerUid) return;
+    if (canUseSameOriginServer()) {
+      void fetchServerDirectMessages(peerUid)
+        .then((list) => {
+          srvMsgs = list;
+          emitMerged();
+        })
+        .catch(() => {});
+    }
+  };
+  document.addEventListener('visibilitychange', handleWake);
+  window.addEventListener('online', handleWake);
+
   return () => {
     disposed = true;
+    document.removeEventListener('visibilitychange', handleWake);
+    window.removeEventListener('online', handleWake);
     unsubFs?.();
     unsubWs();
     if (pollTimer !== null) window.clearInterval(pollTimer);
@@ -1698,8 +1714,24 @@ export function subscribeGroupMessages(
     attachFirestoreListener();
   });
 
+  const handleWake = () => {
+    if (disposed || document.visibilityState === 'hidden') return;
+    if (canUseSameOriginServer()) {
+      void fetchServerGroupMessages(groupId)
+        .then((list) => {
+          srvMsgs = list;
+          emitMerged();
+        })
+        .catch(() => {});
+    }
+  };
+  document.addEventListener('visibilitychange', handleWake);
+  window.addEventListener('online', handleWake);
+
   return () => {
     disposed = true;
+    document.removeEventListener('visibilitychange', handleWake);
+    window.removeEventListener('online', handleWake);
     unsubFs?.();
     unsubWs();
     if (pollTimer !== null) window.clearInterval(pollTimer);

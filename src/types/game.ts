@@ -33,6 +33,16 @@ export interface CloakPreset {
   faviconUrl: string;
 }
 
+export type BackgroundStyleId =
+  | 'galaxy'
+  | 'starfield'
+  | 'nebula'
+  | 'aurora'
+  | 'meteor-shower'
+  | 'synth-grid'
+  | 'deep-ocean'
+  | 'minimal';
+
 export interface SiteSettings {
   siteTitle: string;
   siteSubtitle: string;
@@ -42,5 +52,7 @@ export interface SiteSettings {
   starSpeed: number;
   starDensity: number;
   shootingStarsEnabled: boolean;
+  backgroundStyle?: BackgroundStyleId;
+  animationsEnabled?: boolean;
   themeColor: string;
 }

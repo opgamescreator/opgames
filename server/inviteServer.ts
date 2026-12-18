@@ -103,7 +103,7 @@ export interface ServerChatMessage {
 }
 
 const FRIEND_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const PLAYER_TTL_MS = 15 * 60 * 1000;
+const PLAYER_TTL_MS = 20 * 60 * 1000;
 const INVITE_TTL_MS = 30 * 60 * 1000;
 const CHAT_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const RELAY_PERSIST_PATH = path.join(os.tmpdir(), 'opgames44-chat-relay.json');
@@ -217,8 +217,9 @@ export function attachInviteServer(httpServer: http.Server, app: express.Express
   const directMessages = new Map<string, ServerChatMessage[]>();
   const wsByUid = new Map<string, Set<WebSocket>>();
   const wsUidMap = new WeakMap<WebSocket, string>();
+  const wsAuthedAtMap = new WeakMap<WebSocket, number>();
 
-  // Hydrate persisted groups & direct chats from disk so server restarts never drop messages
+  // Hydrate persisted groups, direct chats & recent invites from disk so server restarts never drop messages
   try {
     if (fs.existsSync(RELAY_PERSIST_PATH)) {
       const raw = fs.readFileSync(RELAY_PERSIST_PATH, 'utf8');
@@ -227,6 +228,7 @@ export function attachInviteServer(httpServer: http.Server, app: express.Express
         groupMessages?: Array<[string, ServerGroupMessage[]]>;
         directThreads?: ServerChatThread[];
         directMessages?: Array<[string, ServerChatMessage[]]>;
+        invites?: ServerGameInvite[];
       };
       const nowBoot = Date.now();
       if (Array.isArray(parsed.groups)) {
@@ -257,6 +259,13 @@ export function attachInviteServer(httpServer: http.Server, app: express.Express
           }
         }
       }
+      if (Array.isArray(parsed.invites)) {
+        for (const inv of parsed.invites) {
+          if (inv?.id && nowBoot - (inv.updatedAt || 0) <= INVITE_TTL_MS) {
+            invites.set(inv.id, inv);
+          }
+        }
+      }
     }
   } catch {}
 
@@ -268,7 +277,8 @@ export function attachInviteServer(httpServer: http.Server, app: express.Express
         groups: Array.from(groups.values()),
         groupMessages: Array.from(groupMessages.entries()),
         directThreads: Array.from(directThreads.values()),
-        directMessages: Array.from(directMessages.entries())
+        directMessages: Array.from(directMessages.entries()),
+        invites: Array.from(invites.values())
       });
       const tmpPath = `${RELAY_PERSIST_PATH}.tmp`;
       fs.writeFileSync(tmpPath, payload, 'utf8');
@@ -511,6 +521,7 @@ export function attachInviteServer(httpServer: http.Server, app: express.Express
       createdInvites.push(inv);
       recipientUids.add(toUid);
     }
+    schedulePersist();
 
     pushSyncToUid(fromUid);
     for (const toUid of recipientUids) {
@@ -555,6 +566,7 @@ export function attachInviteServer(httpServer: http.Server, app: express.Express
 
     inv.status = status;
     inv.updatedAt = Date.now();
+    schedulePersist();
 
     pushSyncToUid(inv.fromUid);
     pushSyncToUid(inv.toUid);
@@ -1014,7 +1026,9 @@ export function attachInviteServer(httpServer: http.Server, app: express.Express
             p.isOnline = true;
           }
         }
-        sendJson(ws, { type: 'pong', ts: now });
+        const authedAt = wsAuthedAtMap.get(ws) || 0;
+        const needsReauth = !uid || (authedAt > 0 && now - authedAt > 45 * 60 * 1000);
+        sendJson(ws, { type: 'pong', ts: now, needsReauth });
         return;
       }
 
@@ -1024,14 +1038,19 @@ export function attachInviteServer(httpServer: http.Server, app: express.Express
           sendJson(ws, { type: 'auth:error', message: 'Invalid Firebase token.' });
           return;
         }
-        detachSocket();
-        wsUidMap.set(ws, verified.uid);
-        let set = wsByUid.get(verified.uid);
-        if (!set) {
-          set = new Set();
-          wsByUid.set(verified.uid, set);
+        const prevUid = wsUidMap.get(ws);
+        const isFreshAttach = prevUid !== verified.uid;
+        if (isFreshAttach) {
+          detachSocket();
+          wsUidMap.set(ws, verified.uid);
+          let set = wsByUid.get(verified.uid);
+          if (!set) {
+            set = new Set();
+            wsByUid.set(verified.uid, set);
+          }
+          set.add(ws);
         }
-        set.add(ws);
+        wsAuthedAtMap.set(ws, Date.now());
 
         upsertPlayerPresence(verified.uid, {
           displayName: msg.displayName ?? verified.name,
@@ -1043,7 +1062,9 @@ export function attachInviteServer(httpServer: http.Server, app: express.Express
           type: 'invites:sync',
           ...buildSnapshotForUid(verified.uid)
         });
-        pushDirectoryUpdateToConnected();
+        if (isFreshAttach) {
+          pushDirectoryUpdateToConnected();
+        }
       }
     });
 

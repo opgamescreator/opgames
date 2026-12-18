@@ -1,90 +1,239 @@
-import React, { useMemo, useState } from 'react';
-import { Check, Film, Gamepad2, Music, Play, Shuffle, Sparkles, Volume2 } from 'lucide-react';
-import { EngineProps, dailySeedIndex, getThemeTokens, normalizeGuessText } from './shared';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  Disc3,
+  Film,
+  Gamepad2,
+  Music,
+  Pause,
+  Play,
+  Shuffle,
+  Swords
+} from 'lucide-react';
+import {
+  EngineProps,
+  dailySeedIndex,
+  loadStaticBank,
+  normalizeGuessText
+} from './shared';
 
-/* ==========================================================================
-   1. FRAMED / GUESSTHE.GAME / GAMEDLE
-   ========================================================================== */
-interface ClueMediaItem {
+/* ============================================================================
+   BANK INTERFACES
+   ============================================================================ */
+interface MediaMovie {
   title: string;
   year: number;
-  creator: string;
+  director: string;
   genre: string;
-  palette: [string, string];
+  rating: string;
+  poster: string;
   clues: string[];
 }
 
-const FRAMED_MOVIES: ClueMediaItem[] = [
-  { title: 'Inception', year: 2010, creator: 'Christopher Nolan', genre: 'Sci-Fi Heist', palette: ['#0f172a', '#38bdf8'], clues: ['Frame 1: A spinning pewter top on a dark wooden table beside ocean waves.', 'Frame 2: A quiet Parisian café street folding upward into a vertical glass skyline.', 'Frame 3: Zero-gravity tuxedo hallway fight inside a rotating hotel corridor.', 'Frame 4: Snow-fortress snowmobile assault on a mountain hospital complex.', 'Frame 5: Cobb waking beside a rainy window on a first-class Boeing flight.', 'Trivia: Score by Hans Zimmer built around slow Edith Piaf brass blasts.'] },
-  { title: 'Spider-Man: Into the Spider-Verse', year: 2018, creator: 'Bob Persichetti / Peter Ramsey', genre: 'Animation Action', palette: ['#1e1b4b', '#f43f5e'], clues: ['Frame 1: Spray-painting halftone comic stencils beneath a Brooklyn subway tunnel.', 'Frame 2: Neon comic-book "THWIP" panels popping around a glowing particle collider.', 'Frame 3: Taking the "Leap of Faith" upside-down between Manhattan skyscrapers.', 'Frame 4: Six Spider-heroes swinging beside Alchemax laboratories.', 'Frame 5: Miles Morales in a hoodie and red sneakers over a painted spider suit.', 'Trivia: Won the 2019 Academy Award for Best Animated Feature.'] },
-  { title: 'Interstellar', year: 2014, creator: 'Christopher Nolan', genre: 'Sci-Fi Drama', palette: ['#090d16', '#f59e0b'], clues: ['Frame 1: Dust storms rolling through dry golden Midwest cornfields.', 'Frame 2: A rectangular articulated robot walking across shallow icy surf.', 'Frame 3: Mountain-high tidal water wall looming on Miller’s Planet.', 'Frame 4: Ring-shaped Endurance spacecraft silhouetted against Saturn’s rings.', 'Frame 5: Warm amber Tesseract bookshelves stretching into four dimensions.', 'Trivia: Organ soundtrack driven by Hans Zimmer’s Temple Church pipe organ.'] },
-  { title: 'The Dark Knight', year: 2008, creator: 'Christopher Nolan', genre: 'Crime Thriller', palette: ['#020617', '#6366f1'], clues: ['Frame 1: Clown masks shattering a downtown bank glass window via zipline.', 'Frame 2: Neon sonar phone-grid glowing across dark Gotham towers.', 'Frame 3: Upside-down 18-wheeler flipping cleanly down LaSalle Street.', 'Frame 4: Two illuminated commuter ferries drifting side-by-side at night.', 'Frame 5: Stark concrete interrogation room flickering violently to harsh white light.', 'Trivia: Heath Ledger won a posthumous Oscar for playing the Joker.'] },
-  { title: 'Jurassic Park', year: 1993, creator: 'Steven Spielberg', genre: 'Sci-Fi Adventure', palette: ['#064e3b', '#facc15'], clues: ['Frame 1: Concentric ripples vibrating inside a clear plastic water cup.', 'Frame 2: Electric yellow-and-green Ford Explorers paused under massive wooden gates.', 'Frame 3: Amber-encased mosquito resting atop a white bone cane.', 'Frame 4: Rain-soaked stainless steel commercial kitchen reflecting twin claws.', 'Frame 5: Giant banner reading "WHEN DINOSAURS RULED THE EARTH" falling through fossils.', 'Trivia: Revolutionary CGI blended seamlessly with Stan Winston animatronics.'] },
-  { title: 'Spirited Away', year: 2001, creator: 'Hayao Miyazaki', genre: 'Fantasy Anime', palette: ['#3b0764', '#fb7185'], clues: ['Frame 1: Moss-covered stone tunnel leading past crooked amusement ruins.', 'Frame 2: Crimson timber bridge glowing gold over dark spirit waters.', 'Frame 3: Silent masked spirit extending shimmering gold flakes from both palms.', 'Frame 4: Boiler room powered by six-armed spider-like soot sprite tender.', 'Frame 5: Quiet ocean train gliding across glass-calm twilight water.', 'Trivia: Highest-grossing film in Japanese history for 19 years.'] },
-  { title: 'Parasite', year: 2019, creator: 'Bong Joon-ho', genre: 'Dark Comedy Thriller', palette: ['#0f172a', '#22c55e'], clues: ['Frame 1: Half-basement window framing street-level sidewalk pavers.', 'Frame 2: Smooth scholar’s rock resting carefully on a wooden desk.', 'Frame 3: Torrential rain flooding steep sandstone city stairways overnight.', 'Frame 4: Ultra-minimalist glass-walled living room overlooking manicured lawn.', 'Frame 5: Morsel peach fuzz floating slowly under bright garden party sun.', 'Trivia: First non-English language film to win Best Picture at the Oscars.'] },
-  { title: 'Dune', year: 2021, creator: 'Denis Villeneuve', genre: 'Sci-Fi Epic', palette: ['#451a03', '#fb923c'], clues: ['Frame 1: Insectoid dragonfly-wing ornithopter banking over golden dunes.', 'Frame 2: Monolithic black brutalist transport ship rising from gray ocean mist.', 'Frame 3: Towering circular sand-mouth swirling beneath orange spice haze.', 'Frame 4: Slate bull-head trophy mounted inside warm sandstone halls.', 'Frame 5: Glowing vivid blue irises revealed behind charcoal stillsuit masks.', 'Trivia: Adapted the first half of Frank Herbert’s 1965 novel.'] }
-];
+interface MediaGame {
+  title: string;
+  year: number;
+  genre: string;
+  platforms: string;
+  img: string;
+  clues: string[];
+}
 
-const VIDEO_GAMES_CLUES: ClueMediaItem[] = [
-  { title: 'Minecraft', year: 2011, creator: 'Mojang Studios', genre: 'Sandbox Survival', palette: ['#14532d', '#4ade80'], clues: ['Clue 1: Blocky oak trees rising above green 1-meter voxel rolling hills.', 'Clue 2: Crafting a 3×3 wooden grid inside a glowing stone shelter at night.', 'Clue 3: Obsidian violet doorway humming softly beside flowing lava.', 'Clue 4: Inventory hotbar showing 9 numbered slots and heart/drumstick meters.', 'Clue 5: Iconic silent green four-legged creeper lurking behind birch logs.', 'Meta: Best-selling video game of all time with 300M+ copies sold.'] },
-  { title: 'The Legend of Zelda: Breath of the Wild', year: 2017, creator: 'Nintendo', genre: 'Open-World Action Adventure', palette: ['#0c4a6e', '#38bdf8'], clues: ['Clue 1: Stepping onto a sunlit grassy cliff overlook as golden title music swells.', 'Clue 2: Scanning cyan sheikah stone runes to launch a glowing glider fabric.', 'Clue 3: Weapons snapping mid-swing beside metallic bokoblin camps.', 'Clue 4: Four giant mechanical titans perched on volcano, desert, sky & water.', 'Clue 5: Climbing smooth rainy cliff faces while tracking a circular green stamina wheel.', 'Meta: Nintendo Switch launch masterpiece from March 2017.'] },
-  { title: 'Hollow Knight', year: 2017, creator: 'Team Cherry', genre: 'Metroidvania', palette: ['#090d16', '#94a3b8'], clues: ['Clue 1: Rain-soaked hand-drawn ruins populated by silent cloak-wearing bugs.', 'Clue 2: Smashing glowing pale Soul vessels using a sharpened nail weapon.', 'Clue 3: Resting on ornate iron park benches beside underground stag stations.', 'Clue 4: Pinning paper map charms purchased from humming cartographer Cornifer.', 'Clue 5: Exploring weeping City of Tears beneath endless subterranean drizzle.', 'Meta: Indie Aussie classic starring the silent Little Ghost knight.'] },
-  { title: 'Elden Ring', year: 2022, creator: 'FromSoftware', genre: 'Action RPG', palette: ['#422006', '#eab308'], clues: ['Clue 1: Towering golden spectral Erdtree stretching into amber-lit clouds.', 'Clue 2: Summoning ghostly horned steed Torrent across rolling Limgrave hills.', 'Clue 3: Touching floating golden Sites of Grace scattered across shattered ruins.', 'Clue 4: Facing armored giant Margit atop windswept Stormveil bridge.', 'Clue 5: Rolling crimson Estus flasks while dodging two-phase demigod combos.', 'Meta: Directed by Hidetaka Miyazaki with world mythos by George R.R. Martin.'] },
-  { title: 'Portal 2', year: 2011, creator: 'Valve', genre: 'First-Person Puzzle', palette: ['#0f172a', '#06b6d4'], clues: ['Clue 1: Clinical white movable test chamber panels scarred by turrets.', 'Clue 2: Linking matching blue & orange oval wall doorways across chasms.', 'Clue 3: Launching from bright blue repulsion gel across industrial underground shafts.', 'Clue 4: Spherical British-accented personality core riding ceiling tracks.', 'Clue 5: Sarcastic AI voice promising cake and testing "for science."', 'Meta: Dual-portal puzzle sequel set in Aperture Science Enrichment Center.'] },
-  { title: 'Undertale', year: 2015, creator: 'Toby Fox', genre: 'Indie RPG', palette: ['#000000', '#ef4444'], clues: ['Clue 1: Pixel golden flower smiling beside monochrome battle boxes.', 'Clue 2: Steering a tiny crimson heart to dodge white bone & spear patterns.', 'Clue 3: Choosing ACT and MERCY instead of FIGHT against quirky skeletons.', 'Clue 4: Checking bright yellow four-point stars filling you with Determination.', 'Clue 5: Fighting beneath glowing blue eye flares to the song "Megalovania."', 'Meta: Created primarily by solo developer/composer Toby Fox.'] },
-  { title: 'Stardew Valley', year: 2016, creator: 'ConcernedApe', genre: 'Farming Life Sim', palette: ['#065f46', '#facc15'], clues: ['Clue 1: Clearing overgrown weeds and boulders beside an inherited wooden farmhouse.', 'Clue 2: Watering parsnip squares across 28-day Spring, Summer & Fall calendars.', 'Clue 3: Dropping copper ore and quartz into glowing Pelican Town museum tables.', 'Clue 4: Catching legendary fish along wooden coastal pier planks.', 'Clue 5: Restoring dusty Community Center bundles for colorful sprite Junimos.', 'Meta: Solo-developed pixel farming phenomenon set in Pelican Town.'] },
-  { title: 'Red Dead Redemption 2', year: 2018, creator: 'Rockstar Games', genre: 'Western Action Adventure', palette: ['#450a0a', '#f97316'], clues: ['Clue 1: Snowy lanterns swaying across frozen Ambarino stagecoach trails.', 'Clue 2: Tagging bandits in slow-motion amber Dead Eye aim mode.', 'Clue 3: Brushing and calming chestnut horses around smoky Van der Linde campfires.', 'Clue 4: Galloping across red desert mesas and misty Louisiana bayous.', 'Clue 5: Journaling sketches alongside Arthur Morgan in 1899 America.', 'Meta: Prequel to Rockstar’s 2010 western masterpiece.'] }
-];
+interface MediaPopBank {
+  movies: MediaMovie[];
+  games: MediaGame[];
+}
 
-/* ==========================================================================
-   2. BANDLE (Real Web Audio Multi-Stem Synthesizer)
-   ========================================================================== */
 interface BandleSong {
   title: string;
   artist: string;
+  album: string;
   year: number;
+  genre: string;
   bpm: number;
-  hint: string;
-  chords: number[][]; // midi notes per bar
-  bass: number[];
-  lead: number[];
+  rootMidi: number;
+  motifSeed: number;
+  art: string;
+  previewUrl: string;
 }
+
+interface SpotleArtist {
+  name: string;
+  debut: number;
+  members: string;
+  popRank: number;
+  genre: string;
+  country: string;
+  img: string;
+}
+
+interface MusicPopBank {
+  songs: BandleSong[];
+  artists: SpotleArtist[];
+}
+
+interface PokeEntry {
+  id: number;
+  name: string;
+  gen: number;
+  region: string;
+  types: string[];
+  stats: [number, number, number, number, number, number];
+  bst: number;
+  wt: number;
+  ht: number;
+  stage: string;
+  dualType: boolean;
+}
+
+interface PokeGridCriterion {
+  id: string;
+  label: string;
+}
+
+interface PokeGridPuzzle {
+  id: number;
+  rows: PokeGridCriterion[];
+  cols: PokeGridCriterion[];
+  counts: number[];
+}
+
+interface PokeBank {
+  pokemon: PokeEntry[];
+  grids: PokeGridPuzzle[];
+}
+
+interface LoLSpell {
+  key: 'Q' | 'W' | 'E' | 'R';
+  name: string;
+  desc: string;
+  icon: string;
+}
+
+interface LoLChamp {
+  id: string;
+  name: string;
+  title: string;
+  gender: string;
+  role: string;
+  roles: string[];
+  species: string;
+  resource: string;
+  range: string;
+  region: string;
+  year: number;
+  hp: number;
+  icon: string;
+  splash: string;
+  passive: string;
+  spells: LoLSpell[];
+  blurb: string;
+}
+
+interface LoLRound {
+  id: number;
+  champId: string;
+  mode: string;
+  spellKey: 'Q' | 'W' | 'E' | 'R';
+}
+
+interface LoLBank {
+  version: string;
+  champions: LoLChamp[];
+  rounds: LoLRound[];
+}
+
+/* ============================================================================
+   RESILIENT ARTWORK & HELPERS
+   ============================================================================ */
+const SafeArtwork: React.FC<{
+  src?: string;
+  alt: string;
+  fallbackLabel: string;
+  className?: string;
+  imgClassName?: string;
+  imgStyle?: React.CSSProperties;
+}> = ({ src, alt, fallbackLabel, className = '', imgClassName = '', imgStyle }) => {
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
+  if (!src || failed) {
+    return (
+      <div
+        className={`flex flex-col items-center justify-center bg-gradient-to-br from-slate-800 via-slate-900 to-black text-center p-4 select-none ${className}`}
+      >
+        <Film className="w-7 h-7 text-slate-500 mb-2 opacity-70" />
+        <span className="text-xs font-semibold text-slate-400 max-w-xs leading-snug line-clamp-3">
+          {fallbackLabel}
+        </span>
+      </div>
+    );
+  }
+
+  return (
+    <div className={`relative overflow-hidden bg-black ${className}`}>
+      <img
+        src={src}
+        alt={alt}
+        referrerPolicy="no-referrer"
+        onError={() => setFailed(true)}
+        className={`w-full h-full object-cover transition-all duration-300 ${imgClassName}`}
+        style={imgStyle}
+      />
+    </div>
+  );
+};
 
 function midiToHz(m: number): number {
   return 440 * Math.pow(2, (m - 69) / 12);
 }
 
-const BANDLE_TRACKS: BandleSong[] = [
-  { title: 'Blinding Lights', artist: 'The Weeknd', year: 2019, bpm: 171, hint: '80s synthwave synth-pop hit with iconic stadium drumbeat', chords: [[65, 68, 72], [63, 67, 70], [60, 63, 67], [67, 70, 74]], bass: [41, 39, 36, 43], lead: [77, 77, 75, 77, 79, 72, 75] },
-  { title: 'Seven Nation Army', artist: 'The White Stripes', year: 2003, bpm: 124, hint: 'Distorted octave guitar stadium anthem in E minor', chords: [[64, 67, 71], [64, 67, 71], [60, 64, 67], [59, 62, 66]], bass: [40, 40, 43, 40, 38, 36, 35], lead: [64, 64, 67, 64, 62, 60, 59] },
-  { title: 'Take On Me', artist: 'a-ha', year: 1985, bpm: 169, hint: 'Bright 80s synth arpeggio chase and soaring falsetto', chords: [[59, 62, 66], [64, 68, 71], [57, 61, 64], [62, 66, 69]], bass: [47, 40, 45, 50], lead: [78, 78, 74, 71, 71, 76, 76, 76, 80, 80, 81, 83] },
-  { title: 'Billie Jean', artist: 'Michael Jackson', year: 1983, bpm: 117, hint: 'Unstoppable punchy kick/snare & walking F# minor synth bassline', chords: [[66, 69, 73], [68, 71, 75], [69, 73, 76], [68, 71, 75]], bass: [42, 37, 40, 42, 40, 37, 35, 37], lead: [73, 73, 71, 69, 68, 69, 66] },
-  { title: 'Believer', artist: 'Imagine Dragons', year: 2017, bpm: 125, hint: 'Heavy stomping percussion march in Bb minor', chords: [[58, 61, 65], [58, 61, 65], [54, 58, 61], [53, 57, 60]], bass: [34, 34, 30, 29], lead: [70, 70, 70, 68, 70, 65] },
-  { title: 'As It Was', artist: 'Harry Styles', year: 2022, bpm: 174, hint: 'Breezy up-tempo indie synth bell melody over four-on-the-floor beat', chords: [[69, 73, 76], [66, 69, 73], [62, 66, 69], [64, 68, 71]], bass: [45, 42, 38, 40], lead: [76, 73, 74, 76, 73, 74, 76, 71] },
-  { title: 'Clocks', artist: 'Coldplay', year: 2002, bpm: 131, hint: 'Iconic descending Eb major piano arpeggio', chords: [[63, 67, 70], [58, 61, 65], [58, 61, 65], [56, 60, 65]], bass: [39, 34, 34, 32], lead: [75, 70, 67, 75, 70, 67, 73, 70, 65] },
-  { title: 'Levitating', artist: 'Dua Lipa', year: 2020, bpm: 103, hint: 'Nu-disco handclap groove and bouncy bassline in B minor', chords: [[59, 62, 66], [66, 69, 73], [64, 67, 71], [59, 62, 66]], bass: [35, 42, 40, 35], lead: [71, 74, 78, 76, 74, 71] }
-];
-
-function playBandleAudioStems(song: BandleSong, unlockedLevel: number) {
+function playSeededBandleStems(
+  song: BandleSong,
+  unlockedLevel: number,
+  activeCtxRef: React.MutableRefObject<AudioContext | null>
+) {
   try {
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (activeCtxRef.current) {
+      try {
+        activeCtxRef.current.close();
+      } catch {}
+      activeCtxRef.current = null;
+    }
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtx) return;
     const ctx = new AudioCtx();
-    const stepSec = Math.max(0.16, 60 / song.bpm / 2);
+    activeCtxRef.current = ctx;
+
+    const bpm = Math.max(76, Math.min(176, song.bpm || 118));
+    const stepSec = 60 / bpm / 2;
     const totalSteps = 16;
-    const now = ctx.currentTime + 0.05;
+    const now = ctx.currentTime + 0.04;
+    const root = Math.max(40, Math.min(62, song.rootMidi || 48));
+    const scale = [0, 2, 3, 5, 7, 8, 10, 12];
+
+    const seededVal = (step: number) => {
+      const x = Math.sin((song.motifSeed || 17) * 0.001 + step * 12.9898) * 43758.5453;
+      return x - Math.floor(x);
+    };
 
     for (let i = 0; i < totalSteps; i++) {
       const t0 = now + i * stepSec;
+      const deg = scale[Math.floor(seededVal(i) * scale.length)];
+      const bassDeg = scale[Math.floor(seededVal(Math.floor(i / 4) * 7) * 5)];
 
-      // Stem 1+: Drums (kick on even, hi-hat crisp click, snare on 2 & 6)
+      // Ch 1: Drums
       if (unlockedLevel >= 1) {
-        if (i % 4 === 0) {
+        if (i % 4 === 0 || (i % 8 === 6 && seededVal(i + 2) > 0.45)) {
           const osc = ctx.createOscillator();
           const g = ctx.createGain();
           osc.type = 'sine';
-          osc.frequency.setValueAtTime(135, t0);
-          osc.frequency.exponentialRampToValueAtTime(42, t0 + 0.12);
+          osc.frequency.setValueAtTime(140, t0);
+          osc.frequency.exponentialRampToValueAtTime(40, t0 + 0.13);
           g.gain.setValueAtTime(0.32, t0);
           g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.15);
           osc.connect(g).connect(ctx.destination);
@@ -95,8 +244,8 @@ function playBandleAudioStems(song: BandleSong, unlockedLevel: number) {
           const osc = ctx.createOscillator();
           const g = ctx.createGain();
           osc.type = 'triangle';
-          osc.frequency.setValueAtTime(220, t0);
-          g.gain.setValueAtTime(0.18, t0);
+          osc.frequency.setValueAtTime(215, t0);
+          g.gain.setValueAtTime(0.16, t0);
           g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.09);
           osc.connect(g).connect(ctx.destination);
           osc.start(t0);
@@ -104,174 +253,102 @@ function playBandleAudioStems(song: BandleSong, unlockedLevel: number) {
         }
       }
 
-      // Stem 2+: Bass
+      // Ch 2: Bass
       if (unlockedLevel >= 2 && i % 2 === 0) {
-        const bNote = song.bass[Math.floor(i / 2) % song.bass.length];
         const osc = ctx.createOscillator();
         const g = ctx.createGain();
         osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(midiToHz(bNote), t0);
-        g.gain.setValueAtTime(0.11, t0);
-        g.gain.exponentialRampToValueAtTime(0.001, t0 + stepSec * 1.7);
+        osc.frequency.setValueAtTime(midiToHz(root - 12 + bassDeg), t0);
+        g.gain.setValueAtTime(0.1, t0);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + stepSec * 1.75);
         osc.connect(g).connect(ctx.destination);
         osc.start(t0);
-        osc.stop(t0 + stepSec * 1.8);
+        osc.stop(t0 + stepSec * 1.85);
       }
 
-      // Stem 3+: Chords / Keys
+      // Ch 3: Keys / Chords
       if (unlockedLevel >= 3 && i % 4 === 0) {
-        const chord = song.chords[Math.floor(i / 4) % song.chords.length];
-        for (const n of chord) {
+        const base = root + bassDeg;
+        for (const interval of [0, 3, 7]) {
           const osc = ctx.createOscillator();
           const g = ctx.createGain();
           osc.type = 'triangle';
-          osc.frequency.setValueAtTime(midiToHz(n), t0);
-          g.gain.setValueAtTime(0.07, t0);
-          g.gain.exponentialRampToValueAtTime(0.001, t0 + stepSec * 3.6);
+          osc.frequency.setValueAtTime(midiToHz(base + interval), t0);
+          g.gain.setValueAtTime(0.065, t0);
+          g.gain.exponentialRampToValueAtTime(0.001, t0 + stepSec * 3.5);
           osc.connect(g).connect(ctx.destination);
           osc.start(t0);
-          osc.stop(t0 + stepSec * 3.7);
+          osc.stop(t0 + stepSec * 3.6);
         }
       }
 
-      // Stem 4+: Synth / Guitar Lead Hook
-      if (unlockedLevel >= 4 && i % 2 === 0) {
-        const lNote = song.lead[Math.floor(i / 2) % song.lead.length];
+      // Ch 4: Guitar Arpeggio
+      if (unlockedLevel >= 4 && (i % 2 === 0 || seededVal(i + 11) > 0.5)) {
         const osc = ctx.createOscillator();
         const g = ctx.createGain();
-        osc.type = unlockedLevel >= 5 ? 'square' : 'sine';
-        osc.frequency.setValueAtTime(midiToHz(lNote), t0);
-        g.gain.setValueAtTime(0.09, t0);
-        g.gain.exponentialRampToValueAtTime(0.001, t0 + stepSec * 1.6);
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(midiToHz(root + 12 + deg), t0);
+        g.gain.setValueAtTime(0.08, t0);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + stepSec * 1.3);
         osc.connect(g).connect(ctx.destination);
         osc.start(t0);
-        osc.stop(t0 + stepSec * 1.7);
+        osc.stop(t0 + stepSec * 1.4);
+      }
+
+      // Ch 5: Synth Lead Hook
+      if (unlockedLevel >= 5 && i % 2 === 0) {
+        const leadNote = root + 24 + scale[(Math.floor(seededVal(i + 31) * scale.length))];
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(midiToHz(leadNote), t0);
+        g.gain.setValueAtTime(0.045, t0);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + stepSec * 1.5);
+        osc.connect(g).connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + stepSec * 1.6);
       }
     }
-    setTimeout(() => {
-      try {
-        ctx.close();
-      } catch {}
-    }, totalSteps * stepSec * 1000 + 500);
   } catch {}
 }
 
-/* ==========================================================================
-   3. SPOTLE / POKEDOKU / STATLE / LOLDLE DATASETS
-   ========================================================================== */
-interface SpotleArtist {
-  name: string;
-  debut: number;
-  members: number;
-  rank: number;
-  gender: 'Male' | 'Female' | 'Group';
-  genre: string;
-  country: string;
+function evalPokeCriterion(id: string, p: PokeEntry): boolean {
+  if (id.startsWith('t:')) {
+    return p.types.includes(id.slice(2));
+  }
+  if (id.startsWith('r:')) {
+    return p.region === id.slice(2);
+  }
+  if (id === 's:Mono') return !p.dualType;
+  if (id === 's:Dual') return p.dualType;
+  if (id === 's:Starter') return p.stage === 'Starter Line';
+  if (id === 's:Evolved') return p.stage === 'Evolved';
+  if (id === 's:Base') return p.stage === 'Unevolved Base' || p.stage === 'Base';
+  if (id === 's:Leg') return p.stage === 'Legendary / Mythical' || p.stage === 'Legendary';
+  if (id === 's:Heavy') return p.wt >= 80;
+  if (id === 's:Fast') return p.stats[5] >= 90;
+  if (id === 's:BST480') return p.bst >= 480;
+  return true;
 }
 
-const SPOTLE_ARTISTS: SpotleArtist[] = [
-  { name: 'Taylor Swift', debut: 2006, members: 1, rank: 1, gender: 'Female', genre: 'Pop', country: 'US' },
-  { name: 'The Weeknd', debut: 2011, members: 1, rank: 2, gender: 'Male', genre: 'R&B / Synth', country: 'CA' },
-  { name: 'Drake', debut: 2009, members: 1, rank: 4, gender: 'Male', genre: 'Hip Hop', country: 'CA' },
-  { name: 'Kendrick Lamar', debut: 2011, members: 1, rank: 7, gender: 'Male', genre: 'Hip Hop', country: 'US' },
-  { name: 'Billie Eilish', debut: 2016, members: 1, rank: 3, gender: 'Female', genre: 'Alt Pop', country: 'US' },
-  { name: 'Arctic Monkeys', debut: 2006, members: 4, rank: 22, gender: 'Group', genre: 'Indie Rock', country: 'UK' },
-  { name: 'Tyler, The Creator', debut: 2009, members: 1, rank: 34, gender: 'Male', genre: 'Hip Hop', country: 'US' },
-  { name: 'Frank Ocean', debut: 2011, members: 1, rank: 48, gender: 'Male', genre: 'R&B', country: 'US' },
-  { name: 'Coldplay', debut: 2000, members: 4, rank: 6, gender: 'Group', genre: 'Pop Rock', country: 'UK' },
-  { name: 'Bruno Mars', debut: 2010, members: 1, rank: 5, gender: 'Male', genre: 'Pop / Funk', country: 'US' },
-  { name: 'Olivia Rodrigo', debut: 2021, members: 1, rank: 18, gender: 'Female', genre: 'Pop Rock', country: 'US' },
-  { name: 'Bad Bunny', debut: 2016, members: 1, rank: 8, gender: 'Male', genre: 'Reggaeton', country: 'PR' },
-  { name: 'SZA', debut: 2014, members: 1, rank: 12, gender: 'Female', genre: 'R&B', country: 'US' },
-  { name: 'Radiohead', debut: 1993, members: 5, rank: 55, gender: 'Group', genre: 'Alt Rock', country: 'UK' },
-  { name: 'Dua Lipa', debut: 2015, members: 1, rank: 10, gender: 'Female', genre: 'Pop', country: 'UK' },
-  { name: 'J. Cole', debut: 2009, members: 1, rank: 29, gender: 'Male', genre: 'Hip Hop', country: 'US' },
-  { name: 'Tame Impala', debut: 2008, members: 1, rank: 62, gender: 'Male', genre: 'Psychedelic', country: 'AU' },
-  { name: 'Daft Punk', debut: 1997, members: 2, rank: 70, gender: 'Group', genre: 'Electronic', country: 'FR' }
-];
-
-interface PokemonEntry {
-  name: string;
-  types: string[];
-  region: string;
-  stage: 'Starter' | 'Evolved' | 'Legendary' | 'Single';
-  ability: string;
-  stats: [number, number, number, number, number, number]; // HP, Atk, Def, SpA, SpD, Spe
-}
-
-const POKEMON_POOL: PokemonEntry[] = [
-  { name: 'Charizard', types: ['Fire', 'Flying'], region: 'Kanto', stage: 'Starter', ability: 'Blaze', stats: [78, 84, 78, 109, 85, 100] },
-  { name: 'Blastoise', types: ['Water'], region: 'Kanto', stage: 'Starter', ability: 'Torrent', stats: [79, 83, 100, 85, 105, 78] },
-  { name: 'Venusaur', types: ['Grass', 'Poison'], region: 'Kanto', stage: 'Starter', ability: 'Overgrow', stats: [80, 82, 83, 100, 100, 80] },
-  { name: 'Pikachu', types: ['Electric'], region: 'Kanto', stage: 'Starter', ability: 'Static', stats: [35, 55, 40, 50, 50, 90] },
-  { name: 'Gengar', types: ['Ghost', 'Poison'], region: 'Kanto', stage: 'Evolved', ability: 'Cursed Body', stats: [60, 65, 60, 130, 75, 110] },
-  { name: 'Dragonite', types: ['Dragon', 'Flying'], region: 'Kanto', stage: 'Evolved', ability: 'Inner Focus', stats: [91, 134, 95, 100, 100, 80] },
-  { name: 'Mewtwo', types: ['Psychic'], region: 'Kanto', stage: 'Legendary', ability: 'Pressure', stats: [106, 110, 90, 154, 90, 130] },
-  { name: 'Snorlax', types: ['Normal'], region: 'Kanto', stage: 'Evolved', ability: 'Thick Fat', stats: [160, 110, 65, 65, 110, 30] },
-  { name: 'Arcanine', types: ['Fire'], region: 'Kanto', stage: 'Evolved', ability: 'Intimidate', stats: [90, 110, 80, 100, 80, 95] },
-  { name: 'Gyarados', types: ['Water', 'Flying'], region: 'Kanto', stage: 'Evolved', ability: 'Intimidate', stats: [95, 125, 79, 60, 100, 81] },
-  { name: 'Tyranitar', types: ['Rock', 'Dark'], region: 'Johto', stage: 'Evolved', ability: 'Sand Stream', stats: [100, 134, 110, 95, 100, 61] },
-  { name: 'Lugias', types: ['Psychic', 'Flying'], region: 'Johto', stage: 'Legendary', ability: 'Pressure', stats: [106, 90, 130, 90, 154, 110] },
-  { name: 'Scizor', types: ['Bug', 'Steel'], region: 'Johto', stage: 'Evolved', ability: 'Technician', stats: [70, 130, 100, 55, 80, 65] },
-  { name: 'Umbreon', types: ['Dark'], region: 'Johto', stage: 'Evolved', ability: 'Synchronize', stats: [95, 65, 110, 60, 130, 65] },
-  { name: 'Blaziken', types: ['Fire', 'Fighting'], region: 'Hoenn', stage: 'Starter', ability: 'Blaze', stats: [80, 120, 70, 110, 70, 80] },
-  { name: 'Swampert', types: ['Water', 'Ground'], region: 'Hoenn', stage: 'Starter', ability: 'Torrent', stats: [100, 110, 90, 85, 90, 60] },
-  { name: 'Sceptile', types: ['Grass'], region: 'Hoenn', stage: 'Starter', ability: 'Overgrow', stats: [70, 85, 65, 105, 85, 120] },
-  { name: 'Rayquaza', types: ['Dragon', 'Flying'], region: 'Hoenn', stage: 'Legendary', ability: 'Air Lock', stats: [105, 150, 90, 150, 90, 95] },
-  { name: 'Metagross', types: ['Steel', 'Psychic'], region: 'Hoenn', stage: 'Evolved', ability: 'Clear Body', stats: [80, 135, 130, 95, 90, 70] },
-  { name: 'Gardevoir', types: ['Psychic', 'Fairy'], region: 'Hoenn', stage: 'Evolved', ability: 'Trace', stats: [68, 65, 65, 125, 115, 80] },
-  { name: 'Garchomp', types: ['Dragon', 'Ground'], region: 'Sinnoh', stage: 'Evolved', ability: 'Sand Veil', stats: [108, 130, 95, 80, 85, 102] },
-  { name: 'Lucario', types: ['Fighting', 'Steel'], region: 'Sinnoh', stage: 'Evolved', ability: 'Steadfast', stats: [70, 110, 70, 115, 70, 90] },
-  { name: 'Infernape', types: ['Fire', 'Fighting'], region: 'Sinnoh', stage: 'Starter', ability: 'Blaze', stats: [76, 104, 71, 104, 71, 108] },
-  { name: 'Empoleon', types: ['Water', 'Steel'], region: 'Sinnoh', stage: 'Starter', ability: 'Torrent', stats: [84, 86, 88, 111, 101, 60] },
-  { name: 'Greninja', types: ['Water', 'Dark'], region: 'Kalos', stage: 'Starter', ability: 'Torrent', stats: [72, 95, 67, 103, 71, 122] },
-  { name: 'Mimikyu', types: ['Ghost', 'Fairy'], region: 'Alola', stage: 'Single', ability: 'Disguise', stats: [55, 90, 80, 50, 105, 96] },
-  { name: 'Dragapult', types: ['Dragon', 'Ghost'], region: 'Galar', stage: 'Evolved', ability: 'Clear Body', stats: [88, 120, 75, 100, 75, 142] },
-  { name: 'Tinkaton', types: ['Fairy', 'Steel'], region: 'Paldea', stage: 'Evolved', ability: 'Mold Breaker', stats: [85, 75, 77, 70, 105, 94] }
-];
-
-interface LoLChamp {
-  name: string;
-  gender: 'Male' | 'Female' | 'Other';
-  role: string;
-  species: string;
-  resource: 'Mana' | 'Energy' | 'Manaless' | 'Rage';
-  range: 'Melee' | 'Ranged';
-  region: string;
-  year: number;
-}
-
-const LOL_CHAMPS: LoLChamp[] = [
-  { name: 'Ahri', gender: 'Female', role: 'Middle', species: 'Vastaya', resource: 'Mana', range: 'Ranged', region: 'Ionia', year: 2011 },
-  { name: 'Yasuo', gender: 'Male', role: 'Middle', species: 'Human', resource: 'Manaless', range: 'Melee', region: 'Ionia', year: 2013 },
-  { name: 'Jinx', gender: 'Female', role: 'Bottom', species: 'Human', resource: 'Mana', range: 'Ranged', region: 'Zaun', year: 2013 },
-  { name: 'Lux', gender: 'Female', role: 'Middle / Support', species: 'Human', resource: 'Mana', range: 'Ranged', region: 'Demacia', year: 2010 },
-  { name: 'Garen', gender: 'Male', role: 'Top', species: 'Human', resource: 'Manaless', range: 'Melee', region: 'Demacia', year: 2010 },
-  { name: 'Zed', gender: 'Male', role: 'Middle', species: 'Human', resource: 'Energy', range: 'Melee', region: 'Ionia', year: 2012 },
-  { name: 'Lee Sin', gender: 'Male', role: 'Jungle', species: 'Human', resource: 'Energy', range: 'Melee', region: 'Ionia', year: 2011 },
-  { name: 'Thresh', gender: 'Male', role: 'Support', species: 'Undead', resource: 'Mana', range: 'Ranged', region: 'Shadow Isles', year: 2013 },
-  { name: 'Darius', gender: 'Male', role: 'Top', species: 'Human', resource: 'Mana', range: 'Melee', region: 'Noxus', year: 2012 },
-  { name: 'Ekko', gender: 'Male', role: 'Jungle / Middle', species: 'Human', resource: 'Mana', range: 'Melee', region: 'Zaun', year: 2015 },
-  { name: 'Vi', gender: 'Female', role: 'Jungle', species: 'Human', resource: 'Mana', range: 'Melee', region: 'Piltover', year: 2012 },
-  { name: 'Caitlyn', gender: 'Female', role: 'Bottom', species: 'Human', resource: 'Mana', range: 'Ranged', region: 'Piltover', year: 2011 },
-  { name: 'Viego', gender: 'Male', role: 'Jungle', species: 'Undead', resource: 'Manaless', range: 'Melee', region: 'Shadow Isles', year: 2021 },
-  { name: 'Katarina', gender: 'Female', role: 'Middle', species: 'Human', resource: 'Manaless', range: 'Melee', region: 'Noxus', year: 2009 },
-  { name: 'Ashe', gender: 'Female', role: 'Bottom', species: 'Iceborn', resource: 'Mana', range: 'Ranged', region: 'Freljord', year: 2009 },
-  { name: 'Aurelion Sol', gender: 'Male', role: 'Middle', species: 'Celestial Dragon', resource: 'Mana', range: 'Ranged', region: 'Targon', year: 2016 }
-];
-
-const StatRadarChart: React.FC<{ stats: [number, number, number, number, number, number] }> = ({ stats }) => {
+/* ============================================================================
+   SVG HEXAGON STAT RADAR (Statle Authentic)
+   ============================================================================ */
+const StatRadarChart: React.FC<{
+  stats: [number, number, number, number, number, number];
+  revealed?: boolean;
+}> = ({ stats }) => {
   const labels = ['HP', 'ATK', 'DEF', 'SPA', 'SPD', 'SPE'];
-  const cx = 120;
-  const cy = 120;
-  const rMax = 84;
+  const cx = 135;
+  const cy = 128;
+  const rMax = 88;
   const pts = stats.map((v, i) => {
-    const angle = (-Math.PI / 2) + (i * Math.PI * 2) / 6;
-    const norm = Math.min(1, v / 160);
+    const angle = -Math.PI / 2 + (i * Math.PI * 2) / 6;
+    const norm = Math.min(1, Math.max(0.08, v / 160));
     return {
       x: cx + Math.cos(angle) * rMax * norm,
       y: cy + Math.sin(angle) * rMax * norm,
-      lx: cx + Math.cos(angle) * (rMax + 20),
+      lx: cx + Math.cos(angle) * (rMax + 24),
       ly: cy + Math.sin(angle) * (rMax + 20),
       label: labels[i],
       val: v
@@ -280,22 +357,60 @@ const StatRadarChart: React.FC<{ stats: [number, number, number, number, number,
   const poly = pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
 
   return (
-    <svg viewBox="0 0 240 240" className="w-60 h-60 mx-auto">
-      {[0.33, 0.66, 1].map((ring) => {
+    <svg viewBox="0 0 270 256" className="w-64 h-64 mx-auto select-none">
+      {[0.25, 0.5, 0.75, 1].map((ring) => {
         const ringPts = labels
           .map((_, i) => {
-            const angle = (-Math.PI / 2) + (i * Math.PI * 2) / 6;
-            return `${(cx + Math.cos(angle) * rMax * ring).toFixed(1)},${(cy + Math.sin(angle) * rMax * ring).toFixed(1)}`;
+            const angle = -Math.PI / 2 + (i * Math.PI * 2) / 6;
+            return `${(cx + Math.cos(angle) * rMax * ring).toFixed(1)},${(
+              cy +
+              Math.sin(angle) * rMax * ring
+            ).toFixed(1)}`;
           })
           .join(' ');
-        return <polygon key={ring} points={ringPts} fill="none" stroke="#334155" strokeWidth={1} />;
+        return (
+          <polygon
+            key={ring}
+            points={ringPts}
+            fill="none"
+            stroke="#334155"
+            strokeWidth={ring === 1 ? 1.5 : 1}
+          />
+        );
       })}
-      <polygon points={poly} fill="rgba(244, 114, 182, 0.35)" stroke="#f472b6" strokeWidth={2.5} />
+      {labels.map((_, i) => {
+        const angle = -Math.PI / 2 + (i * Math.PI * 2) / 6;
+        return (
+          <line
+            key={i}
+            x1={cx}
+            y1={cy}
+            x2={cx + Math.cos(angle) * rMax}
+            y2={cy + Math.sin(angle) * rMax}
+            stroke="#1e293b"
+            strokeWidth={1}
+          />
+        );
+      })}
+      <polygon
+        points={poly}
+        fill="rgba(236, 72, 153, 0.34)"
+        stroke="#f472b6"
+        strokeWidth={2.5}
+      />
       {pts.map((p) => (
         <g key={p.label}>
           <circle cx={p.x} cy={p.y} r={3.5} fill="#fbcfe8" />
-          <text x={p.lx} y={p.ly} textAnchor="middle" dominantBaseline="middle" fill="#e2e8f0" fontSize={10} fontWeight="bold">
-            {p.label} ({p.val})
+          <text
+            x={p.lx}
+            y={p.ly}
+            textAnchor="middle"
+            dominantBaseline="middle"
+            fill="#e2e8f0"
+            fontSize={10}
+            fontWeight="bold"
+          >
+            {p.label} {p.val}
           </text>
         </g>
       ))}
@@ -303,149 +418,374 @@ const StatRadarChart: React.FC<{ stats: [number, number, number, number, number,
   );
 };
 
-export const PopCultureEngine: React.FC<EngineProps> = ({ gameId, activeTheme }) => {
-  const t = getThemeTokens(activeTheme);
-  const [seed, setSeed] = useState(() => dailySeedIndex(25, gameId.length + 3));
+/* ============================================================================
+   MAIN POP CULTURE ENGINE
+   ============================================================================ */
+export const PopCultureEngine: React.FC<EngineProps> = ({ gameId }) => {
+  const [mediaBank, setMediaBank] = useState<MediaPopBank | null>(null);
+  const [musicBank, setMusicBank] = useState<MusicPopBank | null>(null);
+  const [pokeBank, setPokeBank] = useState<PokeBank | null>(null);
+  const [lolBank, setLolBank] = useState<LoLBank | null>(null);
+
+  const [idx, setIdx] = useState(0);
   const [input, setInput] = useState('');
 
-  // Framed / GuessTheGame / Gamedle
+  // Framed / Guessthe.game / Gamedle
   const [clueTries, setClueTries] = useState<string[]>([]);
+  const [selectedFrame, setSelectedFrame] = useState<number>(1);
 
   // Bandle
   const [bandleGuesses, setBandleGuesses] = useState<string[]>([]);
+  const [isPlayingPreview, setIsPlayingPreview] = useState(false);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const htmlAudioRef = useRef<HTMLAudioElement | null>(null);
 
-  // Spotle & LoLdle
+  // Spotle
   const [spotGuesses, setSpotGuesses] = useState<SpotleArtist[]>([]);
-  const [lolGuesses, setLolGuesses] = useState<LoLChamp[]>([]);
 
   // Statle & PokeDoku
-  const [statGuesses, setStatGuesses] = useState<PokemonEntry[]>([]);
+  const [statGuesses, setStatGuesses] = useState<PokeEntry[]>([]);
   const [pokeCell, setPokeCell] = useState<number>(0);
-  const [pokeBoard, setPokeBoard] = useState<Record<number, string>>({});
+  const [pokeBoard, setPokeBoard] = useState<Record<number, PokeEntry>>({});
+  const [pokePP, setPokePP] = useState<number>(9);
   const [pokeErr, setPokeErr] = useState<string | null>(null);
 
-  // --- FRAMED / GUESSTHE.GAME / GAMEDLE ---
+  // LoLdle
+  const [lolMode, setLolMode] = useState<'Classic' | 'Quote / Lore' | 'Ability' | 'Splash'>('Classic');
+  const [lolGuesses, setLolGuesses] = useState<LoLChamp[]>([]);
+
+  useEffect(() => {
+    setInput('');
+    setClueTries([]);
+    setSelectedFrame(1);
+    setBandleGuesses([]);
+    setSpotGuesses([]);
+    setStatGuesses([]);
+    setPokeBoard({});
+    setPokePP(9);
+    setPokeCell(0);
+    setPokeErr(null);
+    setLolGuesses([]);
+
+    if (gameId === 'framed' || gameId === 'guessthe-game' || gameId === 'gamedle') {
+      loadStaticBank<MediaPopBank>('webgames/media-pop-bank.json').then((d) => {
+        setMediaBank(d);
+        setIdx(dailySeedIndex(1050, gameId.length * 13));
+      });
+    } else if (gameId === 'bandle' || gameId === 'spotle') {
+      loadStaticBank<MusicPopBank>('webgames/music-pop-bank.json').then((d) => {
+        setMusicBank(d);
+        setIdx(dailySeedIndex(1000, gameId === 'bandle' ? 501 : 602));
+      });
+    } else if (gameId === 'pokedoku' || gameId === 'statle') {
+      loadStaticBank<PokeBank>('webgames/poke-bank.json').then((d) => {
+        setPokeBank(d);
+        setIdx(dailySeedIndex(1025, gameId === 'pokedoku' ? 707 : 809));
+      });
+    } else if (gameId === 'loldle') {
+      loadStaticBank<LoLBank>('webgames/lol-bank.json').then((d) => {
+        setLolBank(d);
+        setIdx(dailySeedIndex(1200, 919));
+      });
+    }
+  }, [gameId]);
+
+  useEffect(() => {
+    return () => {
+      if (audioCtxRef.current) {
+        try {
+          audioCtxRef.current.close();
+        } catch {}
+      }
+      if (htmlAudioRef.current) {
+        htmlAudioRef.current.pause();
+      }
+    };
+  }, []);
+
+  const stopAllAudio = () => {
+    if (audioCtxRef.current) {
+      try {
+        audioCtxRef.current.close();
+      } catch {}
+      audioCtxRef.current = null;
+    }
+    if (htmlAudioRef.current) {
+      htmlAudioRef.current.pause();
+      htmlAudioRef.current = null;
+    }
+    setIsPlayingPreview(false);
+  };
+
+  /* --------------------------------------------------------------------------
+     1. FRAMED / GUESSTHE.GAME / GAMEDLE
+     -------------------------------------------------------------------------- */
   if (gameId === 'framed' || gameId === 'guessthe-game' || gameId === 'gamedle') {
-    const pool = gameId === 'framed' ? FRAMED_MOVIES : VIDEO_GAMES_CLUES;
-    const item = pool[seed % pool.length];
+    if (!mediaBank) {
+      return (
+        <div className="p-8 text-center text-slate-400 text-sm">
+          Loading 2,250+ verified films & video games...
+        </div>
+      );
+    }
+
+    const isMovie = gameId === 'framed';
+    const items = isMovie ? mediaBank.movies : mediaBank.games;
+    const item = items[idx % items.length];
     const won = clueTries.some((g) => normalizeGuessText(g) === normalizeGuessText(item.title));
     const lost = !won && clueTries.length >= 6;
-    const visibleStage = won || lost ? 6 : Math.min(6, clueTries.length + 1);
+    const maxUnlocked = won || lost ? 6 : Math.min(6, clueTries.length + 1);
+    const activeFrame = Math.min(maxUnlocked, Math.max(1, selectedFrame));
+
+    const imgSrc = isMovie ? (item as MediaMovie).poster : (item as MediaGame).img;
+    const blurPx = won || lost ? 0 : Math.max(0, (6 - activeFrame) * 3.5);
+    const scaleZoom = won || lost ? 1 : 1 + Math.max(0, (5 - activeFrame) * 0.14);
 
     const submitTitle = (e: React.FormEvent) => {
       e.preventDefault();
       if (won || lost) return;
       const g = input.trim();
       if (!g) return;
-      setClueTries((prev) => [...prev, g]);
+      const next = [...clueTries, g];
+      setClueTries(next);
+      setInput('');
+      setSelectedFrame(Math.min(6, next.length + 1));
+    };
+
+    const skipFrame = () => {
+      if (won || lost) return;
+      const next = [...clueTries, '(Skipped)'];
+      setClueTries(next);
+      setSelectedFrame(Math.min(6, next.length + 1));
+    };
+
+    const nextChallenge = (random = false) => {
+      setIdx(random ? Math.floor(Math.random() * items.length) : idx + 1);
+      setClueTries([]);
+      setSelectedFrame(1);
       setInput('');
     };
 
+    const bgTheme =
+      gameId === 'framed'
+        ? 'bg-[#0F0F12] text-white'
+        : gameId === 'gamedle'
+        ? 'bg-[#120D24] text-white'
+        : 'bg-[#16181D] text-white';
+
     return (
-      <div className="flex-1 min-h-0 overflow-y-auto p-4 md:p-6">
+      <div className={`flex-1 min-h-0 overflow-y-auto p-4 md:p-6 ${bgTheme}`}>
         <div className="max-w-2xl mx-auto flex flex-col gap-4">
-          <div className="rounded-2xl border p-6 flex flex-col gap-4" style={{ backgroundColor: t.cardBg, borderColor: t.border }}>
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-extrabold uppercase tracking-widest" style={{ color: t.accent }}>
-                {gameId === 'framed' ? 'Framed · Film Frame Clue' : gameId === 'gamedle' ? 'Gamedle · Game Intel' : 'GuessThe.Game · Visual Clues'} ({clueTries.length}/6)
-              </span>
-              <button
-                type="button"
-                onClick={() => {
-                  setSeed((s) => s + 1);
-                  setClueTries([]);
-                  setInput('');
+          {/* Authentic Top Header */}
+          <div className="flex items-center justify-between border-b border-white/10 pb-3">
+            <div>
+              <div className="flex items-center gap-2">
+                {isMovie ? (
+                  <Film className="w-5 h-5 text-red-500" />
+                ) : (
+                  <Gamepad2 className="w-5 h-5 text-violet-400" />
+                )}
+                <span className="text-xl font-black tracking-tight">
+                  {gameId === 'framed'
+                    ? 'FRAMED'
+                    : gameId === 'gamedle'
+                    ? 'GAMEDLE'
+                    : 'GUESSTHE.GAME'}
+                </span>
+              </div>
+              <div className="text-xs text-slate-400 tabular-nums mt-0.5">
+                {isMovie
+                  ? `${mediaBank.movies.length.toLocaleString()} Films · Challenge #${(idx % items.length) + 1}`
+                  : `${mediaBank.games.length.toLocaleString()} Video Games · Challenge #${(idx % items.length) + 1}`}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => nextChallenge(true)}
+              className="px-3.5 py-2 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+            >
+              <Shuffle className="w-3.5 h-3.5" />
+              <span>Random</span>
+            </button>
+          </div>
+
+          {/* Center Theater Viewport */}
+          <div className="rounded-xl border border-white/10 bg-black/50 overflow-hidden shadow-xl">
+            <div className="relative h-56 sm:h-64 w-full overflow-hidden">
+              <SafeArtwork
+                src={imgSrc}
+                alt={won || lost ? item.title : 'Mystery frame'}
+                fallbackLabel={item.clues[activeFrame - 1] || `${item.genre} · ${item.year}`}
+                className="w-full h-full"
+                imgStyle={{
+                  filter: `blur(${blurPx}px)`,
+                  transform: `scale(${scaleZoom})`
                 }}
-                className="px-3 py-1.5 rounded-xl border text-xs font-bold text-slate-200 hover:bg-white/10 cursor-pointer"
-                style={{ borderColor: t.border }}
-              >
-                Next Challenge
-              </button>
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-transparent flex flex-col justify-end p-5">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1 tabular-nums">
+                  {gameId === 'framed' ? `Frame ${activeFrame} of 6` : `Clue Stage ${activeFrame} of 6`}
+                </div>
+                <p className="text-sm sm:text-base font-bold text-white leading-relaxed">
+                  {item.clues[activeFrame - 1] || item.clues[0]}
+                </p>
+              </div>
             </div>
 
-            <div
-              className="rounded-2xl border border-slate-700 p-6 flex flex-col justify-between min-h-[180px]"
-              style={{
-                background: `linear-gradient(135deg, ${item.palette[0]}, ${item.palette[1]}33)`
-              }}
-            >
-              <div className="text-[11px] font-bold uppercase tracking-widest text-slate-300">
-                Clue Frame {visibleStage} / 6 · {item.genre} {clueTries.length >= 2 ? `· ${item.year}` : ''}
-              </div>
-              <p className="text-base sm:text-lg font-black text-white my-3">
-                {item.clues[visibleStage - 1]}
-              </p>
-              <div className="flex gap-1.5">
-                {[1, 2, 3, 4, 5, 6].map((n) => (
-                  <span
+            {/* Frame Tabs [1][2][3][4][5][6] */}
+            <div className="grid grid-cols-6 gap-1.5 p-3 bg-black/40 border-t border-white/10">
+              {[1, 2, 3, 4, 5, 6].map((n) => {
+                const unlocked = n <= maxUnlocked;
+                const active = n === activeFrame;
+                return (
+                  <button
                     key={n}
-                    className={`px-2 py-0.5 rounded text-[11px] font-black ${
-                      n <= visibleStage ? 'bg-white text-slate-900' : 'bg-slate-800/80 text-slate-500'
+                    type="button"
+                    disabled={!unlocked}
+                    onClick={() => unlocked && setSelectedFrame(n)}
+                    className={`py-2 rounded-lg text-xs font-black tabular-nums transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-red-600 text-white'
+                        : unlocked
+                        ? 'bg-white/10 text-slate-200 hover:bg-white/20'
+                        : 'bg-white/5 text-slate-600 cursor-not-allowed'
                     }`}
                   >
-                    #{n}
-                  </span>
-                ))}
-              </div>
+                    {n}
+                  </button>
+                );
+              })}
             </div>
-
-            <form onSubmit={submitTitle} className="flex gap-2">
-              <input
-                list="media-title-list"
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                disabled={won || lost}
-                placeholder={`Enter ${gameId === 'framed' ? 'movie' : 'video game'} title...`}
-                className="flex-1 rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm text-white focus:outline-none"
-              />
-              <button
-                type="submit"
-                disabled={won || lost}
-                className="px-5 py-2.5 rounded-xl text-xs font-black cursor-pointer disabled:opacity-50"
-                style={{ backgroundColor: t.accent, color: t.accentText }}
-              >
-                Submit
-              </button>
-            </form>
-
-            <datalist id="media-title-list">
-              {pool.map((p) => (
-                <option key={p.title} value={p.title} />
-              ))}
-            </datalist>
-
-            {(won || lost) && (
-              <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4 text-sm text-white flex items-center justify-between">
-                <div>
-                  {won ? 'Spot on!' : 'Out of frames!'} Answer: <strong className="text-emerald-300">{item.title}</strong> ({item.year}, {item.creator})
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSeed((s) => s + 1);
-                    setClueTries([]);
-                    setInput('');
-                  }}
-                  className="px-4 py-2 rounded-xl text-xs font-black cursor-pointer"
-                  style={{ backgroundColor: t.accent, color: t.accentText }}
-                >
-                  Next
-                </button>
-              </div>
-            )}
           </div>
+
+          {/* Guess Input & Skip */}
+          <form onSubmit={submitTitle} className="flex gap-2">
+            <input
+              list="pop-media-titles"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              disabled={won || lost}
+              placeholder={
+                isMovie
+                  ? 'Search any film title...'
+                  : 'Search any video game title...'
+              }
+              className="flex-1 rounded-lg border border-white/15 bg-white/5 px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-red-500"
+            />
+            <button
+              type="button"
+              onClick={skipFrame}
+              disabled={won || lost}
+              className="px-4 py-2.5 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 text-xs font-bold cursor-pointer disabled:opacity-40"
+            >
+              Skip
+            </button>
+            <button
+              type="submit"
+              disabled={won || lost}
+              className="px-5 py-2.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-black cursor-pointer disabled:opacity-40"
+            >
+              Submit
+            </button>
+          </form>
+          <datalist id="pop-media-titles">
+            {items.slice(0, 1200).map((it) => (
+              <option key={it.title} value={it.title} />
+            ))}
+          </datalist>
+
+          {/* Guess History List */}
+          {clueTries.length > 0 && (
+            <div className="flex flex-col gap-1.5">
+              {clueTries.map((g, i) => {
+                const isCorrect =
+                  normalizeGuessText(g) === normalizeGuessText(item.title);
+                return (
+                  <div
+                    key={i}
+                    className={`rounded-lg border px-3.5 py-2 text-xs font-bold flex items-center justify-between ${
+                      isCorrect
+                        ? 'bg-emerald-950/60 border-emerald-500/60 text-emerald-200'
+                        : 'bg-white/5 border-white/10 text-slate-300'
+                    }`}
+                  >
+                    <span>{g}</span>
+                    <span>{isCorrect ? '✓ Match' : '✕ Miss'}</span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {(won || lost) && (
+            <div className="rounded-xl border border-emerald-500/40 bg-emerald-950/40 p-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="text-sm">
+                <span className="font-black text-emerald-300">
+                  {won ? 'Spot on!' : 'Out of frames!'}
+                </span>{' '}
+                Answer: <strong className="text-white">{item.title}</strong> ({item.year})
+              </div>
+              <button
+                type="button"
+                onClick={() => nextChallenge(false)}
+                className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black cursor-pointer"
+              >
+                Next Challenge →
+              </button>
+            </div>
+          )}
         </div>
       </div>
     );
   }
 
-  // --- BANDLE (Live Web Audio Stems) ---
+  /* --------------------------------------------------------------------------
+     2. BANDLE (bandle.app) — Authentic 6-Channel Multitrack Synth + iTunes Preview
+     -------------------------------------------------------------------------- */
   if (gameId === 'bandle') {
-    const song = BANDLE_TRACKS[seed % BANDLE_TRACKS.length];
-    const won = bandleGuesses.some((g) => normalizeGuessText(g) === normalizeGuessText(song.title));
+    if (!musicBank) {
+      return (
+        <div className="p-8 text-center text-slate-400 text-sm">
+          Loading 1,050+ verified songs for Bandle...
+        </div>
+      );
+    }
+
+    const song = musicBank.songs[idx % musicBank.songs.length];
+    const won = bandleGuesses.some(
+      (g) => normalizeGuessText(g) === normalizeGuessText(song.title)
+    );
     const lost = !won && bandleGuesses.length >= 6;
-    const stemLevel = won || lost ? 5 : Math.min(5, bandleGuesses.length + 1);
-    const stemNames = ['Drums', '+ Bass', '+ Keys/Chords', '+ Synth Lead', '+ Full Hook'];
+    const unlockedCh = won || lost ? 6 : Math.min(6, bandleGuesses.length + 1);
+
+    const tracks = [
+      { id: 1, name: 'Drums', color: '#8b5cf6' },
+      { id: 2, name: 'Bass', color: '#3b82f6' },
+      { id: 3, name: 'Keys', color: '#06b6d4' },
+      { id: 4, name: 'Guitar', color: '#10b981' },
+      { id: 5, name: 'Lead Synth', color: '#f59e0b' },
+      { id: 6, name: 'Real Preview', color: '#ec4899' }
+    ];
+
+    const playLevel = (level: number) => {
+      if (level >= 6 && song.previewUrl) {
+        stopAllAudio();
+        const audio = new Audio(song.previewUrl);
+        htmlAudioRef.current = audio;
+        setIsPlayingPreview(true);
+        audio.onended = () => setIsPlayingPreview(false);
+        audio.onerror = () => {
+          setIsPlayingPreview(false);
+          playSeededBandleStems(song, 5, audioCtxRef);
+        };
+        audio.play().catch(() => {
+          setIsPlayingPreview(false);
+          playSeededBandleStems(song, 5, audioCtxRef);
+        });
+      } else {
+        playSeededBandleStems(song, Math.min(5, level), audioCtxRef);
+      }
+    };
 
     const submitBandle = (e: React.FormEvent) => {
       e.preventDefault();
@@ -456,360 +796,684 @@ export const PopCultureEngine: React.FC<EngineProps> = ({ gameId, activeTheme })
       setInput('');
     };
 
+    const nextSong = (random = false) => {
+      stopAllAudio();
+      setIdx(random ? Math.floor(Math.random() * musicBank.songs.length) : idx + 1);
+      setBandleGuesses([]);
+      setInput('');
+    };
+
     return (
-      <div className="flex-1 min-h-0 overflow-y-auto p-4 md:p-6">
+      <div className="flex-1 min-h-0 overflow-y-auto bg-[#11131C] text-white p-4 md:p-6">
         <div className="max-w-2xl mx-auto flex flex-col gap-4">
-          <div className="rounded-2xl border p-6 flex flex-col gap-4" style={{ backgroundColor: t.cardBg, borderColor: t.border }}>
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-extrabold uppercase tracking-widest text-purple-400">
-                Bandle · Audio Stem Synth ({bandleGuesses.length}/6)
-              </span>
+          <div className="flex items-center justify-between border-b border-white/10 pb-3">
+            <div>
+              <div className="flex items-center gap-2">
+                <Music className="w-5 h-5 text-purple-400" />
+                <span className="text-xl font-black tracking-tight text-purple-300">
+                  BANDLE
+                </span>
+              </div>
+              <div className="text-xs text-slate-400 tabular-nums mt-0.5">
+                {musicBank.songs.length.toLocaleString()} Songs · Song #{(idx % musicBank.songs.length) + 1} · {song.bpm} BPM
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => nextSong(true)}
+              className="px-3.5 py-2 rounded-lg bg-purple-600 hover:bg-purple-500 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+            >
+              <Shuffle className="w-3.5 h-3.5" />
+              <span>Random Track</span>
+            </button>
+          </div>
+
+          {/* Authentic Multitrack Console */}
+          <div className="rounded-xl border border-white/10 bg-[#191C2B] p-5 flex flex-col gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <button
                 type="button"
-                onClick={() => {
-                  setSeed((s) => s + 1);
-                  setBandleGuesses([]);
-                  setInput('');
-                }}
-                className="px-3 py-1.5 rounded-xl border text-xs font-bold text-slate-200 hover:bg-white/10 cursor-pointer"
-                style={{ borderColor: t.border }}
+                onClick={() => (isPlayingPreview ? stopAllAudio() : playLevel(unlockedCh))}
+                className="px-5 py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-black flex items-center gap-2 cursor-pointer shadow-lg"
               >
-                Next Song
+                {isPlayingPreview ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+                <span>
+                  {isPlayingPreview
+                    ? 'Stop Audio'
+                    : unlockedCh >= 6
+                    ? 'Play Track Preview'
+                    : `Play Stem Mix (${unlockedCh}/5)`}
+                </span>
               </button>
+              <div className="text-xs text-slate-300 tabular-nums">
+                {bandleGuesses.length >= 2 && <span>{song.genre}</span>}
+                {bandleGuesses.length >= 3 && <span> · {song.year}</span>}
+                {bandleGuesses.length >= 4 && <span> · Album: {song.album}</span>}
+              </div>
             </div>
 
-            <div className="rounded-2xl border border-purple-500/30 bg-purple-500/10 p-5 flex flex-col items-center gap-3 text-center">
-              <button
-                type="button"
-                onClick={() => playBandleAudioStems(song, stemLevel)}
-                className="px-6 py-3 rounded-2xl font-black text-sm flex items-center gap-2 cursor-pointer shadow-lg hover:brightness-110"
-                style={{ backgroundColor: t.accent, color: t.accentText }}
-              >
-                <Volume2 className="w-5 h-5" />
-                <span>Play Unlocked Stems (Level {stemLevel})</span>
-              </button>
-              <div className="flex flex-wrap justify-center gap-1.5">
-                {stemNames.map((name, idx) => (
-                  <span
-                    key={name}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold ${
-                      idx + 1 <= stemLevel ? 'bg-purple-500 text-white' : 'bg-slate-800 text-slate-500'
+            {/* 6 Vertical Multitrack Channels */}
+            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+              {tracks.map((tr) => {
+                const open = tr.id <= unlockedCh;
+                return (
+                  <button
+                    key={tr.id}
+                    type="button"
+                    disabled={!open}
+                    onClick={() => open && playLevel(tr.id)}
+                    className={`rounded-xl border p-3 flex flex-col items-center gap-2 transition-all cursor-pointer ${
+                      open
+                        ? 'bg-black/40 border-white/15 hover:border-purple-400'
+                        : 'bg-black/20 border-white/5 opacity-40 cursor-not-allowed'
                     }`}
                   >
-                    {name}
-                  </span>
-                ))}
-              </div>
-              {bandleGuesses.length >= 2 && (
-                <div className="text-xs text-purple-200">
-                  Year: {song.year} · Clue: {song.hint}
-                </div>
-              )}
+                    <div className="w-full h-14 rounded-lg bg-black/50 flex items-end justify-center gap-1 p-1.5">
+                      {[0.45, 0.85, 0.65].map((h, k) => (
+                        <div
+                          key={k}
+                          className="w-2 rounded-t"
+                          style={{
+                            height: open ? `${Math.round(h * 100)}%` : '18%',
+                            backgroundColor: open ? tr.color : '#334155'
+                          }}
+                        />
+                      ))}
+                    </div>
+                    <span className="text-[11px] font-bold text-center whitespace-nowrap">
+                      {tr.name}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
-
-            <form onSubmit={submitBandle} className="flex gap-2">
-              <input
-                list="bandle-songs"
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                disabled={won || lost}
-                placeholder="Type song title..."
-                className="flex-1 rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm text-white focus:outline-none"
-              />
-              <button
-                type="submit"
-                disabled={won || lost}
-                className="px-5 py-2.5 rounded-xl text-xs font-black cursor-pointer disabled:opacity-50"
-                style={{ backgroundColor: t.accent, color: t.accentText }}
-              >
-                Guess
-              </button>
-            </form>
-            <datalist id="bandle-songs">
-              {BANDLE_TRACKS.map((tr) => (
-                <option key={tr.title} value={tr.title} />
-              ))}
-            </datalist>
-
-            {(won || lost) && (
-              <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4 text-sm text-white">
-                {won ? 'You got the groove!' : 'Out of stems!'} Song:{' '}
-                <strong className="text-emerald-300">{song.title}</strong> by {song.artist} ({song.year})
-              </div>
-            )}
           </div>
+
+          <form onSubmit={submitBandle} className="flex gap-2">
+            <input
+              list="bandle-song-list"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              disabled={won || lost}
+              placeholder="Guess song title..."
+              className="flex-1 rounded-lg border border-white/15 bg-white/5 px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-400"
+            />
+            <button
+              type="button"
+              onClick={() => {
+                if (!won && !lost) setBandleGuesses((p) => [...p, '(Skipped Step)']);
+              }}
+              disabled={won || lost}
+              className="px-4 py-2.5 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 text-xs font-bold cursor-pointer disabled:opacity-40"
+            >
+              +1 Stem
+            </button>
+            <button
+              type="submit"
+              disabled={won || lost}
+              className="px-5 py-2.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-black cursor-pointer disabled:opacity-40"
+            >
+              Guess
+            </button>
+          </form>
+          <datalist id="bandle-song-list">
+            {musicBank.songs.map((s, k) => (
+              <option key={`${s.title}-${k}`} value={s.title} />
+            ))}
+          </datalist>
+
+          {bandleGuesses.length > 0 && (
+            <div className="flex flex-col gap-1.5">
+              {bandleGuesses.map((g, k) => {
+                const ok = normalizeGuessText(g) === normalizeGuessText(song.title);
+                return (
+                  <div
+                    key={k}
+                    className={`rounded-lg border px-3.5 py-2 text-xs font-bold flex items-center justify-between ${
+                      ok
+                        ? 'bg-emerald-950/60 border-emerald-500/60 text-emerald-200'
+                        : 'bg-white/5 border-white/10 text-slate-300'
+                    }`}
+                  >
+                    <span>{g}</span>
+                    <span>{ok ? '✓ Correct' : '✕ Miss'}</span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {(won || lost) && (
+            <div className="rounded-xl border border-emerald-500/40 bg-emerald-950/40 p-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <SafeArtwork
+                  src={song.art}
+                  alt={song.title}
+                  fallbackLabel={song.artist}
+                  className="w-14 h-14 rounded-lg shrink-0"
+                />
+                <div className="text-sm">
+                  <div className="font-black text-white">{song.title}</div>
+                  <div className="text-xs text-slate-300">
+                    {song.artist} · {song.album} ({song.year})
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => nextSong(false)}
+                className="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-black cursor-pointer"
+              >
+                Next Track →
+              </button>
+            </div>
+          )}
         </div>
       </div>
     );
   }
 
-  // --- SPOTLE ---
+  /* --------------------------------------------------------------------------
+     3. SPOTLE (spotle.io) — #121212 Dark Spotify Matrix
+     -------------------------------------------------------------------------- */
   if (gameId === 'spotle') {
-    const target = SPOTLE_ARTISTS[seed % SPOTLE_ARTISTS.length];
+    if (!musicBank) {
+      return (
+        <div className="p-8 text-center text-slate-400 text-sm">
+          Loading 1,006+ recording artists for Spotle...
+        </div>
+      );
+    }
+
+    const artists = musicBank.artists;
+    const target = artists[idx % artists.length];
     const won = spotGuesses.some((g) => g.name === target.name);
+    const lost = !won && spotGuesses.length >= 10;
+
     const submitSpotle = (e: React.FormEvent) => {
       e.preventDefault();
-      if (won) return;
+      if (won || lost) return;
       const norm = normalizeGuessText(input);
-      const match = SPOTLE_ARTISTS.find((a) => normalizeGuessText(a.name) === norm || normalizeGuessText(a.name).includes(norm));
+      if (!norm) return;
+      const match =
+        artists.find((a) => normalizeGuessText(a.name) === norm) ||
+        artists.find((a) => normalizeGuessText(a.name).includes(norm));
       if (match && !spotGuesses.some((g) => g.name === match.name)) {
         setSpotGuesses((prev) => [match, ...prev]);
+        setInput('');
       }
+    };
+
+    const nextArtist = (random = false) => {
+      setIdx(random ? Math.floor(Math.random() * artists.length) : idx + 1);
+      setSpotGuesses([]);
       setInput('');
     };
 
     return (
-      <div className="flex-1 min-h-0 overflow-y-auto p-4 md:p-6">
+      <div className="flex-1 min-h-0 overflow-y-auto bg-[#121212] text-white p-4 md:p-6">
         <div className="max-w-3xl mx-auto flex flex-col gap-4">
-          <div className="rounded-2xl border p-5 flex flex-col gap-4" style={{ backgroundColor: t.cardBg, borderColor: t.border }}>
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-extrabold uppercase tracking-widest text-emerald-400">
-                Spotle · Recording Artist Deduction
-              </span>
-              <button
-                type="button"
-                onClick={() => {
-                  setSeed((s) => s + 1);
-                  setSpotGuesses([]);
-                }}
-                className="px-3 py-1.5 rounded-xl border text-xs font-bold text-slate-200 hover:bg-white/10 cursor-pointer"
-                style={{ borderColor: t.border }}
-              >
-                New Artist
-              </button>
+          <div className="flex items-center justify-between border-b border-white/10 pb-3">
+            <div>
+              <div className="flex items-center gap-2">
+                <Disc3 className="w-5 h-5 text-[#1DB954]" />
+                <span className="text-xl font-black tracking-tight text-[#1DB954]">
+                  SPOTLE
+                </span>
+              </div>
+              <div className="text-xs text-neutral-400 tabular-nums mt-0.5">
+                {artists.length.toLocaleString()} Artists · Guess #{spotGuesses.length}/10
+              </div>
             </div>
-            <form onSubmit={submitSpotle} className="flex gap-2">
-              <input
-                list="spotle-artists"
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                disabled={won}
-                placeholder="Type an artist name (e.g. Taylor Swift, The Weeknd, Coldplay)..."
-                className="flex-1 rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm text-white focus:outline-none"
-              />
-              <button type="submit" disabled={won} className="px-5 py-2.5 rounded-xl text-xs font-black cursor-pointer" style={{ backgroundColor: t.accent, color: t.accentText }}>
-                Guess
-              </button>
-            </form>
-            <datalist id="spotle-artists">
-              {SPOTLE_ARTISTS.map((a) => (
-                <option key={a.name} value={a.name} />
-              ))}
-            </datalist>
-            <div className="flex flex-col gap-2">
-              {spotGuesses.map((g) => (
-                <div key={g.name} className="rounded-xl border border-slate-700 bg-slate-900/80 p-3 grid grid-cols-3 sm:grid-cols-6 gap-2 text-xs text-center">
-                  <div className="font-black text-white">{g.name}</div>
-                  <div className={g.debut === target.debut ? 'text-emerald-300 font-bold' : Math.abs(g.debut - target.debut) <= 4 ? 'text-amber-300' : 'text-slate-400'}>
-                    {g.debut} {g.debut < target.debut ? '↑' : g.debut > target.debut ? '↓' : '✓'}
+            <button
+              type="button"
+              onClick={() => nextArtist(true)}
+              className="px-3.5 py-2 rounded-full bg-[#1DB954] hover:bg-[#1ed760] text-black text-xs font-black cursor-pointer"
+            >
+              Random Artist
+            </button>
+          </div>
+
+          <form onSubmit={submitSpotle} className="flex gap-2">
+            <input
+              list="spotle-artists-list"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              disabled={won || lost}
+              placeholder="Search artist (e.g. MF DOOM, Taylor Swift, Drake)..."
+              className="flex-1 rounded-full border border-neutral-700 bg-[#181818] px-4 py-2.5 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-[#1DB954]"
+            />
+            <button
+              type="submit"
+              disabled={won || lost}
+              className="px-6 py-2.5 rounded-full bg-[#1DB954] hover:bg-[#1ed760] text-black text-xs font-black cursor-pointer disabled:opacity-40"
+            >
+              Guess
+            </button>
+          </form>
+          <datalist id="spotle-artists-list">
+            {artists.map((a) => (
+              <option key={a.name} value={a.name} />
+            ))}
+          </datalist>
+
+          <div className="grid grid-cols-6 gap-1.5 text-[11px] font-extrabold text-neutral-400 text-center uppercase px-2">
+            <span>Artist</span>
+            <span>Debut</span>
+            <span>Act</span>
+            <span>Pop Rank</span>
+            <span>Genre</span>
+            <span>Country</span>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            {spotGuesses.map((g) => {
+              const cellStyle = (exact: boolean, close = false) =>
+                exact
+                  ? 'bg-[#1DB954] text-black border-[#1ed760]'
+                  : close
+                  ? 'bg-amber-400 text-black border-amber-300'
+                  : 'bg-[#282828] text-neutral-200 border-white/10';
+              return (
+                <div
+                  key={g.name}
+                  className="grid grid-cols-6 gap-1.5 text-xs font-bold text-center items-stretch"
+                >
+                  <div className="rounded-lg bg-[#181818] border border-white/10 p-2 flex flex-col items-center justify-center gap-1">
+                    {g.img ? (
+                      <img
+                        src={g.img}
+                        alt={g.name}
+                        referrerPolicy="no-referrer"
+                        className="w-8 h-8 rounded-full object-cover"
+                      />
+                    ) : null}
+                    <span className="truncate w-full text-[11px]">{g.name}</span>
                   </div>
-                  <div className={g.members === target.members ? 'text-emerald-300 font-bold' : 'text-slate-400'}>
-                    {g.members} mem
+                  <div
+                    className={`rounded-lg border p-2 flex items-center justify-center tabular-nums ${cellStyle(
+                      g.debut === target.debut,
+                      Math.abs(g.debut - target.debut) <= 4
+                    )}`}
+                  >
+                    {g.debut} {g.debut < target.debut ? '↑' : g.debut > target.debut ? '↓' : ''}
                   </div>
-                  <div className={g.gender === target.gender ? 'text-emerald-300 font-bold' : 'text-slate-400'}>
-                    {g.gender}
+                  <div
+                    className={`rounded-lg border p-2 flex items-center justify-center ${cellStyle(
+                      g.members === target.members
+                    )}`}
+                  >
+                    {g.members}
                   </div>
-                  <div className={g.genre === target.genre ? 'text-emerald-300 font-bold' : 'text-slate-400'}>
+                  <div
+                    className={`rounded-lg border p-2 flex items-center justify-center tabular-nums ${cellStyle(
+                      g.popRank === target.popRank,
+                      Math.abs(g.popRank - target.popRank) <= 50
+                    )}`}
+                  >
+                    #{g.popRank} {g.popRank < target.popRank ? '↓' : g.popRank > target.popRank ? '↑' : ''}
+                  </div>
+                  <div
+                    className={`rounded-lg border p-2 flex items-center justify-center ${cellStyle(
+                      g.genre === target.genre
+                    )}`}
+                  >
                     {g.genre}
                   </div>
-                  <div className={g.country === target.country ? 'text-emerald-300 font-bold' : 'text-slate-400'}>
+                  <div
+                    className={`rounded-lg border p-2 flex items-center justify-center ${cellStyle(
+                      g.country === target.country
+                    )}`}
+                  >
                     {g.country}
                   </div>
                 </div>
-              ))}
-            </div>
-            {won && <div className="text-sm font-black text-emerald-300">Spot On! Artist was {target.name}.</div>}
+              );
+            })}
           </div>
+
+          {(won || lost) && (
+            <div className="rounded-xl border border-[#1DB954]/50 bg-[#181818] p-4 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                {target.img && (
+                  <img
+                    src={target.img}
+                    alt={target.name}
+                    referrerPolicy="no-referrer"
+                    className="w-12 h-12 rounded-full object-cover"
+                  />
+                )}
+                <div className="text-sm">
+                  <span className="font-black text-[#1DB954]">
+                    {won ? 'Spot on!' : 'Answer:'}
+                  </span>{' '}
+                  <strong>{target.name}</strong> ({target.debut} · {target.genre})
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => nextArtist(false)}
+                className="px-4 py-2 rounded-full bg-[#1DB954] text-black text-xs font-black cursor-pointer"
+              >
+                Next Artist →
+              </button>
+            </div>
+          )}
         </div>
       </div>
     );
   }
 
-  // --- STATLE ---
+  /* --------------------------------------------------------------------------
+     4. STATLE (statle.gg) — SVG Hexagon Stat Radar
+     -------------------------------------------------------------------------- */
   if (gameId === 'statle') {
-    const target = POKEMON_POOL[seed % POKEMON_POOL.length];
-    const won = statGuesses.some((g) => g.name === target.name);
+    if (!pokeBank) {
+      return (
+        <div className="p-8 text-center text-slate-400 text-sm">
+          Loading all 1,025 Pokemon base stats...
+        </div>
+      );
+    }
+
+    const pool = pokeBank.pokemon;
+    const target = pool[idx % pool.length];
+    const won = statGuesses.some((g) => g.id === target.id);
+    const lost = !won && statGuesses.length >= 8;
 
     const submitStatle = (e: React.FormEvent) => {
       e.preventDefault();
-      if (won) return;
+      if (won || lost) return;
       const norm = normalizeGuessText(input);
-      const match = POKEMON_POOL.find((p) => normalizeGuessText(p.name) === norm || normalizeGuessText(p.name).includes(norm));
-      if (match && !statGuesses.some((g) => g.name === match.name)) {
+      const match =
+        pool.find((p) => normalizeGuessText(p.name) === norm) ||
+        pool.find((p) => normalizeGuessText(p.name).includes(norm));
+      if (match && !statGuesses.some((g) => g.id === match.id)) {
         setStatGuesses((prev) => [match, ...prev]);
+        setInput('');
       }
+    };
+
+    const nextMon = (random = false) => {
+      setIdx(random ? Math.floor(Math.random() * pool.length) : idx + 1);
+      setStatGuesses([]);
       setInput('');
     };
 
     return (
-      <div className="flex-1 min-h-0 overflow-y-auto p-4 md:p-6">
+      <div className="flex-1 min-h-0 overflow-y-auto bg-[#0F172A] text-white p-4 md:p-6">
         <div className="max-w-2xl mx-auto flex flex-col gap-4">
-          <div className="rounded-2xl border p-5 flex flex-col gap-4" style={{ backgroundColor: t.cardBg, borderColor: t.border }}>
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-extrabold uppercase tracking-widest text-pink-400">
-                Statle · Base Stat Radar Challenge
-              </span>
+          <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div>
+              <div className="text-xl font-black tracking-tight text-pink-400">
+                STATLE
+              </div>
+              <div className="text-xs text-slate-400 tabular-nums mt-0.5">
+                All {pool.length.toLocaleString()} Pokemon · BST {target.bst} · Gen {target.gen} ({target.region})
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => nextMon(true)}
+              className="px-3.5 py-2 rounded-lg bg-pink-600 hover:bg-pink-500 text-xs font-black cursor-pointer"
+            >
+              Random Pokemon
+            </button>
+          </div>
+
+          <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 flex flex-col items-center gap-3">
+            <StatRadarChart stats={target.stats} />
+            <div className="text-xs text-slate-300 text-center tabular-nums">
+              Types: {statGuesses.length >= 1 || won || lost ? target.types.join(' / ') : 'Unlocked after Guess 1'}
+              {' · '}
+              Stage: {statGuesses.length >= 2 || won || lost ? target.stage : 'Unlocked after Guess 2'}
+            </div>
+          </div>
+
+          <form onSubmit={submitStatle} className="flex gap-2">
+            <input
+              list="poke-all-names"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              disabled={won || lost}
+              placeholder="Guess Pokemon (all 1,025)..."
+              className="flex-1 rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-pink-400"
+            />
+            <button
+              type="submit"
+              disabled={won || lost}
+              className="px-5 py-2.5 rounded-lg bg-pink-600 hover:bg-pink-500 text-white text-xs font-black cursor-pointer disabled:opacity-40"
+            >
+              Guess
+            </button>
+          </form>
+          <datalist id="poke-all-names">
+            {pool.map((p) => (
+              <option key={p.id} value={p.name} />
+            ))}
+          </datalist>
+
+          {statGuesses.length > 0 && (
+            <div className="flex flex-col gap-1.5">
+              {statGuesses.map((g) => (
+                <div
+                  key={g.id}
+                  className={`rounded-lg border px-3.5 py-2 text-xs font-bold flex flex-wrap items-center justify-between gap-2 tabular-nums ${
+                    g.id === target.id
+                      ? 'bg-emerald-950/60 border-emerald-500/60 text-emerald-200'
+                      : 'bg-slate-900 border-slate-800 text-slate-300'
+                  }`}
+                >
+                  <span className="font-black text-white">{g.name}</span>
+                  <span>
+                    {g.region} {g.region === target.region ? '✓' : '·'} {g.types.join('/')}{' '}
+                    {g.types.some((t) => target.types.includes(t)) ? '✓' : ''}
+                    {' · '}BST {g.bst} {g.bst < target.bst ? '↑' : g.bst > target.bst ? '↓' : '✓'}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {(won || lost) && (
+            <div className="rounded-xl border border-emerald-500/40 bg-emerald-950/40 p-4 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <img
+                  src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${target.id}.png`}
+                  alt={target.name}
+                  referrerPolicy="no-referrer"
+                  className="w-14 h-14 object-contain"
+                />
+                <div className="text-sm">
+                  <strong className="text-white">#{target.id} {target.name}</strong>
+                  <div className="text-xs text-slate-300">
+                    {target.types.join(' / ')} · {target.region} · BST {target.bst}
+                  </div>
+                </div>
+              </div>
               <button
                 type="button"
-                onClick={() => {
-                  setSeed((s) => s + 1);
-                  setStatGuesses([]);
-                }}
-                className="px-3 py-1.5 rounded-xl border text-xs font-bold text-slate-200 hover:bg-white/10 cursor-pointer"
-                style={{ borderColor: t.border }}
+                onClick={() => nextMon(false)}
+                className="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-black cursor-pointer"
               >
-                New Pokemon
+                Next →
               </button>
             </div>
-
-            <StatRadarChart stats={target.stats} />
-
-            <div className="flex flex-wrap justify-center gap-2 text-xs">
-              <span className="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300">Region: {target.region}</span>
-              {statGuesses.length >= 1 && (
-                <span className="px-2.5 py-1 rounded-lg bg-pink-500/20 text-pink-200">
-                  Types: {target.types.join(' / ')}
-                </span>
-              )}
-              {statGuesses.length >= 2 && (
-                <span className="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-200">
-                  Ability: {target.ability}
-                </span>
-              )}
-            </div>
-
-            <form onSubmit={submitStatle} className="flex gap-2">
-              <input
-                list="poke-list"
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                disabled={won}
-                placeholder="Guess the Pokemon..."
-                className="flex-1 rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm text-white focus:outline-none"
-              />
-              <button type="submit" disabled={won} className="px-5 py-2.5 rounded-xl text-xs font-black cursor-pointer" style={{ backgroundColor: t.accent, color: t.accentText }}>
-                Guess
-              </button>
-            </form>
-            <datalist id="poke-list">
-              {POKEMON_POOL.map((p) => (
-                <option key={p.name} value={p.name} />
-              ))}
-            </datalist>
-            {won && <div className="text-sm font-black text-emerald-300 text-center">Captured! {target.name}</div>}
-          </div>
+          )}
         </div>
       </div>
     );
   }
 
-  // --- POKEDOKU ---
+  /* --------------------------------------------------------------------------
+     5. POKEDOKU (pokedoku.com) — Crimson Pokeball-Header 3x3 Matrix
+     -------------------------------------------------------------------------- */
   if (gameId === 'pokedoku') {
-    const rows = [
-      { label: 'Fire OR Dragon', test: (p: PokemonEntry) => p.types.includes('Fire') || p.types.includes('Dragon') },
-      { label: 'Water OR Psychic', test: (p: PokemonEntry) => p.types.includes('Water') || p.types.includes('Psychic') },
-      { label: 'Steel OR Ghost', test: (p: PokemonEntry) => p.types.includes('Steel') || p.types.includes('Ghost') }
-    ];
-    const cols = [
-      { label: 'Kanto Region', test: (p: PokemonEntry) => p.region === 'Kanto' },
-      { label: 'Starter Line', test: (p: PokemonEntry) => p.stage === 'Starter' },
-      { label: 'Hoenn / Sinnoh / Galar', test: (p: PokemonEntry) => ['Hoenn', 'Sinnoh', 'Galar'].includes(p.region) }
-    ];
+    if (!pokeBank) {
+      return (
+        <div className="p-8 text-center text-slate-400 text-sm">
+          Loading 1,200 PokeDoku grids across all 1,025 Pokemon...
+        </div>
+      );
+    }
+
+    const grid = pokeBank.grids[idx % pokeBank.grids.length];
+    const pool = pokeBank.pokemon;
+    const solvedCount = Object.keys(pokeBoard).length;
 
     const submitPokeCell = (e: React.FormEvent) => {
       e.preventDefault();
+      if (pokePP <= 0 || pokeBoard[pokeCell]) return;
       const norm = normalizeGuessText(input);
-      const match = POKEMON_POOL.find((p) => normalizeGuessText(p.name) === norm);
+      const match =
+        pool.find((p) => normalizeGuessText(p.name) === norm) ||
+        pool.find((p) => normalizeGuessText(p.name).startsWith(norm));
       if (!match) {
-        setPokeErr('Pick a Pokemon from the dropdown list.');
+        setPokeErr('Select a valid Pokemon name from the Pokédex list.');
         return;
       }
-      if (Object.values(pokeBoard).includes(match.name)) {
-        setPokeErr(`${match.name} is already placed!`);
+      if (Object.values(pokeBoard).some((p) => p.id === match.id)) {
+        setPokeErr(`${match.name} is already placed in this grid!`);
         return;
       }
       const r = Math.floor(pokeCell / 3);
       const c = pokeCell % 3;
-      if (!rows[r].test(match) || !cols[c].test(match)) {
-        setPokeErr(`${match.name} (${match.region}, ${match.types.join('/')}) doesn’t match both clues.`);
+      setPokePP((pp) => Math.max(0, pp - 1));
+      if (
+        !evalPokeCriterion(grid.rows[r].id, match) ||
+        !evalPokeCriterion(grid.cols[c].id, match)
+      ) {
+        setPokeErr(
+          `${match.name} (${match.types.join('/')}, ${match.region}, ${match.stage}) misses "${grid.rows[r].label}" + "${grid.cols[c].label}".`
+        );
         return;
       }
-      setPokeBoard((prev) => ({ ...prev, [pokeCell]: match.name }));
+      setPokeBoard((prev) => ({ ...prev, [pokeCell]: match }));
+      setInput('');
+      setPokeErr(null);
+      for (let k = 0; k < 9; k++) {
+        if (k !== pokeCell && !pokeBoard[k]) {
+          setPokeCell(k);
+          break;
+        }
+      }
+    };
+
+    const nextGrid = (random = false) => {
+      setIdx(random ? Math.floor(Math.random() * pokeBank.grids.length) : idx + 1);
+      setPokeBoard({});
+      setPokePP(9);
+      setPokeCell(0);
       setPokeErr(null);
       setInput('');
     };
 
     return (
-      <div className="flex-1 min-h-0 overflow-y-auto p-4 md:p-6">
-        <div className="max-w-3xl mx-auto flex flex-col gap-4">
-          <div className="rounded-2xl border p-5 flex flex-col gap-4" style={{ backgroundColor: t.cardBg, borderColor: t.border }}>
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-extrabold uppercase tracking-widest text-yellow-400">
-                PokeDoku · 3×3 Pokemon Matrix ({Object.keys(pokeBoard).length}/9)
-              </span>
-              <button
-                type="button"
-                onClick={() => {
-                  setPokeBoard({});
-                  setPokeErr(null);
-                }}
-                className="px-3 py-1.5 rounded-xl border text-xs font-bold text-slate-200 hover:bg-white/10 cursor-pointer"
-                style={{ borderColor: t.border }}
-              >
-                Reset Grid
-              </button>
+      <div className="flex-1 min-h-0 overflow-y-auto bg-[#F8FAFC] text-slate-900 p-4 md:p-6">
+        <div className="max-w-2xl mx-auto flex flex-col gap-4">
+          {/* Authentic Crimson Pokeball Banner */}
+          <div className="rounded-xl bg-[#DC2626] text-white px-5 py-3.5 flex items-center justify-between shadow-sm">
+            <div>
+              <div className="text-xl font-black tracking-tight">POKÉDOKU</div>
+              <div className="text-xs text-red-100 tabular-nums">
+                Puzzle #{(idx % pokeBank.grids.length) + 1} · {solvedCount}/9 Filled · PP Remaining: {pokePP}
+              </div>
             </div>
+            <button
+              type="button"
+              onClick={() => nextGrid(true)}
+              className="px-3.5 py-2 rounded-lg bg-white text-[#DC2626] text-xs font-black cursor-pointer"
+            >
+              New Grid
+            </button>
+          </div>
+
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-md p-4 sm:p-5 flex flex-col gap-4">
             <div className="grid grid-cols-4 gap-2">
-              <div />
-              {cols.map((c) => (
-                <div key={c.label} className="rounded-xl border border-slate-700 bg-slate-900 p-2 text-center text-xs font-black text-yellow-300">
+              <div className="flex items-center justify-center">
+                <div className="w-10 h-10 rounded-full border-4 border-slate-900 bg-gradient-to-b from-red-600 via-slate-900 to-white" />
+              </div>
+              {grid.cols.map((c) => (
+                <div
+                  key={c.id}
+                  className="text-center text-xs font-black text-slate-700 flex items-center justify-center p-1"
+                >
                   {c.label}
                 </div>
               ))}
-              {rows.map((r, ri) => (
-                <React.Fragment key={r.label}>
-                  <div className="rounded-xl border border-slate-700 bg-slate-900 p-2 text-center text-xs font-black text-sky-300 flex items-center justify-center">
+              {grid.rows.map((r, rIdx) => (
+                <React.Fragment key={r.id}>
+                  <div className="text-right text-xs font-black text-slate-700 flex items-center justify-end pr-2">
                     {r.label}
                   </div>
-                  {cols.map((_, ci) => {
-                    const idx = ri * 3 + ci;
-                    const val = pokeBoard[idx];
+                  {[0, 1, 2].map((cIdx) => {
+                    const cellId = rIdx * 3 + cIdx;
+                    const filled = pokeBoard[cellId];
+                    const selected = pokeCell === cellId;
                     return (
                       <button
-                        key={idx}
+                        key={cellId}
                         type="button"
-                        onClick={() => setPokeCell(idx)}
-                        className={`h-20 rounded-xl border text-xs font-black p-2 cursor-pointer ${
-                          val
-                            ? 'bg-emerald-500/20 border-emerald-500/60 text-emerald-200'
-                            : pokeCell === idx
-                            ? 'bg-yellow-500/15 border-yellow-400 text-white'
-                            : 'bg-slate-900/70 border-slate-700 text-slate-400'
+                        onClick={() => {
+                          setPokeCell(cellId);
+                          setPokeErr(null);
+                        }}
+                        className={`h-24 rounded-xl border-2 p-1.5 flex flex-col items-center justify-center transition-all cursor-pointer ${
+                          filled
+                            ? 'bg-emerald-50 border-emerald-500 text-emerald-900'
+                            : selected
+                            ? 'bg-red-50 border-[#DC2626] text-[#DC2626]'
+                            : 'bg-slate-50 border-slate-200 hover:border-slate-400 text-slate-400'
                         }`}
                       >
-                        {val || 'Select'}
+                        {filled ? (
+                          <>
+                            <img
+                              src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${filled.id}.png`}
+                              alt={filled.name}
+                              referrerPolicy="no-referrer"
+                              className="w-14 h-14 object-contain"
+                            />
+                            <span className="text-[11px] font-black leading-none truncate w-full text-center">
+                              {filled.name}
+                            </span>
+                          </>
+                        ) : (
+                          <div className="text-[11px] font-bold tabular-nums">
+                            {grid.counts[cellId]} valid
+                          </div>
+                        )}
                       </button>
                     );
                   })}
                 </React.Fragment>
               ))}
             </div>
+
+            {pokeErr && (
+              <div className="text-xs font-bold text-red-600 text-center">{pokeErr}</div>
+            )}
+
             <form onSubmit={submitPokeCell} className="flex gap-2">
               <input
-                list="poke-list"
+                list="pokedoku-dex"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Type a matching Pokemon..."
-                className="flex-1 rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm text-white focus:outline-none"
+                disabled={pokePP <= 0 || solvedCount === 9}
+                placeholder={`Enter Pokemon for cell #${pokeCell + 1}...`}
+                className="flex-1 rounded-xl border-2 border-slate-300 focus:border-[#DC2626] px-3.5 py-2.5 text-sm font-bold focus:outline-none"
               />
-              <button type="submit" className="px-5 py-2.5 rounded-xl text-xs font-black cursor-pointer" style={{ backgroundColor: t.accent, color: t.accentText }}>
+              <button
+                type="submit"
+                disabled={pokePP <= 0 || solvedCount === 9}
+                className="px-5 py-2.5 rounded-xl bg-[#DC2626] hover:bg-red-500 text-white text-xs font-black cursor-pointer disabled:opacity-40"
+              >
                 Place
               </button>
             </form>
-            {pokeErr && <div className="text-xs font-bold text-rose-400">{pokeErr}</div>}
-            <datalist id="poke-list">
-              {POKEMON_POOL.map((p) => (
-                <option key={p.name} value={p.name} />
+            <datalist id="pokedoku-dex">
+              {pool.map((p) => (
+                <option key={p.id} value={p.name} />
               ))}
             </datalist>
           </div>
@@ -818,76 +1482,249 @@ export const PopCultureEngine: React.FC<EngineProps> = ({ gameId, activeTheme })
     );
   }
 
-  // --- LOLDLE ---
-  const targetChamp = LOL_CHAMPS[seed % LOL_CHAMPS.length];
-  const wonLol = lolGuesses.some((g) => g.name === targetChamp.name);
-  const submitLol = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (wonLol) return;
-    const norm = normalizeGuessText(input);
-    const match = LOL_CHAMPS.find((c) => normalizeGuessText(c.name) === norm || normalizeGuessText(c.name).includes(norm));
-    if (match && !lolGuesses.some((g) => g.name === match.name)) {
-      setLolGuesses((prev) => [match, ...prev]);
+  /* --------------------------------------------------------------------------
+     6. LOLDLE (loldle.net) — Hextech #091428 Gold #C8AA6E 4-Mode Champion Suite
+     -------------------------------------------------------------------------- */
+  if (gameId === 'loldle') {
+    if (!lolBank) {
+      return (
+        <div className="p-8 text-center text-slate-400 text-sm">
+          Loading League of Legends DataDragon champions (1,200 rounds)...
+        </div>
+      );
     }
-    setInput('');
-  };
 
-  return (
-    <div className="flex-1 min-h-0 overflow-y-auto p-4 md:p-6">
-      <div className="max-w-4xl mx-auto flex flex-col gap-4">
-        <div className="rounded-2xl border p-5 flex flex-col gap-4" style={{ backgroundColor: t.cardBg, borderColor: t.border }}>
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-extrabold uppercase tracking-widest text-blue-400">
-              LoLdle · Champion Attribute Table
-            </span>
+    const round = lolBank.rounds[idx % lolBank.rounds.length];
+    const target =
+      lolBank.champions.find((c) => c.id === round.champId) || lolBank.champions[0];
+    const won = lolGuesses.some((g) => g.id === target.id);
+    const spell =
+      target.spells.find((s) => s.key === round.spellKey) || target.spells[0];
+
+    const submitLoL = (e: React.FormEvent) => {
+      e.preventDefault();
+      if (won) return;
+      const norm = normalizeGuessText(input);
+      if (!norm) return;
+      const match =
+        lolBank.champions.find((c) => normalizeGuessText(c.name) === norm) ||
+        lolBank.champions.find((c) => normalizeGuessText(c.name).includes(norm));
+      if (match && !lolGuesses.some((g) => g.id === match.id)) {
+        setLolGuesses((prev) => [match, ...prev]);
+        setInput('');
+      }
+    };
+
+    const nextLol = (random = false) => {
+      setIdx(random ? Math.floor(Math.random() * lolBank.rounds.length) : idx + 1);
+      setLolGuesses([]);
+      setInput('');
+    };
+
+    const hexCell = (exact: boolean, partial = false) =>
+      exact
+        ? 'bg-emerald-600 border-emerald-400 text-white'
+        : partial
+        ? 'bg-amber-600 border-amber-400 text-white'
+        : 'bg-rose-900/70 border-rose-500/40 text-slate-100';
+
+    return (
+      <div className="flex-1 min-h-0 overflow-y-auto bg-[#091428] text-[#F0E6D2] p-4 md:p-6">
+        <div className="max-w-4xl mx-auto flex flex-col gap-4">
+          {/* Ornate Hextech Header */}
+          <div className="rounded-xl border border-[#C8AA6E]/50 bg-[#0A1428] px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-2">
+                <Swords className="w-5 h-5 text-[#C8AA6E]" />
+                <span className="text-xl font-black tracking-wide text-[#C8AA6E]">
+                  LOLDLE
+                </span>
+              </div>
+              <div className="text-xs text-[#A09B8C] tabular-nums mt-0.5">
+                {lolBank.champions.length} Champions · Round #{(idx % lolBank.rounds.length) + 1} of {lolBank.rounds.length.toLocaleString()}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1 p-1 rounded-lg bg-black/40 border border-[#C8AA6E]/30">
+              {(['Classic', 'Quote / Lore', 'Ability', 'Splash'] as const).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => setLolMode(m)}
+                  className={`px-3 py-1.5 rounded text-xs font-bold whitespace-nowrap cursor-pointer ${
+                    lolMode === m
+                      ? 'bg-[#C8AA6E] text-[#091428]'
+                      : 'text-[#C8AA6E]/80 hover:text-white'
+                  }`}
+                >
+                  {m}
+                </button>
+              ))}
+            </div>
+
             <button
               type="button"
-              onClick={() => {
-                setSeed((s) => s + 1);
-                setLolGuesses([]);
-              }}
-              className="px-3 py-1.5 rounded-xl border text-xs font-bold text-slate-200 hover:bg-white/10 cursor-pointer"
-              style={{ borderColor: t.border }}
+              onClick={() => nextLol(true)}
+              className="px-3.5 py-2 rounded-lg border border-[#C8AA6E]/50 text-[#C8AA6E] hover:bg-[#C8AA6E]/10 text-xs font-bold cursor-pointer"
             >
-              New Champion
+              Random Champ
             </button>
           </div>
-          <form onSubmit={submitLol} className="flex gap-2">
+
+          {/* Active Clue Box for Non-Classic Modes */}
+          {lolMode === 'Quote / Lore' && (
+            <div className="rounded-xl border border-[#C8AA6E]/40 bg-[#0E1E3A] p-5 text-center">
+              <div className="text-xs font-extrabold uppercase tracking-wider text-[#C8AA6E] mb-2">
+                Title: &ldquo;{target.title}&rdquo;
+              </div>
+              <p className="text-sm leading-relaxed text-[#F0E6D2]">{target.blurb}</p>
+            </div>
+          )}
+
+          {lolMode === 'Ability' && spell && (
+            <div className="rounded-xl border border-[#C8AA6E]/40 bg-[#0E1E3A] p-5 flex flex-col items-center gap-3 text-center">
+              <img
+                src={spell.icon}
+                alt="Mystery ability"
+                referrerPolicy="no-referrer"
+                className="w-20 h-20 rounded-xl border-2 border-[#C8AA6E]"
+                style={{
+                  filter: won ? 'none' : 'grayscale(65%)'
+                }}
+              />
+              <div className="text-sm font-black text-[#C8AA6E]">
+                Key {spell.key} · Passive: {target.passive}
+              </div>
+              {lolGuesses.length >= 2 && (
+                <p className="text-xs text-slate-300 max-w-lg">{spell.desc}</p>
+              )}
+            </div>
+          )}
+
+          {lolMode === 'Splash' && (
+            <div className="rounded-xl border border-[#C8AA6E]/40 bg-black overflow-hidden">
+              <SafeArtwork
+                src={target.splash}
+                alt={won ? target.name : 'Mystery Splash'}
+                fallbackLabel={target.title}
+                className="w-full h-56 sm:h-64"
+                imgStyle={{
+                  transform: won ? 'scale(1)' : `scale(${Math.max(1.2, 2.8 - lolGuesses.length * 0.25)})`,
+                  filter: won ? 'none' : `blur(${Math.max(0, 6 - lolGuesses.length * 1.2)}px)`
+                }}
+              />
+            </div>
+          )}
+
+          <form onSubmit={submitLoL} className="flex gap-2">
             <input
-              list="lol-champs"
+              list="loldle-champs-list"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              disabled={wonLol}
-              placeholder="Guess Champion (e.g. Ahri, Yasuo, Jinx, Zed)..."
-              className="flex-1 rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm text-white focus:outline-none"
+              disabled={won}
+              placeholder="Type League champion name..."
+              className="flex-1 rounded-lg border border-[#C8AA6E]/50 bg-[#0E1E3A] px-4 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-[#C8AA6E]"
             />
-            <button type="submit" disabled={wonLol} className="px-5 py-2.5 rounded-xl text-xs font-black cursor-pointer" style={{ backgroundColor: t.accent, color: t.accentText }}>
-              Guess
+            <button
+              type="submit"
+              disabled={won}
+              className="px-6 py-2.5 rounded-lg bg-[#C8AA6E] hover:bg-[#d9be83] text-[#091428] text-xs font-black cursor-pointer disabled:opacity-40"
+            >
+              Lock In
             </button>
           </form>
-          <datalist id="lol-champs">
-            {LOL_CHAMPS.map((c) => (
-              <option key={c.name} value={c.name} />
+          <datalist id="loldle-champs-list">
+            {lolBank.champions.map((c) => (
+              <option key={c.id} value={c.name} />
             ))}
           </datalist>
-          <div className="flex flex-col gap-2">
+
+          <div className="grid grid-cols-8 gap-1.5 text-[11px] font-extrabold text-[#C8AA6E] text-center uppercase px-1">
+            <span>Champ</span>
+            <span>Gender</span>
+            <span>Role</span>
+            <span>Species</span>
+            <span>Resource</span>
+            <span>Range</span>
+            <span>Region</span>
+            <span>Year</span>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
             {lolGuesses.map((g) => (
-              <div key={g.name} className="rounded-xl border border-slate-700 bg-slate-900/80 p-3 grid grid-cols-4 sm:grid-cols-7 gap-2 text-xs text-center">
-                <div className="font-black text-white">{g.name}</div>
-                <div className={g.gender === targetChamp.gender ? 'text-emerald-300 font-bold' : 'text-slate-400'}>{g.gender}</div>
-                <div className={g.role === targetChamp.role ? 'text-emerald-300 font-bold' : 'text-slate-400'}>{g.role}</div>
-                <div className={g.species === targetChamp.species ? 'text-emerald-300 font-bold' : 'text-slate-400'}>{g.species}</div>
-                <div className={g.resource === targetChamp.resource ? 'text-emerald-300 font-bold' : 'text-slate-400'}>{g.resource}</div>
-                <div className={g.range === targetChamp.range ? 'text-emerald-300 font-bold' : 'text-slate-400'}>{g.range}</div>
-                <div className={g.region === targetChamp.region ? 'text-emerald-300 font-bold' : 'text-slate-400'}>
-                  {g.region} ({g.year}{g.year < targetChamp.year ? '↑' : g.year > targetChamp.year ? '↓' : '✓'})
+              <div
+                key={g.id}
+                className="grid grid-cols-8 gap-1.5 text-[11px] font-bold text-center"
+              >
+                <div className="rounded-lg border border-[#C8AA6E]/30 bg-[#0E1E3A] p-1.5 flex flex-col items-center justify-center gap-1">
+                  <img
+                    src={g.icon}
+                    alt={g.name}
+                    referrerPolicy="no-referrer"
+                    className="w-8 h-8 rounded"
+                  />
+                  <span className="truncate w-full">{g.name}</span>
+                </div>
+                <div className={`rounded-lg border p-2 flex items-center justify-center ${hexCell(g.gender === target.gender)}`}>
+                  {g.gender}
+                </div>
+                <div
+                  className={`rounded-lg border p-2 flex items-center justify-center ${hexCell(
+                    g.role === target.role,
+                    g.roles.some((r) => target.roles.includes(r))
+                  )}`}
+                >
+                  {g.role}
+                </div>
+                <div className={`rounded-lg border p-2 flex items-center justify-center ${hexCell(g.species === target.species)}`}>
+                  {g.species}
+                </div>
+                <div className={`rounded-lg border p-2 flex items-center justify-center ${hexCell(g.resource === target.resource)}`}>
+                  {g.resource}
+                </div>
+                <div className={`rounded-lg border p-2 flex items-center justify-center ${hexCell(g.range === target.range)}`}>
+                  {g.range}
+                </div>
+                <div className={`rounded-lg border p-2 flex items-center justify-center ${hexCell(g.region === target.region)}`}>
+                  {g.region}
+                </div>
+                <div className={`rounded-lg border p-2 flex items-center justify-center tabular-nums ${hexCell(g.year === target.year)}`}>
+                  {g.year} {g.year < target.year ? '↑' : g.year > target.year ? '↓' : ''}
                 </div>
               </div>
             ))}
           </div>
-          {wonLol && <div className="text-sm font-black text-emerald-300">Victory! Champion was {targetChamp.name}.</div>}
+
+          {won && (
+            <div className="rounded-xl border border-emerald-500/50 bg-emerald-950/50 p-4 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <img
+                  src={target.icon}
+                  alt={target.name}
+                  referrerPolicy="no-referrer"
+                  className="w-12 h-12 rounded-lg border border-[#C8AA6E]"
+                />
+                <div className="text-sm">
+                  <strong className="text-white">{target.name}</strong>, {target.title} ({target.region})
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => nextLol(false)}
+                className="px-4 py-2 rounded-lg bg-[#C8AA6E] text-[#091428] text-xs font-black cursor-pointer"
+              >
+                Next Champion →
+              </button>
+            </div>
+          )}
         </div>
       </div>
+    );
+  }
+
+  return (
+    <div className="p-8 text-center text-slate-400 text-sm">
+      Select any pop-culture game from the catalog to play.
     </div>
   );
 };

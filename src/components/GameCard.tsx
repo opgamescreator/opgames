@@ -55,11 +55,13 @@ export const GameCard: React.FC<GameCardProps> = ({
       onClick={() => onPlay(game)}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      className="group relative flex flex-col rounded-xl overflow-hidden transition-all duration-200 hover:-translate-y-0.5 cursor-pointer select-none border"
+      className="group relative flex flex-col rounded-xl overflow-hidden cursor-pointer select-none border ui-card-lift"
       style={{
         backgroundColor: activeTheme.bgCard,
         borderColor: isHovered ? activeTheme.borderActive : activeTheme.border,
-        boxShadow: isHovered ? `0 8px 24px rgba(0, 0, 0, 0.4)` : undefined
+        boxShadow: isHovered
+          ? `0 14px 30px rgba(0, 0, 0, 0.45), 0 0 24px ${activeTheme.accentGlow || 'rgba(167,139,250,0.18)'}`
+          : '0 4px 14px rgba(0, 0, 0, 0.22)'
       }}
     >
       {/* Thumbnail Container */}

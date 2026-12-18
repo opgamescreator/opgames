@@ -265,10 +265,21 @@ export const ChatBoxWidget: React.FC<ChatBoxWidgetProps> = ({
     setChatOpenState(isOpen, activePartner?.userId || null, activeGroupId || null);
   }, [isOpen, activePartner?.userId, activeGroupId, setChatOpenState]);
 
-  // Refresh directory profiles once when ChatBoxWidget opens across Friends, Groups & Add People
+  // Refresh directory profiles when ChatBoxWidget opens or tab regains focus
   useEffect(() => {
     if (!isOpen || !isFirebaseConnected) return;
-    void refreshDirectoryProfiles(false);
+    void refreshDirectoryProfiles(true);
+    const onWake = () => {
+      if (document.visibilityState === 'visible') {
+        void refreshDirectoryProfiles(false);
+      }
+    };
+    window.addEventListener('online', onWake);
+    document.addEventListener('visibilitychange', onWake);
+    return () => {
+      window.removeEventListener('online', onWake);
+      document.removeEventListener('visibilitychange', onWake);
+    };
   }, [isOpen, isFirebaseConnected, refreshDirectoryProfiles]);
 
   // Report live online peer count up to parent / header badge

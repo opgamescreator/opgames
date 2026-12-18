@@ -42,6 +42,7 @@ const UserAccountModal = lazy(() => import('./components/UserAccountModal').then
 const WelcomeAnimation = lazy(() => import('./components/WelcomeAnimation').then(m => ({ default: m.WelcomeAnimation })));
 const AppsView = lazy(() => import('./components/AppsView').then(m => ({ default: m.AppsView })));
 const MusicView = lazy(() => import('./components/MusicView').then(m => ({ default: m.MusicView })));
+const MoviesView = lazy(() => import('./components/MoviesView').then(m => ({ default: m.MoviesView })));
 const ChessView = lazy(() => import('./components/ChessView').then(m => ({ default: m.ChessView })));
 const MultiplayerArcadeView = lazy(() => import('./components/MultiplayerArcadeView').then(m => ({ default: m.MultiplayerArcadeView })));
 const LeaderboardView = lazy(() => import('./components/LeaderboardView').then(m => ({ default: m.LeaderboardView })));
@@ -162,7 +163,7 @@ const APP_CATEGORIES = [
   'Casual'
 ];
 
-type SpaceType = 'home' | 'games' | 'krillion' | 'webgames' | 'cloud' | 'proxy' | 'apps' | 'music' | 'chess' | 'rooms' | 'leaderboard' | 'tools' | 'saved';
+type SpaceType = 'home' | 'games' | 'krillion' | 'webgames' | 'cloud' | 'proxy' | 'apps' | 'music' | 'movies' | 'chess' | 'rooms' | 'leaderboard' | 'tools' | 'saved';
 
 export default function App() {
   const {
@@ -175,7 +176,7 @@ export default function App() {
     recordPlay
   } = useGamesStore();
 
-  const { siteSettings } = useSiteSettingsStore();
+  const { siteSettings, updateSiteSettings } = useSiteSettingsStore();
   const { 
     themeId, 
     activeTheme, 
@@ -260,7 +261,8 @@ export default function App() {
     { id: 'tab_chess', title: 'Chess', spaceType: 'chess', icon: '♟️' },
     { id: 'tab_rooms', title: 'Minigames', spaceType: 'rooms', icon: '🕹️' },
     { id: 'tab_apps', title: 'Apps', spaceType: 'apps', icon: '📱' },
-    { id: 'tab_music', title: 'Music', spaceType: 'music', icon: '🎵' }
+    { id: 'tab_music', title: 'Music', spaceType: 'music', icon: '🎵' },
+    { id: 'tab_movies', title: 'Movies', spaceType: 'movies', icon: '🎬' }
   ]);
   const [activeTabId, setActiveTabId] = useState<string>(() => {
     try {
@@ -436,6 +438,7 @@ export default function App() {
         proxy: '🌐',
         apps: '📱',
         music: '🎵',
+        movies: '🎬',
         chess: '♟️',
         rooms: '🕹️',
         leaderboard: '🏆',
@@ -451,6 +454,7 @@ export default function App() {
         proxy: 'Web Proxy',
         apps: 'Apps',
         music: 'Music',
+        movies: 'Movies',
         chess: 'Chess',
         rooms: 'Minigames',
         leaderboard: 'Leaderboard',
@@ -785,6 +789,14 @@ export default function App() {
       return (
         <Suspense fallback={<div className="flex-1 flex items-center justify-center p-8 text-xs text-slate-400">Loading Music Studio...</div>}>
           <MusicView activeTheme={activeTheme} />
+        </Suspense>
+      );
+    }
+
+    if (space === 'movies') {
+      return (
+        <Suspense fallback={<div className="flex-1 flex items-center justify-center p-8 text-xs text-slate-400">Loading Cinema Theater...</div>}>
+          <MoviesView activeTheme={activeTheme} />
         </Suspense>
       );
     }
@@ -1126,15 +1138,19 @@ export default function App() {
         onOpenChat={() => setIsChatOpen(true)}
       >
         <div 
-          className="h-[100dvh] w-screen text-slate-100 flex overflow-hidden font-sans select-none"
+          className={`h-[100dvh] w-screen text-slate-100 flex overflow-hidden font-sans select-none relative ${
+            siteSettings.animationsEnabled === false ? 'ui-no-motion' : ''
+          }`}
           style={{ backgroundColor: activeTheme.bgPrimary }}
         >
-      {/* Background Starfield */}
+      {/* Background Cosmic Sky */}
       <StarfieldBackground
         speedMultiplier={siteSettings.starSpeed}
         densityMultiplier={siteSettings.starDensity}
         shootingStarsEnabled={siteSettings.shootingStarsEnabled}
         starColors={activeTheme.starColors}
+        backgroundStyle={siteSettings.backgroundStyle || 'galaxy'}
+        animationsEnabled={siteSettings.animationsEnabled !== false}
       />
 
       {/* Welcome Animation on First Unlock */}
@@ -1182,6 +1198,7 @@ export default function App() {
                 { id: 'leaderboard', label: 'Leaderboard' },
                 { id: 'apps', label: 'Apps' },
                 { id: 'music', label: 'Music' },
+                { id: 'movies', label: 'Movies' },
                 { id: 'tools', label: 'Cloaker' },
                 { id: 'saved', label: 'Cloud Saves' }
               ] as const
@@ -1232,10 +1249,9 @@ export default function App() {
         totalGames={games.length}
       />
 
-      {/* Main Browser Viewport */}
+      {/* Main Browser Viewport (translucent so cosmic galaxy/star backgrounds shine through clearly) */}
       <div 
-        className="flex-1 min-w-0 min-h-0 flex flex-col h-full overflow-hidden backdrop-blur-md"
-        style={{ backgroundColor: activeTheme.bgPrimary }}
+        className="flex-1 min-w-0 min-h-0 flex flex-col h-full overflow-hidden relative z-10 bg-transparent"
       >
         {/* Top Omnibar Header */}
         <Header
@@ -1277,12 +1293,13 @@ export default function App() {
         >
           {/* Primary Active Tab View */}
           <div
+            key={activeSpace}
             className={
               splitTabId
-                ? 'w-1/2 h-full min-h-0 overflow-y-auto flex flex-col border-r'
+                ? 'w-1/2 h-full min-h-0 overflow-y-auto flex flex-col border-r animate-ui-enter'
                 : activeSpace === 'krillion' || activeSpace === 'webgames'
-                ? 'w-full h-full min-h-0 flex flex-col overflow-hidden'
-                : 'w-full min-h-full flex flex-col'
+                ? 'w-full h-full min-h-0 flex flex-col overflow-hidden animate-ui-enter'
+                : 'w-full min-h-full flex flex-col animate-ui-enter'
             }
             style={{ borderColor: activeTheme.border, WebkitOverflowScrolling: 'touch' }}
           >
@@ -1331,7 +1348,7 @@ export default function App() {
         </Suspense>
       )}
 
-      {/* Theme Studio Modal */}
+      {/* Theme & Sky Studio Modal */}
       {isThemeModalOpen && (
         <Suspense fallback={null}>
           <ThemeModal
@@ -1342,6 +1359,8 @@ export default function App() {
             customTheme={customTheme}
             onUpdateCustomTheme={updateCustomTheme}
             onResetCustomTheme={resetCustomTheme}
+            siteSettings={siteSettings}
+            onUpdateSiteSettings={updateSiteSettings}
           />
         </Suspense>
       )}

@@ -1,4 +1,5 @@
-import { auth, waitForAuthReady } from './firebase';
+import { onIdTokenChanged } from 'firebase/auth';
+import { auth, getFreshIdToken } from './firebase';
 import type {
   ChatMessage,
   ChatProfile,
@@ -125,21 +126,7 @@ export async function checkSameOriginServerSupported(force = false): Promise<boo
 }
 
 export async function getCurrentFirebaseIdToken(forceRefresh = false): Promise<string | null> {
-  await waitForAuthReady();
-  const user = auth.currentUser;
-  if (!user) return null;
-  try {
-    return await user.getIdToken(forceRefresh);
-  } catch {
-    if (!forceRefresh) {
-      try {
-        return await user.getIdToken(true);
-      } catch {
-        return null;
-      }
-    }
-    return null;
-  }
+  return getFreshIdToken(forceRefresh);
 }
 
 export class ServerAuthError extends Error {
@@ -733,6 +720,7 @@ export function subscribeServerInvitesWs(params: {
   avatarId: string;
   discoverable: boolean;
   onSync: (snapshot: ServerInviteSnapshot) => void;
+  onReconnect?: () => void;
 }): () => void {
   if (!canUseSameOriginServer() || !params.uid) {
     return () => {};
@@ -741,54 +729,89 @@ export function subscribeServerInvitesWs(params: {
   let disposed = false;
   let ws: WebSocket | null = null;
   let pingTimer: ReturnType<typeof setInterval> | null = null;
+  let reauthTimer: ReturnType<typeof setInterval> | null = null;
   let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
-  let reconnectDelayMs = 2500;
-  let handshakeFailures = 0;
+  let authRetryTimer: ReturnType<typeof setTimeout> | null = null;
+  let reconnectDelayMs = 2000;
+  let authErrorAttempts = 0;
+  let hasConnectedOnce = false;
 
   const clearTimers = () => {
     if (pingTimer) {
       clearInterval(pingTimer);
       pingTimer = null;
     }
+    if (reauthTimer) {
+      clearInterval(reauthTimer);
+      reauthTimer = null;
+    }
     if (reconnectTimer) {
       clearTimeout(reconnectTimer);
       reconnectTimer = null;
     }
+    if (authRetryTimer) {
+      clearTimeout(authRetryTimer);
+      authRetryTimer = null;
+    }
+  };
+
+  const sendAuthOnSocket = async (sock: WebSocket | null, forceRefresh: boolean) => {
+    if (disposed || !sock || sock.readyState !== WebSocket.OPEN) return;
+    const token = await getCurrentFirebaseIdToken(forceRefresh);
+    if (!token || disposed || sock.readyState !== WebSocket.OPEN) return;
+    try {
+      sock.send(
+        JSON.stringify({
+          type: 'auth',
+          token,
+          displayName: params.displayName,
+          avatarId: params.avatarId,
+          discoverable: params.discoverable
+        })
+      );
+    } catch {}
+  };
+
+  const scheduleReconnect = (delayOverride?: number) => {
+    if (disposed) return;
+    if (reconnectTimer) clearTimeout(reconnectTimer);
+    const delay = typeof delayOverride === 'number' ? delayOverride : reconnectDelayMs;
+    reconnectDelayMs = Math.min(20_000, Math.round(reconnectDelayMs * 1.5));
+    reconnectTimer = setTimeout(() => {
+      reconnectTimer = null;
+      connect();
+    }, delay);
   };
 
   const connect = () => {
     if (disposed) return;
     if (typeof WebSocket === 'undefined') return;
+    if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) {
+      return;
+    }
 
     const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const url = `${proto}//${window.location.host}/ws/invites`;
-    let openedOnce = false;
-    let retriedAuth = false;
 
     try {
       const sock = new WebSocket(url);
       ws = sock;
 
-      const sendAuth = async (forceRefresh: boolean) => {
-        if (disposed || sock.readyState !== WebSocket.OPEN) return;
-        const token = await getCurrentFirebaseIdToken(forceRefresh);
-        if (!token || disposed || sock.readyState !== WebSocket.OPEN) return;
-        sock.send(
-          JSON.stringify({
-            type: 'auth',
-            token,
-            displayName: params.displayName,
-            avatarId: params.avatarId,
-            discoverable: params.discoverable
-          })
-        );
-      };
-
       sock.onopen = () => {
-        openedOnce = true;
-        handshakeFailures = 0;
-        reconnectDelayMs = 2500;
-        void sendAuth(false);
+        if (disposed) {
+          try { sock.close(); } catch {}
+          return;
+        }
+        const wasReconnect = hasConnectedOnce;
+        hasConnectedOnce = true;
+        reconnectDelayMs = 2000;
+        authErrorAttempts = 0;
+
+        void sendAuthOnSocket(sock, false);
+        if (wasReconnect) {
+          params.onReconnect?.();
+        }
+
         pingTimer = setInterval(() => {
           if (sock.readyState === WebSocket.OPEN) {
             try {
@@ -796,6 +819,13 @@ export function subscribeServerInvitesWs(params: {
             } catch {}
           }
         }, 25_000);
+
+        // Proactively rotate Firebase ID token before the 60-minute expiration window
+        reauthTimer = setInterval(() => {
+          if (!disposed && sock.readyState === WebSocket.OPEN) {
+            void sendAuthOnSocket(sock, true);
+          }
+        }, 40 * 60_000);
       };
 
       sock.onmessage = (ev) => {
@@ -803,6 +833,7 @@ export function subscribeServerInvitesWs(params: {
         try {
           const msg = JSON.parse(String(ev.data || '')) as {
             type?: string;
+            needsReauth?: boolean;
             players?: ServerOnlinePlayerDto[];
             invites?: ServerGameInviteDto[];
             groups?: GroupChat[];
@@ -811,7 +842,12 @@ export function subscribeServerInvitesWs(params: {
             threadId?: string;
             message?: unknown;
           };
-          if (msg.type === 'invites:sync') {
+          if (msg.type === 'pong') {
+            if (msg.needsReauth) {
+              void sendAuthOnSocket(sock, true);
+            }
+          } else if (msg.type === 'invites:sync') {
+            authErrorAttempts = 0;
             params.onSync({
               players: Array.isArray(msg.players)
                 ? msg.players.map(mapServerPlayerToChatProfile)
@@ -840,9 +876,16 @@ export function subscribeServerInvitesWs(params: {
                 } catch {}
               }
             }
-          } else if (msg.type === 'auth:error' && !retriedAuth) {
-            retriedAuth = true;
-            void sendAuth(true);
+          } else if (msg.type === 'auth:error') {
+            authErrorAttempts += 1;
+            const retryDelay = Math.min(30_000, 1500 * Math.pow(1.7, Math.min(authErrorAttempts, 6)));
+            if (authRetryTimer) clearTimeout(authRetryTimer);
+            authRetryTimer = setTimeout(() => {
+              authRetryTimer = null;
+              if (!disposed && sock.readyState === WebSocket.OPEN) {
+                void sendAuthOnSocket(sock, true);
+              }
+            }, retryDelay);
           }
         } catch {}
       };
@@ -851,19 +894,7 @@ export function subscribeServerInvitesWs(params: {
         clearTimers();
         if (ws === sock) ws = null;
         if (disposed) return;
-
-        if (!openedOnce) {
-          handshakeFailures += 1;
-          if (handshakeFailures >= 3) {
-            return;
-          }
-        }
-
-        const delay = reconnectDelayMs;
-        reconnectDelayMs = Math.min(15_000, Math.round(reconnectDelayMs * 1.6));
-        reconnectTimer = setTimeout(() => {
-          connect();
-        }, delay);
+        scheduleReconnect();
       };
 
       sock.onerror = () => {
@@ -872,12 +903,37 @@ export function subscribeServerInvitesWs(params: {
         } catch {}
       };
     } catch {
-      handshakeFailures += 1;
-      if (handshakeFailures < 3 && !disposed) {
-        reconnectTimer = setTimeout(connect, reconnectDelayMs);
-      }
+      scheduleReconnect();
     }
   };
+
+  // Push refreshed Firebase ID tokens to the live socket immediately on hourly rotation
+  const unsubIdToken = onIdTokenChanged(auth, (fbUser) => {
+    if (disposed || !fbUser || fbUser.uid !== params.uid) return;
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      void sendAuthOnSocket(ws, false);
+    } else if (!ws || ws.readyState === WebSocket.CLOSED) {
+      void checkSameOriginServerSupported(true).then((supported) => {
+        if (!disposed && supported) connect();
+      });
+    }
+  });
+
+  const handleWake = () => {
+    if (disposed) return;
+    if (document.visibilityState === 'hidden') return;
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      void sendAuthOnSocket(ws, false);
+    } else {
+      reconnectDelayMs = 2000;
+      void checkSameOriginServerSupported(true).then((supported) => {
+        if (!disposed && supported) connect();
+      });
+    }
+  };
+
+  document.addEventListener('visibilitychange', handleWake);
+  window.addEventListener('online', handleWake);
 
   void checkSameOriginServerSupported(false).then((supported) => {
     if (!disposed && supported) {
@@ -888,6 +944,9 @@ export function subscribeServerInvitesWs(params: {
   return () => {
     disposed = true;
     clearTimers();
+    unsubIdToken();
+    document.removeEventListener('visibilitychange', handleWake);
+    window.removeEventListener('online', handleWake);
     if (ws) {
       try {
         ws.close();

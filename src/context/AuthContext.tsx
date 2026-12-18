@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
-import { User, onAuthStateChanged, signInAnonymously, signOut } from 'firebase/auth';
+import { User, onAuthStateChanged, onIdTokenChanged, signInAnonymously, signOut } from 'firebase/auth';
 import {
   auth,
   ensureAuthPersistence,
@@ -303,11 +303,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
     };
 
+    const unsubToken = onIdTokenChanged(auth, (u) => {
+      if (!active || !u) return;
+      setUser(u);
+      void backupFirebaseAuthSession();
+    });
+
     void bootstrapAuth();
 
     return () => {
       active = false;
       unsubscribe();
+      unsubToken();
     };
   }, []);
 
@@ -370,7 +377,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (document.visibilityState === 'visible') {
           void pushPresence(false);
         }
-      }, 25 * 60_000);
+      }, 9 * 60_000);
     };
     void setupPresenceTimer();
 

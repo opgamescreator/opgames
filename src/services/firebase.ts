@@ -98,6 +98,49 @@ export async function ensureAuthPersistence(): Promise<void> {
   }
 }
 
+export function decodeJwtExpiryMs(token: string | null | undefined): number {
+  if (!token || typeof token !== 'string') return 0;
+  try {
+    const parts = token.split('.');
+    if (parts.length < 2) return 0;
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+    const decoded = JSON.parse(atob(padded)) as { exp?: unknown };
+    return typeof decoded.exp === 'number' && Number.isFinite(decoded.exp)
+      ? decoded.exp * 1000
+      : 0;
+  } catch {
+    return 0;
+  }
+}
+
+const TOKEN_REFRESH_BUFFER_MS = 5 * 60 * 1000;
+
+export async function getFreshIdToken(forceRefresh = false): Promise<string | null> {
+  await waitForAuthReady();
+  const user = auth.currentUser;
+  if (!user) return null;
+  try {
+    const token = await user.getIdToken(forceRefresh);
+    if (!forceRefresh && token) {
+      const expMs = decodeJwtExpiryMs(token);
+      if (expMs > 0 && expMs - Date.now() < TOKEN_REFRESH_BUFFER_MS) {
+        return await user.getIdToken(true);
+      }
+    }
+    return token;
+  } catch {
+    if (!forceRefresh) {
+      try {
+        return await user.getIdToken(true);
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  }
+}
+
 export async function backupFirebaseAuthSession(): Promise<void> {
   if (typeof window === 'undefined' || !window.localStorage || !window.indexedDB) return;
   try {

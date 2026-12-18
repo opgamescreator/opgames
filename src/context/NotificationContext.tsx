@@ -44,7 +44,7 @@ import type { PieceColor } from '../utils/chessEngine';
 import type { ArcadeGameType, ArcadePlayer } from '../utils/arcadeEngines';
 import { getArcadeGameMeta } from '../utils/arcadeEngines';
 
-export type AppSpaceType = 'home' | 'games' | 'krillion' | 'webgames' | 'cloud' | 'proxy' | 'apps' | 'music' | 'chess' | 'rooms' | 'leaderboard' | 'tools' | 'saved';
+export type AppSpaceType = 'home' | 'games' | 'krillion' | 'webgames' | 'cloud' | 'proxy' | 'apps' | 'music' | 'movies' | 'chess' | 'rooms' | 'leaderboard' | 'tools' | 'saved';
 
 export interface ChatPeerTarget {
   userId: string;
@@ -175,17 +175,30 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
     canUseSameOriginServer() ? null : false
   );
 
+  const [subRetryNonce, setSubRetryNonce] = useState(0);
+
   useEffect(() => {
     if (!canUseSameOriginServer()) {
       setServerSupported(false);
       return;
     }
     let cancelled = false;
-    void checkSameOriginServerSupported(false).then((ok) => {
-      if (!cancelled) setServerSupported(ok);
-    });
+    const probe = (force: boolean) => {
+      void checkSameOriginServerSupported(force).then((ok) => {
+        if (!cancelled) setServerSupported(ok);
+      });
+    };
+    probe(false);
+    const onWake = () => {
+      if (document.visibilityState === 'visible') probe(true);
+    };
+    const onOnline = () => probe(true);
+    window.addEventListener('online', onOnline);
+    document.addEventListener('visibilitychange', onWake);
     return () => {
       cancelled = true;
+      window.removeEventListener('online', onOnline);
+      document.removeEventListener('visibilitychange', onWake);
     };
   }, []);
 
@@ -493,7 +506,15 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
       return;
     }
 
-    const handleSubError = () => {};
+    let retryTimer: number | null = null;
+    const handleSubError = () => {
+      if (retryTimer !== null || !auth.currentUser) return;
+      retryTimer = window.setTimeout(() => {
+        retryTimer = null;
+        void auth.currentUser?.getIdToken(true).catch(() => {});
+        setSubRetryNonce((n) => n + 1);
+      }, 15_000);
+    };
 
     const cached = getCachedDirectoryProfiles();
     if (cached.length > 0 && firestoreDirectoryRef.current.length === 0) {
@@ -511,6 +532,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
     // Wait until same-origin Express probe resolves before opening heavy Firestore collection listeners
     if (serverSupported === null) {
       return () => {
+        if (retryTimer !== null) window.clearTimeout(retryTimer);
         unsubContacts();
       };
     }
@@ -518,7 +540,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
     let cancelled = false;
 
     // On Express hosts, /ws/invites handles all live DM threads, groups & invites with zero ongoing Firestore listeners;
-    // do at most a 1x session-cached fetch of historical Firestore threads & groups so past chats still show up.
+    // do a periodic lightweight hydration of historical Firestore threads & groups so past chats still show up.
     if (serverSupported) {
       void fetchMyChatThreadsOnce(myUid).then((list) => {
         if (!cancelled) setFirestoreThreads(list);
@@ -528,6 +550,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
       });
       return () => {
         cancelled = true;
+        if (retryTimer !== null) window.clearTimeout(retryTimer);
         unsubContacts();
       };
     }
@@ -558,12 +581,13 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
 
     return () => {
       cancelled = true;
+      if (retryTimer !== null) window.clearTimeout(retryTimer);
       unsubContacts();
       unsubThreads();
       unsubGroups();
       unsubInvites();
     };
-  }, [isFirebaseReady, myUid, serverSupported]);
+  }, [isFirebaseReady, myUid, serverSupported, subRetryNonce]);
 
   // Parallel server-relay WebSocket + heartbeat sync (zero Firestore reads) so online presence, invites, threads & groups work even if daily quota runs out
   useEffect(() => {
@@ -587,21 +611,14 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
       if (Array.isArray(snap.threads)) setServerThreads(snap.threads);
     };
 
-    const unsubWs = subscribeServerInvitesWs({
-      uid: myUid,
-      displayName: myDisplayName,
-      avatarId: myAvatarId,
-      discoverable,
-      onSync: applyServerSnapshot
-    });
-
     let lastServerBeatMs = 0;
-    const syncServerHeartbeat = (forceProbe = false) => {
+    const syncServerHeartbeat = (forceProbe = false, ignoreThrottle = false) => {
       const now = Date.now();
-      if (!forceProbe && now - lastServerBeatMs < 20_000) return;
+      if (!forceProbe && !ignoreThrottle && now - lastServerBeatMs < 15_000) return;
       lastServerBeatMs = now;
       void checkSameOriginServerSupported(forceProbe).then((supported) => {
         if (!supported || cancelled) return;
+        setServerSupported(true);
         void sendServerHeartbeat({
           displayName: myDisplayName,
           avatarId: myAvatarId,
@@ -613,30 +630,44 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
       });
     };
 
-    syncServerHeartbeat(false);
+    const unsubWs = subscribeServerInvitesWs({
+      uid: myUid,
+      displayName: myDisplayName,
+      avatarId: myAvatarId,
+      discoverable,
+      onSync: applyServerSnapshot,
+      onReconnect: () => syncServerHeartbeat(false, true)
+    });
+
+    syncServerHeartbeat(false, true);
 
     const heartbeatInterval = window.setInterval(() => {
       if (!cancelled && document.visibilityState === 'visible') {
         syncServerHeartbeat(false);
       }
-    }, 60_000);
+    }, 45_000);
 
     const onVisible = () => {
       if (!cancelled && document.visibilityState === 'visible') {
-        syncServerHeartbeat(false);
+        syncServerHeartbeat(false, true);
       }
     };
+    const onFocus = () => {
+      if (!cancelled) syncServerHeartbeat(false);
+    };
     const onOnlineServer = () => {
-      if (!cancelled) syncServerHeartbeat(true);
+      if (!cancelled) syncServerHeartbeat(true, true);
     };
 
     document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', onFocus);
     window.addEventListener('online', onOnlineServer);
 
     return () => {
       cancelled = true;
       window.clearInterval(heartbeatInterval);
       document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('focus', onFocus);
       window.removeEventListener('online', onOnlineServer);
       unsubWs();
     };

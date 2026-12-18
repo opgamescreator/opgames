@@ -1023,6 +1023,105 @@ async function startServer() {
   app.head(['/api/music/proxy', '/api/music/stream'], handleMusicProxyRequest);
   app.get(['/api/music/proxy', '/api/music/stream'], handleMusicProxyRequest);
 
+  // Public Domain MP4 Cinema Range-Streaming Proxy (strictly allowlists archive.org MP4 streams)
+  app.options('/api/movies/proxy', (_req, res) => {
+    setAudioCorsHeaders(res);
+    res.status(204).end();
+  });
+
+  const handleMovieProxy = async (req: express.Request, res: express.Response) => {
+    setAudioCorsHeaders(res);
+    const rawUrl = String(req.query.url || '').trim();
+    if (!rawUrl) {
+      return res.status(400).send('Missing url parameter');
+    }
+
+    let parsed: URL;
+    try {
+      parsed = new URL(rawUrl);
+    } catch {
+      return res.status(400).send('Invalid url');
+    }
+
+    const host = parsed.hostname.toLowerCase();
+    const isAllowedHost =
+      parsed.protocol === 'https:' &&
+      (host === 'archive.org' || host.endsWith('.archive.org'));
+    if (!isAllowedHost) {
+      return res.status(403).send('Host not allowed for movie proxy');
+    }
+
+    const fetchHeaders: Record<string, string> = {
+      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+      'Accept': '*/*'
+    };
+    if (req.headers.range) {
+      fetchHeaders['Range'] = req.headers.range;
+    }
+
+    const ac = new AbortController();
+    const timer = setTimeout(() => ac.abort(), 30000);
+    res.on('close', () => {
+      if (!res.writableEnded) {
+        try { ac.abort(); } catch {}
+      }
+    });
+
+    try {
+      const isHead = req.method === 'HEAD';
+      const upstream = await fetch(parsed.toString(), {
+        method: isHead ? 'HEAD' : 'GET',
+        headers: fetchHeaders,
+        redirect: 'follow',
+        signal: ac.signal
+      });
+      clearTimeout(timer);
+
+      if (!upstream.ok && upstream.status !== 206) {
+        try { await upstream.body?.cancel(); } catch {}
+        return res.status(upstream.status || 502).send('Movie stream unavailable');
+      }
+
+      res.status(upstream.status);
+      res.setHeader('Content-Type', upstream.headers.get('content-type') || 'video/mp4');
+      res.setHeader('Accept-Ranges', 'bytes');
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+      if (upstream.headers.get('content-length')) {
+        res.setHeader('Content-Length', upstream.headers.get('content-length')!);
+      }
+      if (upstream.headers.get('content-range')) {
+        res.setHeader('Content-Range', upstream.headers.get('content-range')!);
+      }
+
+      if (isHead) {
+        return res.end();
+      }
+
+      res.flushHeaders?.();
+      if (upstream.body) {
+        const nodeStream = Readable.fromWeb(upstream.body as any);
+        nodeStream.on('error', () => {
+          if (!res.headersSent) res.status(502).end();
+          else try { res.end(); } catch {}
+        });
+        res.on('close', () => {
+          if (!res.writableEnded) try { nodeStream.destroy(); } catch {}
+        });
+        nodeStream.pipe(res);
+        return;
+      }
+      return res.status(502).end();
+    } catch {
+      clearTimeout(timer);
+      if (!res.headersSent) {
+        return res.status(502).send('Movie stream proxy error');
+      }
+    }
+  };
+
+  app.head('/api/movies/proxy', handleMovieProxy);
+  app.get('/api/movies/proxy', handleMovieProxy);
+
   // High-Accuracy LRCLIB + Search + Gemini AI Synced Lyrics Engine (School-unblocked)
   const lyricsCache = new Map<string, any>();
   

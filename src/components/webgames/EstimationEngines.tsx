@@ -1,16 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowDown,
-  ArrowUp,
-  Calculator,
   Check,
-  ChevronRight,
-  HelpCircle,
+  ChevronDown,
+  ChevronUp,
+  Heart,
   RotateCcw,
-  Ruler,
   Shuffle,
-  Sparkles,
-  Trophy,
+  TrendingDown,
+  TrendingUp,
   X
 } from 'lucide-react';
 import {
@@ -18,407 +15,307 @@ import {
   dailySeedIndex,
   formatLengthMeters,
   formatNumberCompact,
-  getThemeTokens,
   loadStaticBank,
   normalizeGuessText,
   parseFlexibleNumber
 } from './shared';
 
-/* ==========================================================================
-   1. MAGNITUDLE: SIZE IT UP (90 Real Puzzles / 612 Real SVG Silhouettes)
-   ========================================================================== */
+// ============================================================================
+// 1. MAGNITUDLE: SIZE IT UP (magnitudle.com/size-it-up)
+// ============================================================================
 interface SizeShape {
   name: string;
   sub?: string;
   fact?: string;
   desc?: string;
   realM: number;
-  horiz: boolean;
+  horiz?: boolean;
   nW: number;
   nH: number;
   pathData: string;
-  pathOffX?: number;
-  pathOffY?: number;
-  pathColor?: string;
 }
-
 interface SizePuzzle {
-  variant: string;
-  date: string;
-  puzzleId: string;
-  rounds: { roundNumber: number; targetId: string; referenceId: string }[];
+  id?: string;
+  date?: string;
+  rounds: Array<{ target: string; ref: string }>;
 }
-
 interface SizeBank {
   shapes: Record<string, SizeShape>;
   puzzles: SizePuzzle[];
 }
 
-function getBoxAspect(s: SizeShape) {
-  const w = Math.max(1, s.nW || 100);
-  const h = Math.max(1, s.nH || 100);
-  return { w, h };
-}
-
-export const SizeItUpEngine: React.FC<EngineProps> = ({ activeTheme }) => {
-  const t = getThemeTokens(activeTheme);
+export const SizeItUpEngine: React.FC<EngineProps> = () => {
   const [bank, setBank] = useState<SizeBank | null>(null);
-  const [err, setErr] = useState<string | null>(null);
-  const [variant, setVariant] = useState<'regular' | 'geography'>('regular');
+  const [loadErr, setLoadErr] = useState<string | null>(null);
   const [puzzleIdx, setPuzzleIdx] = useState(0);
   const [roundIdx, setRoundIdx] = useState(0);
-  const [scaleLog, setScaleLog] = useState(0); // -1.25 to +1.25 -> 10^scaleLog multiplier relative to reference's major axis
-  const [submittedRounds, setSubmittedRounds] = useState<
-    Array<{ guessM: number; actualM: number; score: number; targetName: string; fact: string }>
-  >([]);
-  const [showRuler, setShowRuler] = useState(true);
+  const [scaleRatio, setScaleRatio] = useState(1.0); // target displayed ratio vs ref
+  const [submitted, setSubmitted] = useState(false);
+  const [scores, setScores] = useState<number[]>([]);
 
   useEffect(() => {
-    let alive = true;
     loadStaticBank<SizeBank>('webgames/size-it-up-bank.json')
-      .then((data) => {
-        if (!alive) return;
-        setBank(data);
-        const regCount = data.puzzles.filter((p) => p.variant === 'regular').length;
-        if (regCount > 0) setPuzzleIdx(dailySeedIndex(regCount, 11));
+      .then((d) => {
+        setBank(d);
+        if (d.puzzles?.length) {
+          setPuzzleIdx(dailySeedIndex(d.puzzles.length, 101));
+        }
       })
-      .catch((e) => {
-        if (alive) setErr(String(e));
-      });
-    return () => {
-      alive = false;
-    };
+      .catch((e) => setLoadErr(String(e)));
   }, []);
 
-  const filteredPuzzles = useMemo(() => {
-    if (!bank) return [];
-    const list = bank.puzzles.filter((p) => p.variant === variant);
-    return list.length > 0 ? list : bank.puzzles;
-  }, [bank, variant]);
+  const puzzle = bank?.puzzles?.[puzzleIdx % Math.max(1, bank?.puzzles?.length || 1)];
+  const currentRound = useMemo(() => {
+    if (!puzzle || !bank) return null;
+    const raw = puzzle.rounds?.[roundIdx] as any;
+    const tKey = raw?.target || raw?.a || Object.keys(bank.shapes)[0];
+    const rKey = raw?.ref || raw?.b || Object.keys(bank.shapes)[1];
+    const target = bank.shapes[tKey];
+    const ref = bank.shapes[rKey];
+    if (!target || !ref) return null;
+    return { target, ref };
+  }, [puzzle, bank, roundIdx]);
 
-  const activePuzzle = filteredPuzzles[puzzleIdx % Math.max(1, filteredPuzzles.length)];
-  const currentRound = activePuzzle?.rounds[roundIdx];
-  const refShape = currentRound && bank ? bank.shapes[currentRound.referenceId] : undefined;
-  const targetShape = currentRound && bank ? bank.shapes[currentRound.targetId] : undefined;
-  const isFinished = activePuzzle ? submittedRounds.length >= activePuzzle.rounds.length : false;
-  const currentLocked = submittedRounds[roundIdx];
+  if (loadErr) {
+    return <div className="p-8 text-center text-rose-400 text-sm">Failed to load Size It Up dataset: {loadErr}</div>;
+  }
+  if (!bank || !currentRound) {
+    return <div className="p-8 text-center text-slate-400 text-sm">Loading Magnitudle Size It Up (612 silhouettes · 1,200 puzzles)...</div>;
+  }
 
-  const multiplier = Math.pow(10, scaleLog); // estimated ratio of target realM / reference realM
-  const estimatedTargetM = refShape ? refShape.realM * multiplier : 1;
+  const { target, ref } = currentRound;
+  const trueRatio = target.realM / Math.max(1e-9, ref.realM);
+  // Slider works on log10 scale from -1.8 to +1.8 (0.016x to 63x) clamped around trueRatio's decade
+  const logMin = Math.floor(Math.log10(trueRatio)) - 1.5;
+  const logMax = Math.ceil(Math.log10(trueRatio)) + 1.5;
+  const currentLog = Math.max(logMin, Math.min(logMax, Math.log10(Math.max(1e-6, scaleRatio))));
 
-  const pickPuzzle = (nextIdx: number, nextVar?: 'regular' | 'geography') => {
-    if (nextVar) setVariant(nextVar);
-    setPuzzleIdx(nextIdx);
-    setRoundIdx(0);
-    setScaleLog(0);
-    setSubmittedRounds([]);
+  const calcRoundScore = () => {
+    const errDecades = Math.abs(Math.log10(scaleRatio) - Math.log10(trueRatio));
+    return Math.max(0, Math.round(1000 * Math.exp(-errDecades * 2.1)));
   };
 
-  const lockEstimate = () => {
-    if (!refShape || !targetShape || currentLocked) return;
-    const actualM = Math.max(1e-9, targetShape.realM);
-    const ratio = Math.max(estimatedTargetM / actualM, actualM / Math.max(1e-9, estimatedTargetM));
-    const logErr = Math.abs(Math.log10(ratio));
-    const pts = Math.max(0, Math.min(100, Math.round(100 * Math.exp(-2.1 * logErr))));
-    setSubmittedRounds((prev) => [
-      ...prev,
-      {
-        guessM: estimatedTargetM,
-        actualM,
-        score: pts,
-        targetName: targetShape.name,
-        fact: targetShape.fact || targetShape.desc || ''
-      }
-    ]);
+  const lockGuess = () => {
+    if (submitted) return;
+    setSubmitted(true);
+    setScores((prev) => [...prev, calcRoundScore()]);
   };
 
-  const advanceRound = () => {
-    if (!activePuzzle) return;
-    if (roundIdx + 1 < activePuzzle.rounds.length) {
+  const nextRound = () => {
+    if (roundIdx < 4) {
       setRoundIdx((r) => r + 1);
-      setScaleLog(0);
+      setSubmitted(false);
+      setScaleRatio(1);
+    } else {
+      setPuzzleIdx((p) => (p + 1) % bank.puzzles.length);
+      setRoundIdx(0);
+      setSubmitted(false);
+      setScaleRatio(1);
+      setScores([]);
     }
   };
 
-  if (err) {
-    return (
-      <div className="p-8 text-center text-rose-400 text-sm">
-        Failed to load Size It Up dataset: {err}
-      </div>
-    );
-  }
+  // Visual heights in SVG stage
+  const refPx = 110;
+  const displayRatio = submitted ? trueRatio : scaleRatio;
+  const targetPx = Math.max(14, Math.min(230, refPx * Math.pow(displayRatio / Math.max(0.05, Math.min(20, trueRatio > 0 ? 1 : 1)), 0.55)));
+  const finalTargetPx = Math.max(18, Math.min(220, 95 * Math.pow(displayRatio, 0.35)));
 
-  if (!bank || !activePuzzle || !refShape || !targetShape) {
-    return (
-      <div className="flex-1 flex items-center justify-center p-10 text-slate-300 text-sm">
-        Loading 450 real Magnitudle Size It Up comparisons...
-      </div>
-    );
-  }
-
-  // Compute proportional pixel display on stage so neither exceeds box
-  const displayMultiplier = currentLocked ? currentLocked.actualM / refShape.realM : multiplier;
-  const maxRefPx = 150;
-  const refBox = getBoxAspect(refShape);
-  const tgtBox = getBoxAspect(targetShape);
-  const refMajor = refShape.horiz ? refBox.w : refBox.h;
-  const tgtMajor = targetShape.horiz ? tgtBox.w : tgtBox.h;
-
-  // Normalize major axes proportionally, auto-fitting stage cleanly
-  const rawTgtMajorPx = maxRefPx * displayMultiplier;
-  const stageScale = Math.min(1, 210 / Math.max(maxRefPx, rawTgtMajorPx));
-  const refPxScale = (maxRefPx * stageScale) / refMajor;
-  const tgtPxScale = (rawTgtMajorPx * stageScale) / tgtMajor;
-
-  const refDrawW = Math.max(12, Math.round(refBox.w * refPxScale));
-  const refDrawH = Math.max(12, Math.round(refBox.h * refPxScale));
-  const tgtDrawW = Math.max(10, Math.round(tgtBox.w * tgtPxScale));
-  const tgtDrawH = Math.max(10, Math.round(tgtBox.h * tgtPxScale));
-
-  const totalScore = submittedRounds.reduce((a, b) => a + b.score, 0);
+  const totalScore = scores.reduce((a, b) => a + b, 0);
 
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto p-4 md:p-6">
+    <div
+      className="flex-1 min-h-0 overflow-y-auto p-4 md:p-6 text-slate-900"
+      style={{
+        backgroundColor: '#F4F7FB',
+        backgroundImage:
+          'linear-gradient(to right, rgba(14,165,233,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(14,165,233,0.08) 1px, transparent 1px)',
+        backgroundSize: '28px 28px'
+      }}
+    >
       <div className="max-w-4xl mx-auto flex flex-col gap-4">
-        {/* Top Bar */}
-        <div
-          className="rounded-2xl border p-4 flex flex-wrap items-center justify-between gap-3"
-          style={{ backgroundColor: t.cardBg, borderColor: t.border }}
-        >
-          <div className="flex items-center gap-2">
-            {(['regular', 'geography'] as const).map((v) => (
-              <button
-                key={v}
-                type="button"
-                onClick={() => pickPuzzle(0, v)}
-                className="px-3 py-1.5 rounded-xl text-xs font-bold border capitalize cursor-pointer"
-                style={{
-                  backgroundColor: variant === v ? t.accent : t.headerBg,
-                  borderColor: variant === v ? t.accent : t.border,
-                  color: variant === v ? t.accentText : '#cbd5e1'
-                }}
-              >
-                {v === 'regular' ? 'Everything Pack' : 'Geography Pack'}
-              </button>
-            ))}
-            <span className="text-xs text-slate-400 font-semibold px-2">
-              Puzzle {activePuzzle.date} · Round {roundIdx + 1}/{activePuzzle.rounds.length}
-            </span>
+        {/* Magnitudle Top Wordmark Bar */}
+        <div className="bg-white rounded-2xl border border-sky-200 shadow-sm px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-sky-600 text-white font-black flex items-center justify-center text-sm shadow-sm">
+              📏
+            </div>
+            <div>
+              <div className="text-lg font-black tracking-tight text-slate-900 flex items-center gap-2">
+                <span>MAGNITUDLE</span>
+                <span className="text-sky-600 font-extrabold">SIZE IT UP</span>
+              </div>
+              <div className="text-xs font-semibold text-slate-500 tabular-nums">
+                Puzzle #{puzzleIdx + 1} of {bank.puzzles.length.toLocaleString()} · Round {roundIdx + 1}/5
+              </div>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
+            <div className="text-right tabular-nums">
+              <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Score</div>
+              <div className="text-base font-black text-sky-700">{totalScore.toLocaleString()} / 5,000</div>
+            </div>
             <button
               type="button"
-              onClick={() => setShowRuler((r) => !r)}
-              className="px-2.5 py-1.5 rounded-xl border text-xs font-bold text-slate-200 hover:bg-white/10 flex items-center gap-1 cursor-pointer"
-              style={{ borderColor: t.border }}
-            >
-              <Ruler className="w-3.5 h-3.5" />
-              <span>{showRuler ? 'Hide Ruler' : 'Show Ruler'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => pickPuzzle(Math.floor(Math.random() * filteredPuzzles.length))}
-              className="px-3 py-1.5 rounded-xl border text-xs font-bold text-white hover:bg-white/10 flex items-center gap-1.5 cursor-pointer"
-              style={{ borderColor: t.border }}
+              onClick={() => {
+                setPuzzleIdx(Math.floor(Math.random() * bank.puzzles.length));
+                setRoundIdx(0);
+                setSubmitted(false);
+                setScaleRatio(1);
+                setScores([]);
+              }}
+              className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <Shuffle className="w-3.5 h-3.5" />
-              <span>New Puzzle</span>
+              <span>Random Puzzle</span>
             </button>
-            <div className="px-3 py-1.5 rounded-xl text-xs font-black bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 tabular-nums">
-              {totalScore} / 500 pts
-            </div>
           </div>
         </div>
 
-        {/* Finish Summary */}
-        {isFinished && currentLocked && roundIdx === activePuzzle.rounds.length - 1 ? (
-          <div
-            className="rounded-2xl border p-6 flex flex-col gap-4"
-            style={{ backgroundColor: t.cardBg, borderColor: t.border }}
-          >
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="text-xs font-bold uppercase tracking-widest text-emerald-400">
-                  Size It Up Complete
-                </div>
-                <h2 className="text-2xl font-black text-white mt-0.5">
-                  Final Score: {totalScore} / 500
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => pickPuzzle((puzzleIdx + 1) % filteredPuzzles.length)}
-                className="px-4 py-2.5 rounded-xl text-xs font-black cursor-pointer"
-                style={{ backgroundColor: t.accent, color: t.accentText }}
-              >
-                Play Next Puzzle
-              </button>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
-              {submittedRounds.map((rd, idx) => (
-                <div
-                  key={idx}
-                  className="rounded-xl border p-3 flex flex-col gap-1"
-                  style={{ backgroundColor: t.headerBg, borderColor: t.border }}
-                >
-                  <div className="text-[11px] font-bold text-slate-400">Round {idx + 1}</div>
-                  <div className="text-sm font-extrabold text-white truncate">{rd.targetName}</div>
-                  <div className="text-xs text-sky-300 font-mono">
-                    Actual: {formatLengthMeters(rd.actualM)}
-                  </div>
-                  <div className="text-xs font-black text-emerald-400">{rd.score} / 100</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        ) : null}
-
-        {/* Interactive Blueprint Stage */}
-        <div
-          className="rounded-2xl border p-5 flex flex-col gap-5 relative overflow-hidden"
-          style={{ backgroundColor: '#040a17', borderColor: t.border }}
-        >
-          {showRuler && (
-            <div
-              className="absolute inset-0 pointer-events-none opacity-20"
-              style={{
-                backgroundImage:
-                  'linear-gradient(to right, rgba(56,189,248,0.22) 1px, transparent 1px), linear-gradient(to bottom, rgba(56,189,248,0.22) 1px, transparent 1px)',
-                backgroundSize: '28px 28px'
-              }}
-            />
-          )}
-
-          <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        {/* Interactive Blueprint Comparison Stage */}
+        <div className="bg-white rounded-3xl border border-slate-200 shadow-md p-5 md:p-6 flex flex-col gap-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
-              <div className="text-xs font-bold uppercase tracking-widest text-sky-400">
-                Round {roundIdx + 1} of {activePuzzle.rounds.length}
-              </div>
-              <h2 className="text-xl font-black text-white">
-                Resize <span style={{ color: targetShape.pathColor || '#38bdf8' }}>{targetShape.name}</span> beside{' '}
-                <span className="text-slate-300">{refShape.name}</span>
+              <span className="text-xs font-extrabold uppercase tracking-wider text-sky-600">
+                Scale Comparison Challenge
+              </span>
+              <h2 className="text-xl md:text-2xl font-black text-slate-900 mt-0.5">
+                Resize <span className="text-sky-600">{target.name}</span> relative to{' '}
+                <span className="text-slate-700">{ref.name}</span>
               </h2>
-              {targetShape.desc && (
-                <p className="text-xs text-slate-400 mt-0.5">{targetShape.desc}</p>
-              )}
             </div>
-            <div className="text-right shrink-0">
-              <div className="text-[11px] uppercase tracking-wider text-slate-400">Reference Size</div>
-              <div className="text-sm font-black text-white font-mono">
-                {formatLengthMeters(refShape.realM)}
-              </div>
+            <div className="text-xs font-bold text-slate-500 tabular-nums">
+              Known reference: {formatLengthMeters(ref.realM)}
             </div>
           </div>
 
-          {/* Silhouette Comparison Floor */}
-          <div className="relative z-10 min-h-[260px] flex items-end justify-center gap-6 sm:gap-14 px-4 pt-6 pb-4 border-b border-sky-400/20">
+          {/* Ground-Line Silhouette Comparison Canvas */}
+          <div
+            className="relative rounded-2xl border border-sky-100 bg-gradient-to-b from-sky-50/70 to-slate-50 p-6 min-h-[270px] flex items-end justify-around gap-6 overflow-hidden"
+            style={{
+              backgroundImage:
+                'linear-gradient(to right, rgba(2,132,199,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(2,132,199,0.06) 1px, transparent 1px)',
+              backgroundSize: '20px 20px'
+            }}
+          >
             {/* Reference Object */}
-            <div className="flex flex-col items-center gap-2 shrink-0">
-              <svg
-                width={refDrawW}
-                height={refDrawH}
-                viewBox={`${refShape.pathOffX || 0} ${refShape.pathOffY || 0} ${refBox.w} ${refBox.h}`}
-                className="overflow-visible drop-shadow-[0_6px_18px_rgba(0,0,0,0.65)]"
-              >
-                <path
-                  d={refShape.pathData}
-                  fill={refShape.pathColor || '#94a3b8'}
-                  fillOpacity={0.92}
-                  stroke="#ffffff33"
-                  strokeWidth={Math.max(refBox.w, refBox.h) * 0.006}
-                />
-              </svg>
+            <div className="flex flex-col items-center gap-2 z-10 max-w-[44%]">
+              <div className="h-[210px] flex items-end justify-center">
+                <svg
+                  viewBox={`0 0 ${ref.nW || 100} ${ref.nH || 100}`}
+                  style={{ height: `${refPx}px`, maxWidth: '180px' }}
+                  className="drop-shadow-sm"
+                >
+                  <path d={ref.pathData} fill="#334155" />
+                </svg>
+              </div>
               <div className="text-center">
-                <div className="text-xs font-extrabold text-slate-200">{refShape.name}</div>
-                <div className="text-[11px] font-mono text-slate-400">
-                  {formatLengthMeters(refShape.realM)}
+                <div className="text-xs font-black text-slate-800">{ref.name}</div>
+                <div className="text-xs font-extrabold text-slate-500 tabular-nums">
+                  {formatLengthMeters(ref.realM)} (1.00×)
                 </div>
               </div>
             </div>
 
-            {/* Target Object (Player Resizable!) */}
-            <div className="flex flex-col items-center gap-2 shrink-0">
-              <svg
-                width={tgtDrawW}
-                height={tgtDrawH}
-                viewBox={`${targetShape.pathOffX || 0} ${targetShape.pathOffY || 0} ${tgtBox.w} ${tgtBox.h}`}
-                className="overflow-visible drop-shadow-[0_6px_22px_rgba(56,189,248,0.28)] transition-all duration-75"
-              >
-                <path
-                  d={targetShape.pathData}
-                  fill={targetShape.pathColor || '#38bdf8'}
-                  fillOpacity={0.95}
-                  stroke="#ffffff55"
-                  strokeWidth={Math.max(tgtBox.w, tgtBox.h) * 0.006}
-                />
-              </svg>
+            {/* Resizable Mystery Object */}
+            <div className="flex flex-col items-center gap-2 z-10 max-w-[44%]">
+              <div className="h-[210px] flex items-end justify-center">
+                <svg
+                  viewBox={`0 0 ${target.nW || 100} ${target.nH || 100}`}
+                  style={{
+                    height: `${submitted ? Math.max(18, Math.min(210, 95 * Math.pow(trueRatio, 0.35))) : finalTargetPx}px`,
+                    maxWidth: '210px',
+                    transition: 'height 120ms ease-out'
+                  }}
+                  className="drop-shadow-md"
+                >
+                  <path d={target.pathData} fill={submitted ? '#059669' : '#0284c7'} />
+                </svg>
+              </div>
               <div className="text-center">
-                <div className="text-xs font-extrabold text-white">{targetShape.name}</div>
-                <div className="text-[11px] font-mono text-sky-300">
-                  {currentLocked
-                    ? `Actual: ${formatLengthMeters(currentLocked.actualM)}`
-                    : `Est: ${formatLengthMeters(estimatedTargetM)}`}
+                <div className="text-xs font-black text-sky-900">{target.name}</div>
+                <div className="text-xs font-extrabold tabular-nums text-sky-700">
+                  {submitted
+                    ? `${formatLengthMeters(target.realM)} (${trueRatio >= 10 ? trueRatio.toFixed(1) : trueRatio.toPrecision(3)}×)`
+                    : `Your guess: ${formatLengthMeters(ref.realM * scaleRatio)} (${scaleRatio >= 10 ? scaleRatio.toFixed(1) : scaleRatio.toPrecision(3)}×)`}
                 </div>
               </div>
+            </div>
+
+            {/* Ground Baseline */}
+            <div className="absolute bottom-[54px] left-4 right-4 h-0.5 bg-slate-300" />
+          </div>
+
+          {/* Interactive Logarithmic Scale Slider */}
+          <div className="bg-slate-50 rounded-2xl border border-slate-200 p-4 flex flex-col gap-3">
+            <div className="flex items-center justify-between text-xs font-bold text-slate-600 tabular-nums">
+              <span>Smaller ({Math.pow(10, logMin).toPrecision(2)}×)</span>
+              <span className="text-sm font-black text-sky-700">
+                Current Scale: {scaleRatio >= 100 ? Math.round(scaleRatio).toLocaleString() : scaleRatio.toPrecision(3)}× reference
+              </span>
+              <span>Larger ({Math.pow(10, logMax).toPrecision(2)}×)</span>
+            </div>
+
+            <input
+              type="range"
+              min={logMin}
+              max={logMax}
+              step={0.01}
+              disabled={submitted}
+              value={currentLog}
+              onChange={(e) => setScaleRatio(Math.pow(10, Number(e.target.value)))}
+              className="w-full h-3 rounded-lg accent-sky-600 cursor-pointer"
+            />
+
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <div className="flex items-center gap-1.5">
+                {[0.25, 0.5, 1, 2, 5, 10].map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    disabled={submitted}
+                    onClick={() => setScaleRatio(preset)}
+                    className="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-sky-50 text-xs font-bold text-slate-700 cursor-pointer disabled:opacity-40 tabular-nums"
+                  >
+                    {preset}×
+                  </button>
+                ))}
+              </div>
+
+              {!submitted ? (
+                <button
+                  type="button"
+                  onClick={lockGuess}
+                  className="px-6 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-black cursor-pointer shadow-sm"
+                >
+                  Lock Size Guess
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={nextRound}
+                  className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-black cursor-pointer shadow-sm"
+                >
+                  {roundIdx < 4 ? 'Next Object →' : 'Start New 5-Round Puzzle →'}
+                </button>
+              )}
             </div>
           </div>
 
-          {/* Controls or Result */}
-          {!currentLocked ? (
-            <div className="relative z-10 flex flex-col gap-3">
-              <div className="flex items-center justify-between text-xs text-slate-300 font-semibold">
-                <span>Smaller (0.04×)</span>
-                <span className="font-mono text-sky-300 font-bold">
-                  {multiplier.toFixed(2)}× of {refShape.name} ({formatLengthMeters(estimatedTargetM)})
+          {submitted && (
+            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 flex flex-col gap-1 text-slate-800">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-black text-emerald-800">
+                  Round Score: +{calcRoundScore()} pts
                 </span>
-                <span>Larger (25×)</span>
+                <span className="text-xs font-extrabold text-emerald-700 tabular-nums">
+                  True size: {formatLengthMeters(target.realM)}
+                </span>
               </div>
-              <input
-                type="range"
-                min={-1.4}
-                max={1.4}
-                step={0.01}
-                value={scaleLog}
-                onChange={(e) => setScaleLog(Number(e.target.value))}
-                className="w-full accent-sky-400 cursor-pointer h-2.5"
-              />
-              <div className="flex justify-end">
-                <button
-                  type="button"
-                  onClick={lockEstimate}
-                  className="px-5 py-2.5 rounded-xl text-sm font-black cursor-pointer shadow-lg hover:brightness-110"
-                  style={{ backgroundColor: t.accent, color: t.accentText }}
-                >
-                  Lock In Size
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div className="relative z-10 rounded-xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900/75 border-slate-700/70">
-              <div className="flex flex-col gap-1">
-                <div className="flex items-center gap-2">
-                  <span className="text-lg font-black text-emerald-400 tabular-nums">
-                    +{currentLocked.score} / 100 pts
-                  </span>
-                  <span className="text-xs text-slate-400">
-                    Your guess: {formatLengthMeters(currentLocked.guessM)} · True:{' '}
-                    <strong className="text-white">{formatLengthMeters(currentLocked.actualM)}</strong>
-                  </span>
-                </div>
-                {currentLocked.fact && <p className="text-xs text-slate-300">{currentLocked.fact}</p>}
-              </div>
-              {roundIdx + 1 < activePuzzle.rounds.length && (
-                <button
-                  type="button"
-                  onClick={advanceRound}
-                  className="px-4 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 shrink-0 cursor-pointer"
-                  style={{ backgroundColor: t.accent, color: t.accentText }}
-                >
-                  <span>Next Comparison</span>
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              )}
+              <p className="text-xs text-slate-700 leading-relaxed">
+                {target.fact || target.desc}
+              </p>
             </div>
           )}
         </div>
@@ -427,301 +324,214 @@ export const SizeItUpEngine: React.FC<EngineProps> = ({ activeTheme }) => {
   );
 };
 
-/* ==========================================================================
-   2. FERMI.GG ENGINE (638 Real Fermi Questions + 143 Daily Schedules)
-   ========================================================================== */
+// ============================================================================
+// 2. FERMI.GG (fermi.gg)
+// ============================================================================
 interface FermiQuestion {
   id: string;
   prompt: string;
   unit: string;
   answer: number;
   math: [string, string][];
-  napkin?: string;
+  napkin: string;
   source?: string;
-  topics?: string[];
 }
-
 interface FermiBank {
   questions: FermiQuestion[];
-  schedule: Record<string, { dateStr: string; questions: string[] }>;
 }
 
-function scoreFermiEstimate(guess: number, answer: number): { score: number; mult: string; dir: string } {
-  const safeGuess = Math.max(1e-9, Math.abs(guess));
-  const safeAns = Math.max(1e-9, Math.abs(answer));
-  const ratio = safeGuess >= safeAns ? safeGuess / safeAns : safeAns / safeGuess;
-  let pts = 0;
-  if (ratio <= 1.2) pts = 5;
-  else if (ratio <= 1.5) pts = 4;
-  else if (ratio <= 2) pts = 3;
-  else if (ratio <= 5) pts = 2;
-  else if (ratio <= 10) pts = 1;
-  const dir = ratio <= 1.05 ? 'Spot On' : safeGuess > safeAns ? 'Too High' : 'Too Low';
-  return { score: pts, mult: ratio.toFixed(2), dir };
-}
-
-export const FermiEngine: React.FC<EngineProps> = ({ activeTheme }) => {
-  const t = getThemeTokens(activeTheme);
+export const FermiEngine: React.FC<EngineProps> = () => {
   const [bank, setBank] = useState<FermiBank | null>(null);
-  const [err, setErr] = useState<string | null>(null);
-  const [setQuestions, setSetQuestions] = useState<FermiQuestion[]>([]);
-  const [puzzleLabel, setPuzzleLabel] = useState("Today's Daily 3");
   const [qIdx, setQIdx] = useState(0);
-  const [guessText, setGuessText] = useState('');
-  const [results, setResults] = useState<
-    Array<{ guess: number; score: number; mult: string; dir: string }>
-  >([]);
-  const [showCalc, setShowCalc] = useState(false);
-  const [calcExpr, setCalcExpr] = useState('');
-  const [calcOut, setCalcOut] = useState<string>('');
+  const [input, setInput] = useState('');
+  const [submitted, setSubmitted] = useState(false);
+  const [showNapkin, setShowNapkin] = useState(false);
+  const [history, setHistory] = useState<number[]>([]);
 
   useEffect(() => {
-    let alive = true;
-    loadStaticBank<FermiBank>('webgames/fermi-bank.json')
-      .then((data) => {
-        if (!alive) return;
-        setBank(data);
-        const schedKeys = Object.keys(data.schedule || {});
-        if (schedKeys.length > 0) {
-          const dayKey = schedKeys[dailySeedIndex(schedKeys.length, 42)];
-          const entry = data.schedule[dayKey];
-          const map = new Map(data.questions.map((q) => [q.id, q]));
-          const qs = (entry?.questions || []).map((id) => map.get(id)).filter(Boolean) as FermiQuestion[];
-          if (qs.length > 0) {
-            setSetQuestions(qs);
-            setPuzzleLabel(entry.dateStr || `Daily Archive (${dayKey})`);
-            return;
-          }
-        }
-        setSetQuestions(data.questions.slice(0, 3));
-      })
-      .catch((e) => {
-        if (alive) setErr(String(e));
-      });
-    return () => {
-      alive = false;
-    };
+    loadStaticBank<FermiBank>('webgames/fermi-bank.json').then((d) => {
+      setBank(d);
+      if (d.questions?.length) setQIdx(dailySeedIndex(d.questions.length, 202));
+    });
   }, []);
 
-  const loadRandomTrio = () => {
-    if (!bank) return;
-    const pool = [...bank.questions];
-    const picked: FermiQuestion[] = [];
-    while (picked.length < 3 && pool.length > 0) {
-      const idx = Math.floor(Math.random() * pool.length);
-      picked.push(pool.splice(idx, 1)[0]);
-    }
-    setSetQuestions(picked);
-    setPuzzleLabel(`Random 3-Question Set (${bank.questions.length} Real Questions Pool)`);
-    setQIdx(0);
-    setGuessText('');
-    setResults([]);
-  };
-
-  const evalCalc = () => {
-    try {
-      const sanitized = calcExpr.replace(/[^0-9+\-*/().^eE\s]/g, '').replace(/\^/g, '**');
-      if (!sanitized.trim()) return;
-      const val = Function(`"use strict"; return (${sanitized})`)();
-      if (typeof val === 'number' && Number.isFinite(val)) {
-        setCalcOut(formatNumberCompact(val));
-      } else {
-        setCalcOut('Invalid');
-      }
-    } catch {
-      setCalcOut('Invalid');
-    }
-  };
-
-  if (err) return <div className="p-8 text-center text-rose-400 text-sm">{err}</div>;
-  if (!bank || setQuestions.length === 0) {
-    return <div className="p-8 text-center text-slate-300 text-sm">Loading 638 real Fermi.gg puzzles...</div>;
+  if (!bank) {
+    return <div className="p-8 text-center text-slate-400 text-sm">Loading Fermi.gg (1,170 estimation questions)...</div>;
   }
 
-  const q = setQuestions[qIdx];
-  const currentResult = results[qIdx];
-  const totalScore = results.reduce((s, r) => s + r.score, 0);
-
-  const handleLock = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (currentResult) return;
-    const num = parseFlexibleNumber(guessText);
-    if (num === null || num <= 0) return;
-    const sc = scoreFermiEstimate(num, q.answer);
-    setResults((prev) => [...prev, { guess: num, ...sc }]);
+  const q = bank.questions[qIdx % bank.questions.length];
+  const parsed = parseFlexibleNumber(input);
+  const calcPoints = (guess: number, ans: number) => {
+    if (!Number.isFinite(guess) || guess <= 0 || ans <= 0) return 0;
+    const decadesOff = Math.abs(Math.log10(guess) - Math.log10(ans));
+    return Math.max(0, Math.round(1000 * Math.max(0, 1 - decadesOff / 2.2)));
   };
 
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (parsed === null || parsed <= 0 || submitted) return;
+    setSubmitted(true);
+    setShowNapkin(true);
+    setHistory((prev) => [...prev, calcPoints(parsed, q.answer)]);
+  };
+
+  const nextQ = () => {
+    setQIdx((i) => (i + 1) % bank.questions.length);
+    setInput('');
+    setSubmitted(false);
+    setShowNapkin(false);
+  };
+
+  const lastScore = parsed && submitted ? calcPoints(parsed, q.answer) : 0;
+  const avgScore = history.length ? Math.round(history.reduce((a, b) => a + b, 0) / history.length) : 0;
+
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto p-4 md:p-6">
-      <div className="max-w-3xl mx-auto flex flex-col gap-4">
-        <div
-          className="rounded-2xl border p-4 flex flex-wrap items-center justify-between gap-3"
-          style={{ backgroundColor: t.cardBg, borderColor: t.border }}
-        >
-          <div>
-            <div className="text-xs font-extrabold uppercase tracking-widest text-violet-400">
-              Fermi.gg · {puzzleLabel}
+    <div
+      className="flex-1 min-h-0 overflow-y-auto p-4 md:p-8 text-slate-900"
+      style={{ backgroundColor: '#F5F3FF' }}
+    >
+      <div className="max-w-2xl mx-auto flex flex-col gap-5">
+        {/* Fermi.gg Clean Editorial Header */}
+        <div className="flex items-center justify-between px-1">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-violet-600 text-white font-black flex items-center justify-center text-base shadow-sm">
+              10ⁿ
             </div>
-            <div className="text-xs text-slate-400 mt-0.5">
-              Question {qIdx + 1} of {setQuestions.length} · Order-of-magnitude napkin estimation
+            <div>
+              <div className="text-xl font-black tracking-tight text-violet-950">fermi.gg</div>
+              <div className="text-xs font-semibold text-violet-700/80 tabular-nums">
+                Question #{qIdx + 1} of {bank.questions.length.toLocaleString()}
+              </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
+            {history.length > 0 && (
+              <div className="text-right tabular-nums">
+                <div className="text-[10px] font-bold uppercase text-violet-500">Session Avg</div>
+                <div className="text-sm font-black text-violet-900">{avgScore} / 1,000</div>
+              </div>
+            )}
             <button
               type="button"
-              onClick={() => setShowCalc((c) => !c)}
-              className="px-3 py-1.5 rounded-xl border text-xs font-bold text-slate-200 hover:bg-white/10 flex items-center gap-1.5 cursor-pointer"
-              style={{ borderColor: t.border }}
-            >
-              <Calculator className="w-3.5 h-3.5" />
-              <span>Calculator</span>
-            </button>
-            <button
-              type="button"
-              onClick={loadRandomTrio}
-              className="px-3 py-1.5 rounded-xl border text-xs font-bold text-white hover:bg-white/10 flex items-center gap-1.5 cursor-pointer"
-              style={{ borderColor: t.border }}
+              onClick={() => {
+                setQIdx(Math.floor(Math.random() * bank.questions.length));
+                setInput('');
+                setSubmitted(false);
+                setShowNapkin(false);
+              }}
+              className="px-3.5 py-2 rounded-xl bg-white border border-violet-200 hover:bg-violet-50 text-violet-900 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer shadow-xs"
             >
               <Shuffle className="w-3.5 h-3.5" />
-              <span>New Random 3</span>
+              <span>Random</span>
             </button>
-            <div className="px-3 py-1.5 rounded-xl text-xs font-black bg-violet-500/15 text-violet-300 border border-violet-500/30">
-              {totalScore} / {setQuestions.length * 5}
-            </div>
           </div>
         </div>
 
-        {showCalc && (
-          <div
-            className="rounded-2xl border p-4 flex flex-col gap-2"
-            style={{ backgroundColor: t.headerBg, borderColor: t.border }}
-          >
-            <div className="flex items-center gap-2">
+        {/* Main White Studio Card */}
+        <div className="bg-white rounded-3xl border border-violet-100 shadow-lg p-6 md:p-8 flex flex-col gap-5">
+          <div className="text-xs font-extrabold uppercase tracking-widest text-violet-600">
+            Order-of-Magnitude Estimate · Answer in {q.unit}
+          </div>
+
+          <h2 className="text-2xl md:text-3xl font-black text-slate-900 leading-snug">
+            {q.prompt}
+          </h2>
+
+          <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+            <div className="flex items-center gap-2 rounded-2xl border-2 border-violet-200 focus-within:border-violet-600 bg-violet-50/30 px-4 py-3">
               <input
                 type="text"
-                value={calcExpr}
-                onChange={(e) => setCalcExpr(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && evalCalc()}
-                placeholder="Napkin math (e.g. 330e6 * 0.4 * 365)"
-                className="flex-1 bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-mono focus:outline-none"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                disabled={submitted}
+                placeholder="Type number (e.g. 250000, 1.5M, 4B)..."
+                className="flex-1 bg-transparent text-lg font-extrabold text-slate-900 placeholder-slate-400 focus:outline-none tabular-nums"
               />
-              <button
-                type="button"
-                onClick={evalCalc}
-                className="px-3 py-2 rounded-xl text-xs font-bold bg-violet-600 text-white cursor-pointer"
-              >
-                =
-              </button>
-              {calcOut && calcOut !== 'Invalid' && (
+              <span className="text-xs font-extrabold uppercase tracking-wider text-violet-700 bg-violet-100 px-2.5 py-1 rounded-lg">
+                {q.unit}
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                {['100', '1K', '10K', '1M', '1B'].map((btn) => (
+                  <button
+                    key={btn}
+                    type="button"
+                    disabled={submitted}
+                    onClick={() => setInput(btn)}
+                    className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-violet-100 text-xs font-bold text-slate-700 cursor-pointer disabled:opacity-40"
+                  >
+                    {btn}
+                  </button>
+                ))}
+              </div>
+
+              {!submitted ? (
+                <button
+                  type="submit"
+                  disabled={parsed === null || parsed <= 0}
+                  className="px-6 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-black cursor-pointer disabled:opacity-40 shadow-sm"
+                >
+                  Submit Estimate
+                </button>
+              ) : (
                 <button
                   type="button"
-                  onClick={() => setGuessText(calcOut)}
-                  className="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-600/20 text-emerald-300 border border-emerald-500/30 cursor-pointer"
+                  onClick={nextQ}
+                  className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-black cursor-pointer shadow-sm"
                 >
-                  Use {calcOut}
+                  Next Question →
                 </button>
               )}
             </div>
-            {calcOut && <div className="text-xs font-mono text-violet-300">Result: {calcOut}</div>}
-          </div>
-        )}
+          </form>
 
-        <div
-          className="rounded-2xl border p-6 flex flex-col gap-5"
-          style={{ backgroundColor: t.cardBg, borderColor: t.border }}
-        >
-          <div className="flex items-center justify-between text-xs font-bold text-slate-400">
-            <span>Q{qIdx + 1} / {setQuestions.length}</span>
-            {q.unit && <span className="uppercase tracking-wider text-violet-300">Unit: {q.unit}</span>}
-          </div>
-
-          <h2 className="text-xl md:text-2xl font-black text-white leading-snug">{q.prompt}</h2>
-
-          {!currentResult ? (
-            <form onSubmit={handleLock} className="flex flex-col sm:flex-row gap-3">
-              <input
-                type="text"
-                value={guessText}
-                onChange={(e) => setGuessText(e.target.value)}
-                placeholder={`Enter estimate in ${q.unit || 'units'} (e.g. 45000, 1.2M, 3B)...`}
-                className="flex-1 rounded-xl border border-slate-700 bg-slate-900/90 px-4 py-3 text-base text-white font-mono focus:outline-none focus:border-violet-400"
-              />
-              <button
-                type="submit"
-                className="px-6 py-3 rounded-xl text-sm font-black cursor-pointer shrink-0"
-                style={{ backgroundColor: t.accent, color: t.accentText }}
-              >
-                Lock It In
-              </button>
-            </form>
-          ) : (
-            <div className="flex flex-col gap-4">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="rounded-xl border border-slate-700/70 bg-slate-900/80 p-3.5">
-                  <div className="text-[11px] uppercase text-slate-400">Your Guess</div>
-                  <div className="text-lg font-black text-white font-mono">
-                    {formatNumberCompact(currentResult.guess)}
-                  </div>
-                </div>
-                <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3.5">
-                  <div className="text-[11px] uppercase text-emerald-300">Real Answer</div>
-                  <div className="text-lg font-black text-emerald-300 font-mono">
+          {submitted && (
+            <div className="rounded-2xl border border-violet-200 bg-violet-50 p-5 flex flex-col gap-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div className="text-xs font-bold uppercase text-violet-600">Verified Exact Answer</div>
+                  <div className="text-2xl font-black text-slate-900 tabular-nums">
                     {formatNumberCompact(q.answer)} {q.unit}
                   </div>
                 </div>
-                <div className="rounded-xl border border-violet-500/40 bg-violet-500/10 p-3.5">
-                  <div className="text-[11px] uppercase text-violet-300">Calibration Score</div>
-                  <div className="text-lg font-black text-white">
-                    {currentResult.score}/5 · {currentResult.mult}× {currentResult.dir}
-                  </div>
+                <div className="text-right tabular-nums">
+                  <div className="text-xs font-bold uppercase text-violet-600">Calibration Score</div>
+                  <div className="text-2xl font-black text-emerald-700">{lastScore} / 1,000</div>
                 </div>
               </div>
 
-              {q.napkin && <p className="text-sm text-slate-200 leading-relaxed">{q.napkin}</p>}
+              <div className="h-3 rounded-full bg-violet-200 overflow-hidden">
+                <div
+                  className="h-full bg-violet-600 transition-all"
+                  style={{ width: `${Math.min(100, (lastScore / 1000) * 100)}%` }}
+                />
+              </div>
 
-              {q.math && q.math.length > 0 && (
-                <div className="rounded-xl border border-slate-700/60 bg-slate-900/60 p-4">
-                  <div className="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">
-                    Napkin Math Breakdown
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    {q.math.map(([label, step], i) => (
-                      <div key={i} className="flex items-center justify-between text-xs border-b border-slate-800 pb-1 last:border-0">
-                        <span className="text-slate-300">{label}</span>
-                        <span className="font-mono font-bold text-violet-300">{step}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {q.source && <div className="text-xs text-slate-400">Source: {q.source}</div>}
-
-              <div className="flex justify-end gap-2">
-                {qIdx + 1 < setQuestions.length ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setQIdx((i) => i + 1);
-                      setGuessText('');
-                    }}
-                    className="px-5 py-2.5 rounded-xl text-xs font-black flex items-center gap-1.5 cursor-pointer"
-                    style={{ backgroundColor: t.accent, color: t.accentText }}
-                  >
-                    <span>Next Question</span>
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={loadRandomTrio}
-                    className="px-5 py-2.5 rounded-xl text-xs font-black flex items-center gap-1.5 cursor-pointer"
-                    style={{ backgroundColor: t.accent, color: t.accentText }}
-                  >
-                    <Shuffle className="w-3.5 h-3.5" />
-                    <span>Play Another 3 Questions</span>
-                  </button>
+              <div className="flex flex-col gap-2 bg-white rounded-xl border border-violet-100 p-4">
+                <button
+                  type="button"
+                  onClick={() => setShowNapkin((s) => !s)}
+                  className="flex items-center justify-between text-xs font-black uppercase tracking-wider text-violet-700 cursor-pointer"
+                >
+                  <span>Back-of-the-Napkin Math Breakdown</span>
+                  {showNapkin ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                </button>
+                {showNapkin && (
+                  <>
+                    <p className="text-xs text-slate-600 leading-relaxed">{q.napkin}</p>
+                    <div className="divide-y divide-slate-100 text-xs mt-1">
+                      {(q.math || []).map(([label, val], idx) => (
+                        <div key={idx} className="py-1.5 flex items-center justify-between">
+                          <span className="text-slate-600 font-medium">{label}</span>
+                          <span className="font-black text-slate-900 tabular-nums">{val}</span>
+                        </div>
+                      ))}
+                    </div>
+                    {q.source && <div className="text-[11px] text-slate-400">Source: {q.source}</div>}
+                  </>
                 )}
               </div>
             </div>
@@ -732,151 +542,164 @@ export const FermiEngine: React.FC<EngineProps> = ({ activeTheme }) => {
   );
 };
 
-/* ==========================================================================
-   3. MAGNITUDLE HUB ENGINE (Measurement / Speed / Weight / Duration)
-   ========================================================================== */
-interface MagnitudleItem {
-  prompt: string;
-  category: string;
+// ============================================================================
+// 3. MAGNITUDLE SUITE HUB (magnitudle.com)
+// ============================================================================
+interface MagItem {
+  id: string;
+  mode: string;
+  title: string;
+  subtitle: string;
   unit: string;
-  answer: number;
+  value: number;
   hint: string;
 }
+interface MagBank {
+  items: MagItem[];
+}
 
-const MAGNITUDLE_ITEMS: MagnitudleItem[] = [
-  { prompt: 'Cruise speed of a Boeing 747-400', category: 'Speed', unit: 'km/h', answer: 917, hint: 'Subsonic jetliner cruising around Mach 0.85' },
-  { prompt: 'Weight of an adult African Bush Elephant (male)', category: 'Weight', unit: 'kg', answer: 6000, hint: 'Largest living terrestrial mammal' },
-  { prompt: 'Distance from New York City to London (great circle)', category: 'Distance', unit: 'km', answer: 5570, hint: 'Transatlantic flight spans ~7 hours' },
-  { prompt: 'Depth of the Challenger Deep in the Mariana Trench', category: 'Depth', unit: 'meters', answer: 10935, hint: 'Deeper than Mount Everest is tall' },
-  { prompt: 'Surface temperature of the Sun (photosphere)', category: 'Temp', unit: '°C', answer: 5500, hint: 'About 5,778 Kelvin' },
-  { prompt: 'Total runtime of all 3 extended Lord of the Rings films', category: 'Duration', unit: 'minutes', answer: 682, hint: 'Over 11 hours total' },
-  { prompt: 'Top dive speed of a Peregrine Falcon', category: 'Speed', unit: 'km/h', answer: 389, hint: 'Fastest animal on Earth in a hunting stoop' },
-  { prompt: 'Mass of one International Space Station', category: 'Weight', unit: 'kg', answer: 420000, hint: 'Roughly 420 metric tons in orbit' },
-  { prompt: 'Height of the Burj Khalifa spire tip', category: 'Height', unit: 'meters', answer: 828, hint: 'Tallest structure on Earth since 2009' },
-  { prompt: 'Average distance from Earth to the Moon', category: 'Distance', unit: 'km', answer: 384400, hint: 'Takes light ~1.28 seconds to cross' },
-  { prompt: 'Total length of the Great Wall of China (all branches)', category: 'Distance', unit: 'km', answer: 21196, hint: 'Includes Ming & pre-Ming wall surveys' },
-  { prompt: 'Weight of a Blue Whale heart alone', category: 'Weight', unit: 'kg', answer: 180, hint: 'About the size of a small golf cart' },
-  { prompt: 'Age of the Universe according to Planck satellite data', category: 'Time', unit: 'billion years', answer: 13.8, hint: 'Just under 14 billion years' },
-  { prompt: 'Escape velocity from Earth’s surface', category: 'Speed', unit: 'km/h', answer: 40270, hint: 'About 11.186 km per second' },
-  { prompt: 'Volume of Lake Superior', category: 'Volume', unit: 'km³', answer: 12100, hint: 'Holds ~10% of Earth’s surface fresh water' }
-];
-
-export const MagnitudleSuiteEngine: React.FC<EngineProps> = ({ activeTheme }) => {
-  const t = getThemeTokens(activeTheme);
-  const [roundIdx, setRoundIdx] = useState(() => dailySeedIndex(MAGNITUDLE_ITEMS.length, 7));
-  const [guesses, setGuesses] = useState<Array<{ val: number; dir: string; pctOff: number }>>([]);
+export const MagnitudleSuiteEngine: React.FC<EngineProps> = () => {
+  const [bank, setBank] = useState<MagBank | null>(null);
+  const [modeFilter, setModeFilter] = useState<string>('All');
+  const [idx, setIdx] = useState(0);
   const [input, setInput] = useState('');
-  const [won, setWon] = useState(false);
+  const [guesses, setGuesses] = useState<number[]>([]);
 
-  const item = MAGNITUDLE_ITEMS[roundIdx % MAGNITUDLE_ITEMS.length];
+  useEffect(() => {
+    loadStaticBank<MagBank>('webgames/magnitudle-hub-bank.json').then((d) => {
+      setBank(d);
+      if (d.items?.length) setIdx(dailySeedIndex(d.items.length, 303));
+    });
+  }, []);
+
+  const pool = useMemo(() => {
+    if (!bank?.items) return [];
+    return modeFilter === 'All' ? bank.items : bank.items.filter((x) => x.mode === modeFilter);
+  }, [bank, modeFilter]);
+
+  if (!bank || !pool.length) {
+    return <div className="p-8 text-center text-slate-400 text-sm">Loading Magnitudle Suite (1,389 items)...</div>;
+  }
+
+  const target = pool[idx % pool.length];
+  const won = guesses.some((g) => Math.abs(g - target.value) <= Math.max(0.05, Math.abs(target.value) * 0.05));
+  const lost = !won && guesses.length >= 6;
 
   const submitGuess = (e: React.FormEvent) => {
     e.preventDefault();
-    if (won || guesses.length >= 6) return;
-    const val = parseFlexibleNumber(input);
-    if (val === null) return;
-    const pctOff = Math.abs(val - item.answer) / Math.max(1e-9, Math.abs(item.answer));
-    const dir = pctOff <= 0.05 ? 'Exact' : val > item.answer ? 'Lower' : 'Higher';
-    setGuesses((prev) => [...prev, { val, dir, pctOff }]);
-    if (pctOff <= 0.05) setWon(true);
-    setInput('');
-  };
-
-  const nextPuzzle = () => {
-    setRoundIdx((i) => (i + 1) % MAGNITUDLE_ITEMS.length);
-    setGuesses([]);
-    setWon(false);
+    const num = parseFlexibleNumber(input);
+    if (num === null || won || lost) return;
+    setGuesses((prev) => [num, ...prev]);
     setInput('');
   };
 
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto p-4 md:p-6">
-      <div className="max-w-2xl mx-auto flex flex-col gap-4">
-        <div className="rounded-2xl border p-6 flex flex-col gap-4" style={{ backgroundColor: t.cardBg, borderColor: t.border }}>
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-extrabold uppercase tracking-widest text-cyan-400">
-              Magnitudle · {item.category}
-            </span>
+    <div className="flex-1 min-h-0 overflow-y-auto p-4 md:p-6 bg-[#F8FAFC] text-slate-900">
+      <div className="max-w-3xl mx-auto flex flex-col gap-4">
+        {/* Clean Light Header */}
+        <div className="bg-white rounded-2xl border border-slate-200 px-5 py-4 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+          <div>
+            <div className="text-xl font-black tracking-tight text-slate-900">MAGNITUDLE</div>
+            <div className="text-xs font-semibold text-slate-500 tabular-nums">
+              {pool.length.toLocaleString()} real-world measurement challenges · Guess within ±5%
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <select
+              value={modeFilter}
+              onChange={(e) => {
+                setModeFilter(e.target.value);
+                setIdx(0);
+                setGuesses([]);
+              }}
+              className="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-800"
+            >
+              {['All', 'Length / Height', 'Mass / Weight', 'Area', 'Speed', 'Duration', 'Temperature'].map((m) => (
+                <option key={m} value={m}>{m}</option>
+              ))}
+            </select>
             <button
               type="button"
-              onClick={nextPuzzle}
-              className="px-3 py-1.5 rounded-xl border text-xs font-bold text-slate-200 hover:bg-white/10 cursor-pointer flex items-center gap-1.5"
-              style={{ borderColor: t.border }}
+              onClick={() => {
+                setIdx(Math.floor(Math.random() * pool.length));
+                setGuesses([]);
+              }}
+              className="px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-extrabold cursor-pointer"
             >
-              <Shuffle className="w-3.5 h-3.5" />
-              <span>Next Challenge</span>
+              Random ({idx + 1}/{pool.length})
             </button>
           </div>
-          <h2 className="text-2xl font-black text-white">{item.prompt}</h2>
-          <div className="text-xs text-slate-400">Hint: {item.hint} · Target within ±5% wins!</div>
+        </div>
+
+        <div className="bg-white rounded-3xl border border-slate-200 shadow-md p-6 flex flex-col gap-4">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-extrabold uppercase tracking-widest text-cyan-700">
+              {target.mode} · Unit: {target.unit}
+            </span>
+            <span className="text-xs font-bold text-slate-400 tabular-nums">{guesses.length}/6 Tries</span>
+          </div>
+          <div>
+            <h2 className="text-2xl font-black text-slate-900">{target.title}</h2>
+            <p className="text-sm text-slate-600 mt-1">{target.subtitle}</p>
+            {guesses.length >= 2 && (
+              <p className="text-xs font-semibold text-cyan-700 mt-2 bg-cyan-50 border border-cyan-100 rounded-lg px-3 py-1.5">
+                Clue: {target.hint}
+              </p>
+            )}
+          </div>
 
           <form onSubmit={submitGuess} className="flex gap-2">
             <input
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              disabled={won || guesses.length >= 6}
-              placeholder={`Enter guess in ${item.unit}...`}
-              className="flex-1 rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-white font-mono focus:outline-none"
+              disabled={won || lost}
+              placeholder={`Estimate in ${target.unit} (e.g. 120, 4.5k, 2M)...`}
+              className="flex-1 rounded-xl border-2 border-slate-200 focus:border-cyan-600 px-4 py-2.5 text-sm font-bold text-slate-900 focus:outline-none tabular-nums"
             />
             <button
               type="submit"
-              disabled={won || guesses.length >= 6}
-              className="px-5 py-2.5 rounded-xl text-xs font-black cursor-pointer disabled:opacity-50"
-              style={{ backgroundColor: t.accent, color: t.accentText }}
+              disabled={won || lost}
+              className="px-5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-black cursor-pointer disabled:opacity-40"
             >
-              Guess ({guesses.length}/6)
+              Guess
             </button>
           </form>
 
           <div className="flex flex-col gap-2">
             {guesses.map((g, i) => {
-              const badgeColor =
-                g.pctOff <= 0.05
-                  ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300'
-                  : g.pctOff <= 0.2
-                  ? 'bg-amber-500/20 border-amber-500/50 text-amber-300'
-                  : 'bg-slate-800 border-slate-700 text-slate-200';
+              const ratio = Math.abs(g - target.value) / Math.max(0.01, Math.abs(target.value));
+              const cls =
+                ratio <= 0.05
+                  ? 'bg-emerald-500 border-emerald-600 text-white'
+                  : ratio <= 0.25
+                  ? 'bg-amber-400 border-amber-500 text-slate-950'
+                  : 'bg-slate-200 border-slate-300 text-slate-800';
               return (
-                <div key={i} className={`rounded-xl border px-4 py-2.5 flex items-center justify-between text-sm ${badgeColor}`}>
-                  <span className="font-mono font-bold">
-                    {formatNumberCompact(g.val)} {item.unit}
-                  </span>
-                  <span className="font-extrabold flex items-center gap-1.5 text-xs">
-                    {g.dir === 'Exact' ? (
-                      <>
-                        <Check className="w-4 h-4" /> Spot On!
-                      </>
-                    ) : g.dir === 'Higher' ? (
-                      <>
-                        <ArrowUp className="w-4 h-4" /> Go Higher
-                      </>
-                    ) : (
-                      <>
-                        <ArrowDown className="w-4 h-4" /> Go Lower
-                      </>
-                    )}
+                <div key={i} className={`rounded-xl border px-4 py-2.5 flex items-center justify-between text-sm font-black tabular-nums ${cls}`}>
+                  <span>{formatNumberCompact(g)} {target.unit}</span>
+                  <span>
+                    {ratio <= 0.05 ? '✓ EXACT WINDOW' : g < target.value ? '▲ HIGHER' : '▼ LOWER'}
                   </span>
                 </div>
               );
             })}
           </div>
 
-          {(won || guesses.length >= 6) && (
-            <div className="rounded-xl border border-cyan-500/40 bg-cyan-500/10 p-4 flex items-center justify-between">
-              <div className="text-sm text-white">
-                {won ? 'Locked in!' : 'Out of guesses!'} Exact value:{' '}
-                <strong className="text-cyan-300 font-mono">
-                  {formatNumberCompact(item.answer)} {item.unit}
-                </strong>
+          {(won || lost) && (
+            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 flex items-center justify-between">
+              <div className="text-sm font-black text-slate-900 tabular-nums">
+                {won ? 'Solved!' : 'Out of guesses!'} Answer: {formatNumberCompact(target.value)} {target.unit}
               </div>
               <button
                 type="button"
-                onClick={nextPuzzle}
-                className="px-4 py-2 rounded-xl text-xs font-black cursor-pointer"
-                style={{ backgroundColor: t.accent, color: t.accentText }}
+                onClick={() => {
+                  setIdx((i) => (i + 1) % pool.length);
+                  setGuesses([]);
+                }}
+                className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-black cursor-pointer"
               >
-                Next
+                Next →
               </button>
             </div>
           )}
@@ -886,697 +709,730 @@ export const MagnitudleSuiteEngine: React.FC<EngineProps> = ({ activeTheme }) =>
   );
 };
 
-/* ==========================================================================
-   4. HIGHER LOWER & MORE OR LESS ENGINE
-   ========================================================================== */
+// ============================================================================
+// 4. HIGHER LOWER GAME & MORE OR LESS (higherlowergame.com / moreorless.io)
+// ============================================================================
 interface HLItem {
-  label: string;
-  sub: string;
+  title: string;
+  subtitle: string;
   value: number;
   unit: string;
 }
+interface HLBank {
+  items: HLItem[];
+}
 
-const SEARCH_VOLUME_DATA: HLItem[] = [
-  { label: 'YouTube', sub: 'Video Platform', value: 185000000, unit: 'monthly searches' },
-  { label: 'Weather', sub: 'Daily Forecast', value: 151000000, unit: 'monthly searches' },
-  { label: 'Minecraft', sub: 'Sandbox Game', value: 45500000, unit: 'monthly searches' },
-  { label: 'Amazon', sub: 'E-Commerce', value: 166000000, unit: 'monthly searches' },
-  { label: 'Taylor Swift', sub: 'Music Artist', value: 30400000, unit: 'monthly searches' },
-  { label: 'Roblox', sub: 'Gaming Platform', value: 55600000, unit: 'monthly searches' },
-  { label: 'ChatGPT', sub: 'AI Tool', value: 92400000, unit: 'monthly searches' },
-  { label: 'Fortnite', sub: 'Battle Royale', value: 24900000, unit: 'monthly searches' },
-  { label: 'Netflix', sub: 'Streaming', value: 83100000, unit: 'monthly searches' },
-  { label: 'Premier League', sub: 'Football League', value: 37200000, unit: 'monthly searches' },
-  { label: 'Spotify', sub: 'Music Streaming', value: 68000000, unit: 'monthly searches' },
-  { label: 'Lionel Messi', sub: 'Footballer', value: 20400000, unit: 'monthly searches' },
-  { label: 'Wikipedia', sub: 'Encyclopedia', value: 61200000, unit: 'monthly searches' },
-  { label: 'Pokemon', sub: 'Franchise', value: 16500000, unit: 'monthly searches' },
-  { label: 'NBA', sub: 'Basketball League', value: 49500000, unit: 'monthly searches' },
-  { label: 'Pizza', sub: 'Food', value: 13600000, unit: 'monthly searches' },
-  { label: 'Instagram', sub: 'Social Media', value: 124000000, unit: 'monthly searches' },
-  { label: 'Grand Theft Auto VI', sub: 'Video Game', value: 11100000, unit: 'monthly searches' },
-  { label: 'NASA', sub: 'Space Agency', value: 9140000, unit: 'monthly searches' },
-  { label: 'chess.com', sub: 'Online Chess', value: 27400000, unit: 'monthly searches' }
-];
-
-const MORE_OR_LESS_MODES: Record<string, HLItem[]> = {
-  Populations: [
-    { label: 'India', sub: 'South Asia', value: 1441000000, unit: 'people' },
-    { label: 'China', sub: 'East Asia', value: 1425000000, unit: 'people' },
-    { label: 'United States', sub: 'North America', value: 341000000, unit: 'people' },
-    { label: 'Indonesia', sub: 'Southeast Asia', value: 279000000, unit: 'people' },
-    { label: 'Brazil', sub: 'South America', value: 217000000, unit: 'people' },
-    { label: 'Japan', sub: 'East Asia', value: 123000000, unit: 'people' },
-    { label: 'Germany', sub: 'Europe', value: 84000000, unit: 'people' },
-    { label: 'United Kingdom', sub: 'Europe', value: 68000000, unit: 'people' },
-    { label: 'South Korea', sub: 'East Asia', value: 51700000, unit: 'people' },
-    { label: 'Canada', sub: 'North America', value: 41000000, unit: 'people' },
-    { label: 'Australia', sub: 'Oceania', value: 27000000, unit: 'people' },
-    { label: 'Nigeria', sub: 'West Africa', value: 229000000, unit: 'people' }
-  ],
-  'Box Office': [
-    { label: 'Avatar (2009)', sub: 'Sci-Fi', value: 2923706026, unit: 'USD gross' },
-    { label: 'Avengers: Endgame', sub: 'Action', value: 2799439100, unit: 'USD gross' },
-    { label: 'Titanic (1997)', sub: 'Drama', value: 2264743305, unit: 'USD gross' },
-    { label: 'Inside Out 2', sub: 'Animation', value: 1698765616, unit: 'USD gross' },
-    { label: 'Top Gun: Maverick', sub: 'Action', value: 1495696292, unit: 'USD gross' },
-    { label: 'Barbie (2023)', sub: 'Comedy', value: 1445638421, unit: 'USD gross' },
-    { label: 'Super Mario Bros. Movie', sub: 'Animation', value: 1361976691, unit: 'USD gross' },
-    { label: 'Spider-Man: No Way Home', sub: 'Action', value: 1921847111, unit: 'USD gross' },
-    { label: 'Jurassic World', sub: 'Sci-Fi', value: 1671537444, unit: 'USD gross' },
-    { label: 'The Dark Knight', sub: 'Action', value: 1008486720, unit: 'USD gross' }
-  ],
-  Heights: [
-    { label: 'Mount Everest', sub: 'Himalayas', value: 8849, unit: 'meters' },
-    { label: 'Burj Khalifa', sub: 'Dubai', value: 828, unit: 'meters' },
-    { label: 'Eiffel Tower', sub: 'Paris', value: 330, unit: 'meters' },
-    { label: 'Empire State Building', sub: 'New York', value: 443, unit: 'meters' },
-    { label: 'Statue of Liberty', sub: 'Including pedestal', value: 93, unit: 'meters' },
-    { label: 'K2', sub: 'Karakoram', value: 8611, unit: 'meters' },
-    { label: 'CN Tower', sub: 'Toronto', value: 553, unit: 'meters' },
-    { label: 'Golden Gate Bridge Tower', sub: 'San Francisco', value: 227, unit: 'meters' },
-    { label: 'Great Pyramid of Giza', sub: 'Original height', value: 146, unit: 'meters' }
-  ]
-};
-
-export const HigherLowerEngine: React.FC<EngineProps> = ({ gameId, activeTheme }) => {
-  const t = getThemeTokens(activeTheme);
-  const isMoreOrLess = gameId === 'more-or-less';
-  const [mode, setMode] = useState<string>(isMoreOrLess ? 'Populations' : 'Google Searches');
-  const pool = isMoreOrLess ? MORE_OR_LESS_MODES[mode] || MORE_OR_LESS_MODES.Populations : SEARCH_VOLUME_DATA;
-
-  const [deck, setDeck] = useState<HLItem[]>(() => [...pool].sort(() => Math.random() - 0.5));
-  const [idx, setIdx] = useState(0);
+export const HigherLowerEngine: React.FC<EngineProps> = ({ gameId }) => {
+  const [hlBank, setHlBank] = useState<HLBank | null>(null);
+  const [mode, setMode] = useState<string>('All Topics');
+  const [pair, setPair] = useState<[number, number]>([0, 1]);
   const [streak, setStreak] = useState(0);
-  const [best, setBest] = useState(0);
-  const [revealed, setRevealed] = useState<'win' | 'lose' | null>(null);
+  const [best, setBest] = useState<number>(() => {
+    try { return Number(localStorage.getItem(`webgame_best_${gameId}`) || '0'); } catch { return 0; }
+  });
+  const [resultState, setResultState] = useState<'idle' | 'win' | 'loss'>('idle');
 
-  const resetDeck = (nextMode: string) => {
-    setMode(nextMode);
-    const src = isMoreOrLess ? MORE_OR_LESS_MODES[nextMode] || MORE_OR_LESS_MODES.Populations : SEARCH_VOLUME_DATA;
-    setDeck([...src].sort(() => Math.random() - 0.5));
-    setIdx(0);
-    setStreak(0);
-    setRevealed(null);
-  };
+  useEffect(() => {
+    loadStaticBank<HLBank>('webgames/higher-lower-bank.json').then((d) => {
+      setHlBank(d);
+      if (d.items?.length > 2) {
+        const a = Math.floor(Math.random() * d.items.length);
+        const b = (a + 1 + Math.floor(Math.random() * 15)) % d.items.length;
+        setPair([a, b]);
+      }
+    });
+  }, []);
 
-  const left = deck[idx % deck.length];
-  const right = deck[(idx + 1) % deck.length];
+  if (!hlBank?.items?.length) {
+    return <div className="p-8 text-center text-slate-400 text-sm">Loading 1,399 real comparison topics...</div>;
+  }
 
-  const handleChoice = (choice: 'higher' | 'lower') => {
-    if (revealed) return;
+  const items = hlBank.items;
+  const left = items[pair[0] % items.length];
+  const right = items[pair[1] % items.length];
+
+  const handleChoice = (dir: 'higher' | 'lower') => {
+    if (resultState !== 'idle') return;
     const isCorrect =
-      (choice === 'higher' && right.value >= left.value) ||
-      (choice === 'lower' && right.value <= left.value);
+      dir === 'higher' ? right.value >= left.value : right.value <= left.value;
+
     if (isCorrect) {
-      setRevealed('win');
       const nextStreak = streak + 1;
       setStreak(nextStreak);
-      setBest((b) => Math.max(b, nextStreak));
+      if (nextStreak > best) {
+        setBest(nextStreak);
+        try { localStorage.setItem(`webgame_best_${gameId}`, String(nextStreak)); } catch {}
+      }
+      setResultState('win');
       setTimeout(() => {
-        setIdx((i) => i + 1);
-        setRevealed(null);
-      }, 950);
+        let nextIdx = Math.floor(Math.random() * items.length);
+        if (nextIdx === pair[1]) nextIdx = (nextIdx + 7) % items.length;
+        setPair([pair[1], nextIdx]);
+        setResultState('idle');
+      }, 1100);
     } else {
-      setRevealed('lose');
+      setResultState('loss');
     }
   };
 
+  const resetGame = () => {
+    const a = Math.floor(Math.random() * items.length);
+    const b = (a + 3) % items.length;
+    setPair([a, b]);
+    setStreak(0);
+    setResultState('idle');
+  };
+
+  const isMoreOrLess = gameId === 'more-or-less';
+
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto p-4 md:p-6">
-      <div className="max-w-4xl mx-auto flex flex-col gap-4">
-        <div
-          className="rounded-2xl border p-4 flex flex-wrap items-center justify-between gap-3"
-          style={{ backgroundColor: t.cardBg, borderColor: t.border }}
-        >
-          <div className="flex items-center gap-2 flex-wrap">
-            {isMoreOrLess ? (
-              Object.keys(MORE_OR_LESS_MODES).map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  onClick={() => resetDeck(m)}
-                  className="px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer"
-                  style={{
-                    backgroundColor: mode === m ? t.accent : t.headerBg,
-                    borderColor: mode === m ? t.accent : t.border,
-                    color: mode === m ? t.accentText : '#cbd5e1'
-                  }}
-                >
-                  {m}
-                </button>
-              ))
-            ) : (
-              <span className="text-sm font-black text-white">Monthly Google Search Duels</span>
-            )}
+    <div className="flex-1 min-h-0 flex flex-col relative bg-[#0c0e14] text-white overflow-hidden">
+      {/* Top Floating Score Strip */}
+      <div className="z-20 px-5 py-3 flex items-center justify-between bg-black/50 backdrop-blur-md border-b border-white/10">
+        <div className="text-xs font-black tracking-widest uppercase text-slate-300">
+          {isMoreOrLess ? 'MORE OR LESS · 1,399 REAL TOPICS' : 'THE HIGHER LOWER GAME · WIKIPEDIA TRAFFIC'}
+        </div>
+        {isMoreOrLess && (
+          <div className="hidden sm:flex items-center gap-1.5">
+            {['All Topics', 'Pop Culture', 'Global'].map((m) => (
+              <button
+                key={m}
+                type="button"
+                onClick={() => setMode(m)}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${
+                  mode === m ? 'bg-emerald-500 text-slate-950' : 'bg-white/10 text-slate-300'
+                }`}
+              >
+                {m}
+              </button>
+            ))}
           </div>
-          <div className="flex items-center gap-3 text-xs font-black">
-            <span className="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-              Streak: {streak}
-            </span>
-            <span className="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 border border-slate-700">
-              Best: {best}
-            </span>
+        )}
+        <div className="flex items-center gap-4 text-xs font-extrabold tabular-nums">
+          <span className="text-slate-300">High Score: <strong className="text-white">{best}</strong></span>
+          <span className="text-emerald-400">Streak: <strong>{streak}</strong></span>
+        </div>
+      </div>
+
+      {/* Iconic Full-Bleed Split Screen Duel */}
+      <div className="flex-1 grid grid-cols-1 md:grid-cols-2 relative">
+        {/* Left Panel (Known Value) */}
+        <div
+          className="relative flex flex-col items-center justify-center p-8 text-center border-b md:border-b-0 md:border-r border-white/15"
+          style={{
+            background: 'radial-gradient(circle at center, rgba(16,185,129,0.22) 0%, #101622 75%)'
+          }}
+        >
+          <div className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2">
+            {left.subtitle}
+          </div>
+          <h2 className="text-3xl md:text-4xl font-black text-white max-w-md leading-tight">
+            &ldquo;{left.title}&rdquo;
+          </h2>
+          <div className="text-sm text-slate-300 mt-4">has</div>
+          <div className="text-5xl md:text-6xl font-black text-amber-300 mt-1 tabular-nums tracking-tight">
+            {left.value.toLocaleString()}
+          </div>
+          <div className="text-xs font-bold uppercase tracking-widest text-slate-400 mt-2">
+            {left.unit}
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* Center VS Badge */}
+        <div className="hidden md:flex items-center justify-center absolute inset-y-0 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
           <div
-            className="rounded-2xl border p-8 flex flex-col items-center justify-center text-center gap-2 min-h-[260px]"
-            style={{ backgroundColor: t.cardBg, borderColor: t.border }}
+            className={`w-16 h-16 rounded-full border-4 border-white/20 flex items-center justify-center font-black text-xl shadow-2xl transition-colors duration-300 ${
+              resultState === 'win'
+                ? 'bg-emerald-500 text-slate-950'
+                : resultState === 'loss'
+                ? 'bg-rose-600 text-white'
+                : 'bg-white text-slate-950'
+            }`}
           >
-            <span className="text-xs uppercase tracking-widest text-slate-400 font-bold">{left.sub}</span>
-            <h2 className="text-2xl md:text-3xl font-black text-white">{left.label}</h2>
-            <div className="text-xs text-slate-400 mt-2">has</div>
-            <div className="text-3xl font-black text-emerald-400 font-mono">
-              {formatNumberCompact(left.value)}
-            </div>
-            <div className="text-xs text-slate-400">{left.unit}</div>
+            {resultState === 'win' ? <Check className="w-8 h-8" /> : resultState === 'loss' ? <X className="w-8 h-8" /> : 'VS'}
           </div>
+        </div>
 
-          <div
-            className="rounded-2xl border p-8 flex flex-col items-center justify-center text-center gap-3 min-h-[260px]"
-            style={{
-              backgroundColor:
-                revealed === 'win' ? '#052e1c' : revealed === 'lose' ? '#2c0b16' : t.cardBg,
-              borderColor: revealed === 'win' ? '#10b981' : revealed === 'lose' ? '#f43f5e' : t.border
-            }}
-          >
-            <span className="text-xs uppercase tracking-widest text-slate-400 font-bold">{right.sub}</span>
-            <h2 className="text-2xl md:text-3xl font-black text-white">{right.label}</h2>
+        {/* Right Panel (Challenger) */}
+        <div
+          className="relative flex flex-col items-center justify-center p-8 text-center"
+          style={{
+            background: 'radial-gradient(circle at center, rgba(59,130,246,0.20) 0%, #0b101b 75%)'
+          }}
+        >
+          <div className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2">
+            {right.subtitle}
+          </div>
+          <h2 className="text-3xl md:text-4xl font-black text-white max-w-md leading-tight">
+            &ldquo;{right.title}&rdquo;
+          </h2>
 
-            {revealed ? (
-              <>
-                <div className="text-3xl font-black font-mono text-white">
-                  {formatNumberCompact(right.value)}
-                </div>
-                <div className="text-xs font-bold uppercase tracking-wider text-slate-300">
-                  {revealed === 'win' ? 'Correct! Next up...' : `Game Over! Streak: ${streak}`}
-                </div>
-                {revealed === 'lose' && (
-                  <button
-                    type="button"
-                    onClick={() => resetDeck(mode)}
-                    className="mt-2 px-5 py-2.5 rounded-xl text-xs font-black cursor-pointer"
-                    style={{ backgroundColor: t.accent, color: t.accentText }}
-                  >
-                    Play Again
-                  </button>
-                )}
-              </>
-            ) : (
-              <div className="flex flex-col sm:flex-row gap-2.5 mt-2 w-full max-w-xs">
-                <button
-                  type="button"
-                  onClick={() => handleChoice('higher')}
-                  className="flex-1 py-3 px-4 rounded-xl bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 font-black text-sm hover:bg-emerald-500/30 flex items-center justify-center gap-1.5 cursor-pointer"
-                >
-                  <ArrowUp className="w-4 h-4" />
-                  <span>Higher</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleChoice('lower')}
-                  className="flex-1 py-3 px-4 rounded-xl bg-rose-500/20 border border-rose-500/50 text-rose-300 font-black text-sm hover:bg-rose-500/30 flex items-center justify-center gap-1.5 cursor-pointer"
-                >
-                  <ArrowDown className="w-4 h-4" />
-                  <span>Lower</span>
-                </button>
+          {resultState === 'idle' ? (
+            <div className="mt-6 flex flex-col items-center gap-3 w-full max-w-xs">
+              <div className="text-xs text-slate-300 font-semibold">
+                {right.unit} compared to <strong className="text-white">{left.title}</strong>:
               </div>
-            )}
-          </div>
+              <button
+                type="button"
+                onClick={() => handleChoice('higher')}
+                className="w-full py-3.5 px-6 rounded-full border-2 border-white bg-transparent hover:bg-white hover:text-slate-950 text-white font-black text-base flex items-center justify-center gap-2 transition-all cursor-pointer"
+              >
+                <span>Higher</span>
+                <TrendingUp className="w-4 h-4 text-emerald-400" />
+              </button>
+              <button
+                type="button"
+                onClick={() => handleChoice('lower')}
+                className="w-full py-3.5 px-6 rounded-full border-2 border-white bg-transparent hover:bg-white hover:text-slate-950 text-white font-black text-base flex items-center justify-center gap-2 transition-all cursor-pointer"
+              >
+                <span>Lower</span>
+                <TrendingDown className="w-4 h-4 text-rose-400" />
+              </button>
+            </div>
+          ) : (
+            <div className="mt-5 flex flex-col items-center gap-3">
+              <div className={`text-5xl md:text-6xl font-black tabular-nums ${resultState === 'win' ? 'text-emerald-400' : 'text-rose-400'}`}>
+                {right.value.toLocaleString()}
+              </div>
+              <div className="text-xs font-bold uppercase tracking-widest text-slate-400">
+                {right.unit}
+              </div>
+              {resultState === 'loss' && (
+                <button
+                  type="button"
+                  onClick={resetGame}
+                  className="mt-2 px-6 py-3 rounded-full bg-white text-slate-950 font-black text-sm hover:bg-slate-200 cursor-pointer flex items-center gap-2"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                  <span>Play Again (Scored {streak})</span>
+                </button>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>
   );
 };
 
-/* ==========================================================================
-   5. COSTCODLE (3,399 Real Bulk Items) & HOUSLE ENGINE
-   ========================================================================== */
+// ============================================================================
+// 5. COSTCODLE (costcodle.com) & HOUSLE (housle.house)
+// ============================================================================
 interface CostcoItem {
-  id: string;
+  id?: string | number;
   name: string;
-  price: number;
-  priceStr: string;
+  price: number | string;
   image?: string;
 }
-
-interface HouseListing {
+interface CostcoBank {
+  items: CostcoItem[];
+}
+interface HousleItem {
+  id: string;
   city: string;
+  neighborhood: string;
   style: string;
+  archDesc: string;
+  accent: string;
   beds: number;
   baths: number;
   sqft: number;
+  lotSqft: number;
   year: number;
-  highlights: string[];
   price: number;
+  clues: string[];
+}
+interface HousleBank {
+  listings: HousleItem[];
 }
 
-const HOUSLE_LISTINGS: HouseListing[] = [
-  { city: 'Austin, TX (Zilker)', style: 'Modern Craftsman', beds: 4, baths: 3, sqft: 2650, year: 2019, highlights: ['Pool & covered patio', 'White oak floors', 'Walk to Barton Springs'], price: 1295000 },
-  { city: 'Columbus, OH (German Village)', style: 'Brick Victorian', beds: 3, baths: 2.5, sqft: 2100, year: 1898, highlights: ['Exposed brick walls', 'Slate roof', 'Carriage house garage'], price: 685000 },
-  { city: 'Seattle, WA (Ballard)', style: 'Pacific Contemporary', beds: 3, baths: 2.5, sqft: 1980, year: 2021, highlights: ['Rooftop deck', 'Olympic Mountain views', 'Heat pump HVAC'], price: 965000 },
-  { city: 'Boise, ID (North End)', style: 'Bungalow', beds: 3, baths: 2, sqft: 1750, year: 1934, highlights: ['Mature tree-lined street', 'Finished basement', 'Detached studio'], price: 590000 },
-  { city: 'Denver, CO (Wash Park)', style: 'Tudor Revival', beds: 4, baths: 3.5, sqft: 3120, year: 2017, highlights: ['Chef kitchen island', 'Mountain sunset deck', 'Finished rec room'], price: 1480000 },
-  { city: 'Charlotte, NC (Dilworth)', style: 'Colonial Porch', beds: 4, baths: 3, sqft: 2800, year: 2014, highlights: ['Wraparound front porch', 'Fenced yard', 'Bonus loft'], price: 890000 },
-  { city: 'Minneapolis, MN (Linden Hills)', style: 'Prairie Four-Square', beds: 4, baths: 2.5, sqft: 2420, year: 1922, highlights: ['Wood-burning fireplace', 'Sunroom', '2 blocks from Lake Harriet'], price: 725000 },
-  { city: 'Phoenix, AZ (Arcadia)', style: 'Mid-Century Ranch', beds: 4, baths: 3, sqft: 2580, year: 1966, highlights: ['Camelback Mountain view', 'Saltwater pool', 'Citrus orchard yard'], price: 1150000 },
-  { city: 'Buffalo, NY (Elmwood Village)', style: 'Classic Colonial', beds: 4, baths: 2, sqft: 2240, year: 1918, highlights: ['Original chestnut trim', '2-car garage', 'Updated quartz kitchen'], price: 379000 },
-  { city: 'San Diego, CA (North Park)', style: 'Spanish Revival', beds: 3, baths: 2, sqft: 1620, year: 1929, highlights: ['Terracotta courtyard', 'ADU studio potential', 'Walkable cafes'], price: 1120000 },
-  { city: 'Pittsburgh, PA (Squirrel Hill)', style: 'Stone Brick Colonial', beds: 4, baths: 2.5, sqft: 2350, year: 1938, highlights: ['Hardwood throughout', 'Private tiered garden', 'Near Frick Park'], price: 545000 },
-  { city: 'Miami, FL (Coral Gables)', style: 'Mediterranean Villa', beds: 4, baths: 3.5, sqft: 2950, year: 2016, highlights: ['Impact glass windows', 'Plunge pool', 'Summer outdoor kitchen'], price: 1690000 }
-];
-
-export const PriceGuessEngine: React.FC<EngineProps> = ({ gameId, activeTheme }) => {
-  const t = getThemeTokens(activeTheme);
-  const isCostco = gameId === 'costcodle';
-  const [costcoItems, setCostcoItems] = useState<CostcoItem[]>([]);
+export const PriceGuessEngine: React.FC<EngineProps> = ({ gameId }) => {
+  const [costcoBank, setCostcoBank] = useState<CostcoBank | null>(null);
+  const [housleBank, setHousleBank] = useState<HousleBank | null>(null);
   const [idx, setIdx] = useState(0);
-  const [guesses, setGuesses] = useState<Array<{ val: number; status: 'win' | 'close' | 'far'; dir: 'up' | 'down' | 'ok' }>>([]);
   const [input, setInput] = useState('');
-  const [imgErr, setImgErr] = useState(false);
+  const [guesses, setGuesses] = useState<number[]>([]);
+  const [imgFailed, setImgFailed] = useState(false);
 
   useEffect(() => {
-    if (!isCostco) {
-      setIdx(dailySeedIndex(HOUSLE_LISTINGS.length, 33));
-      return;
+    if (gameId === 'costcodle') {
+      loadStaticBank<CostcoBank>('webgames/costcodle-bank.json').then((d) => {
+        setCostcoBank(d);
+        if (d.items?.length) setIdx(dailySeedIndex(d.items.length, 404));
+      });
+    } else {
+      loadStaticBank<HousleBank>('webgames/housle-bank.json').then((d) => {
+        setHousleBank(d);
+        if (d.listings?.length) setIdx(dailySeedIndex(d.listings.length, 505));
+      });
     }
-    let alive = true;
-    loadStaticBank<{ items: CostcoItem[] }>('webgames/costcodle-bank.json')
-      .then((d) => {
-        if (!alive) return;
-        setCostcoItems(d.items || []);
-        if (d.items?.length) setIdx(dailySeedIndex(d.items.length, 99));
-      })
-      .catch(() => {});
-    return () => {
-      alive = false;
+  }, [gameId]);
+
+  if (gameId === 'costcodle') {
+    if (!costcoBank?.items?.length) {
+      return <div className="p-8 text-center text-slate-400 text-sm">Loading Costcodle (3,399 Costco warehouse items)...</div>;
+    }
+    const item = costcoBank.items[idx % costcoBank.items.length];
+    const targetPrice = Number(String(item.price).replace(/[^0-9.]/g, '')) || 19.99;
+    const won = guesses.some((g) => Math.abs(g - targetPrice) / targetPrice <= 0.05);
+    const lost = !won && guesses.length >= 6;
+
+    const submitCostco = (e: React.FormEvent) => {
+      e.preventDefault();
+      const val = parseFlexibleNumber(input);
+      if (val === null || val <= 0 || won || lost) return;
+      setGuesses((prev) => [...prev, val]);
+      setInput('');
     };
-  }, [isCostco]);
 
-  const currentCostco = costcoItems[idx % Math.max(1, costcoItems.length)];
-  const currentHouse = HOUSLE_LISTINGS[idx % HOUSLE_LISTINGS.length];
-  const targetPrice = isCostco ? currentCostco?.price || 19.99 : currentHouse.price;
-
-  const won = guesses.some((g) => g.status === 'win');
-  const lost = !won && guesses.length >= 6;
-
-  const submitGuess = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (won || lost) return;
-    const val = parseFlexibleNumber(input);
-    if (!val || val <= 0) return;
-    const pct = Math.abs(val - targetPrice) / targetPrice;
-    const status = pct <= 0.05 ? 'win' : pct <= 0.2 ? 'close' : 'far';
-    const dir = status === 'win' ? 'ok' : val < targetPrice ? 'up' : 'down';
-    setGuesses((prev) => [...prev, { val, status, dir }]);
-    setInput('');
-  };
-
-  const nextItem = () => {
-    const len = isCostco ? costcoItems.length : HOUSLE_LISTINGS.length;
-    setIdx(Math.floor(Math.random() * Math.max(1, len)));
-    setGuesses([]);
-    setInput('');
-    setImgErr(false);
-  };
-
-  if (isCostco && !currentCostco) {
-    return <div className="p-8 text-center text-slate-300 text-sm">Loading 3,399 real Costcodle items...</div>;
-  }
-
-  return (
-    <div className="flex-1 min-h-0 overflow-y-auto p-4 md:p-6">
-      <div className="max-w-2xl mx-auto flex flex-col gap-4">
-        <div className="rounded-2xl border p-6 flex flex-col gap-4" style={{ backgroundColor: t.cardBg, borderColor: t.border }}>
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-extrabold uppercase tracking-widest" style={{ color: t.accent }}>
-              {isCostco ? `Costcodle · ${costcoItems.length.toLocaleString()} Bulk Products` : 'Housle · Real Estate Pricing'}
-            </span>
-            <button
-              type="button"
-              onClick={nextItem}
-              className="px-3 py-1.5 rounded-xl border text-xs font-bold text-slate-200 hover:bg-white/10 flex items-center gap-1.5 cursor-pointer"
-              style={{ borderColor: t.border }}
-            >
-              <Shuffle className="w-3.5 h-3.5" />
-              <span>{isCostco ? 'Next Item' : 'Next House'}</span>
-            </button>
-          </div>
-
-          {isCostco && currentCostco ? (
-            <div className="rounded-2xl border p-5 bg-slate-900/70 border-slate-700/60 flex flex-col sm:flex-row items-center gap-5">
-              {currentCostco.image && !imgErr ? (
-                <img
-                  src={currentCostco.image}
-                  alt={currentCostco.name}
-                  onError={() => setImgErr(true)}
-                  className="w-28 h-28 rounded-xl object-contain bg-white p-2 shrink-0"
-                />
-              ) : (
-                <div className="w-28 h-28 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-center p-2 text-xs font-black text-rose-300 shrink-0">
-                  WAREHOUSE CLUB ITEM
-                </div>
-              )}
-              <div>
-                <div className="text-xs text-slate-400 font-semibold uppercase">Guess Retail Price (±5% wins)</div>
-                <h2 className="text-lg sm:text-xl font-black text-white mt-1">{currentCostco.name}</h2>
-              </div>
+    return (
+      <div className="flex-1 min-h-0 overflow-y-auto bg-[#F3F4F6] text-slate-900 p-4 md:p-6">
+        <div className="max-w-lg mx-auto flex flex-col gap-4">
+          {/* Authentic Costco Wordmark Header */}
+          <div className="bg-white rounded-2xl border border-slate-200 px-5 py-3 flex items-center justify-between shadow-xs">
+            <div className="flex items-center gap-1.5 font-black italic text-2xl tracking-tight">
+              <span style={{ color: '#E31837' }}>COSTCO</span>
+              <span style={{ color: '#005DAA' }}>DLE</span>
             </div>
-          ) : (
-            <div className="rounded-2xl border p-5 bg-slate-900/70 border-slate-700/60 flex flex-col gap-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-xl font-black text-white">{currentHouse.city}</h2>
-                <span className="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/30">
-                  {currentHouse.style}
-                </span>
-              </div>
-              <div className="grid grid-cols-4 gap-2 text-center">
-                <div className="rounded-xl bg-slate-800/80 p-2">
-                  <div className="text-sm font-black text-white">{currentHouse.beds}</div>
-                  <div className="text-[10px] text-slate-400">BEDS</div>
-                </div>
-                <div className="rounded-xl bg-slate-800/80 p-2">
-                  <div className="text-sm font-black text-white">{currentHouse.baths}</div>
-                  <div className="text-[10px] text-slate-400">BATHS</div>
-                </div>
-                <div className="rounded-xl bg-slate-800/80 p-2">
-                  <div className="text-sm font-black text-white">{currentHouse.sqft.toLocaleString()}</div>
-                  <div className="text-[10px] text-slate-400">SQ FT</div>
-                </div>
-                <div className="rounded-xl bg-slate-800/80 p-2">
-                  <div className="text-sm font-black text-white">{currentHouse.year}</div>
-                  <div className="text-[10px] text-slate-400">BUILT</div>
-                </div>
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {currentHouse.highlights.map((h) => (
-                  <span key={h} className="text-xs px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700">
-                    {h}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <form onSubmit={submitGuess} className="flex gap-2">
-            <input
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              disabled={won || lost}
-              placeholder={isCostco ? 'Enter price (e.g. 14.99)' : 'Enter asking price (e.g. 850k or 1.2M)'}
-              className="flex-1 rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-base text-white font-mono focus:outline-none"
-            />
-            <button
-              type="submit"
-              disabled={won || lost}
-              className="px-5 py-3 rounded-xl text-xs font-black cursor-pointer disabled:opacity-50"
-              style={{ backgroundColor: t.accent, color: t.accentText }}
-            >
-              Guess ({guesses.length}/6)
-            </button>
-          </form>
-
-          <div className="flex flex-col gap-2">
-            {guesses.map((g, i) => (
-              <div
-                key={i}
-                className={`rounded-xl border px-4 py-2.5 flex items-center justify-between text-sm ${
-                  g.status === 'win'
-                    ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300'
-                    : g.status === 'close'
-                    ? 'bg-amber-500/20 border-amber-500/50 text-amber-300'
-                    : 'bg-slate-800/80 border-slate-700 text-slate-200'
-                }`}
-              >
-                <span className="font-mono font-bold">
-                  ${isCostco ? g.val.toFixed(2) : Math.round(g.val).toLocaleString()}
-                </span>
-                <span className="text-xs font-extrabold flex items-center gap-1.5">
-                  {g.status === 'win' ? (
-                    <>
-                      <Check className="w-4 h-4" /> Within 5% — Winner!
-                    </>
-                  ) : g.dir === 'up' ? (
-                    <>
-                      <ArrowUp className="w-4 h-4" /> Higher {g.status === 'close' ? '(Getting Close!)' : '(Way Higher)'}
-                    </>
-                  ) : (
-                    <>
-                      <ArrowDown className="w-4 h-4" /> Lower {g.status === 'close' ? '(Getting Close!)' : '(Way Lower)'}
-                    </>
-                  )}
-                </span>
-              </div>
-            ))}
-          </div>
-
-          {(won || lost) && (
-            <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/10 p-4 flex items-center justify-between">
-              <div className="text-sm text-white">
-                Actual Price:{' '}
-                <strong className="font-mono text-emerald-300">
-                  ${isCostco ? targetPrice.toFixed(2) : targetPrice.toLocaleString()}
-                </strong>
-              </div>
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-extrabold text-slate-500 tabular-nums">
+                #{idx + 1} / {costcoBank.items.length.toLocaleString()}
+              </span>
               <button
                 type="button"
-                onClick={nextItem}
-                className="px-4 py-2 rounded-xl text-xs font-black cursor-pointer"
-                style={{ backgroundColor: t.accent, color: t.accentText }}
+                onClick={() => {
+                  setIdx(Math.floor(Math.random() * costcoBank.items.length));
+                  setGuesses([]);
+                  setImgFailed(false);
+                }}
+                className="px-3 py-1.5 rounded-lg bg-[#005DAA] text-white text-xs font-extrabold cursor-pointer hover:brightness-110"
               >
-                Play Another
+                Random Item
               </button>
             </div>
-          )}
+          </div>
+
+          {/* Warehouse Product Tag Card */}
+          <div className="bg-white rounded-2xl border-2 border-[#005DAA]/20 shadow-md p-5 flex flex-col items-center text-center gap-3">
+            <div className="w-full h-48 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center overflow-hidden p-3">
+              {item.image && !imgFailed ? (
+                <img
+                  src={item.image}
+                  alt={item.name}
+                  referrerPolicy="no-referrer"
+                  onError={() => setImgFailed(true)}
+                  className="max-h-full max-w-full object-contain"
+                />
+              ) : (
+                <div className="flex flex-col items-center gap-1 text-slate-500">
+                  <div className="text-3xl font-black" style={{ color: '#005DAA' }}>KIRKLAND</div>
+                  <div className="text-xs font-bold uppercase tracking-widest">Warehouse Item #{idx + 1}</div>
+                </div>
+              )}
+            </div>
+
+            <div className="bg-[#FEF08A] border-2 border-black px-5 py-2 rounded-md w-full flex items-center justify-between">
+              <span className="text-xs font-black uppercase text-black text-left line-clamp-2 flex-1 pr-3">
+                {item.name}
+              </span>
+              <span className="text-xl font-black text-black tabular-nums shrink-0">
+                {(won || lost) ? `$${targetPrice.toFixed(2)}` : '$??.??'}
+              </span>
+            </div>
+
+            {/* 6 Wordle-style Guess Slots */}
+            <div className="w-full flex flex-col gap-2 mt-1">
+              {Array.from({ length: 6 }).map((_, r) => {
+                const g = guesses[r];
+                if (g === undefined) {
+                  return (
+                    <div
+                      key={r}
+                      className="h-10 rounded-lg border border-slate-200 bg-slate-50 flex items-center justify-center text-xs font-bold text-slate-300"
+                    >
+                      Guess {r + 1}
+                    </div>
+                  );
+                }
+                const diffPct = Math.abs(g - targetPrice) / targetPrice;
+                const exact = diffPct <= 0.05;
+                const close = diffPct <= 0.25;
+                return (
+                  <div
+                    key={r}
+                    className={`h-10 rounded-lg px-4 flex items-center justify-between font-black text-sm tabular-nums ${
+                      exact
+                        ? 'bg-[#16A34A] text-white'
+                        : close
+                        ? 'bg-[#FACC15] text-slate-950'
+                        : 'bg-[#475569] text-white'
+                    }`}
+                  >
+                    <span>${g.toFixed(2)}</span>
+                    <span>{exact ? '✓ SPOT ON!' : g < targetPrice ? '↑ GO HIGHER' : '↓ GO LOWER'}</span>
+                  </div>
+                );
+              })}
+            </div>
+
+            <form onSubmit={submitCostco} className="w-full flex gap-2 mt-1">
+              <input
+                type="text"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                disabled={won || lost}
+                placeholder="Enter price (e.g. 24.99)..."
+                className="flex-1 rounded-xl border-2 border-slate-300 focus:border-[#005DAA] px-3.5 py-2.5 text-sm font-black text-slate-900 focus:outline-none tabular-nums"
+              />
+              <button
+                type="submit"
+                disabled={won || lost}
+                className="px-5 py-2.5 rounded-xl bg-[#E31837] hover:brightness-110 text-white text-xs font-black cursor-pointer disabled:opacity-40"
+              >
+                SUBMIT
+              </button>
+            </form>
+
+            {(won || lost) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setIdx((i) => (i + 1) % costcoBank.items.length);
+                  setGuesses([]);
+                  setImgFailed(false);
+                }}
+                className="w-full py-2.5 rounded-xl bg-[#005DAA] text-white text-xs font-black cursor-pointer"
+              >
+                {won ? 'Exact Match!' : `Answer: $${targetPrice.toFixed(2)}`} · Next Item →
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // --- HOUSLE (housle.house) ---
+  if (!housleBank?.listings?.length) {
+    return <div className="p-8 text-center text-slate-400 text-sm">Loading Housle (1,140 real-estate listings)...</div>;
+  }
+  const listing = housleBank.listings[idx % housleBank.listings.length];
+  const wonHousle = guesses.some((g) => Math.abs(g - listing.price) / listing.price <= 0.05);
+  const lostHousle = !wonHousle && guesses.length >= 6;
+
+  const submitHousle = (e: React.FormEvent) => {
+    e.preventDefault();
+    const val = parseFlexibleNumber(input);
+    if (val === null || val <= 0 || wonHousle || lostHousle) return;
+    setGuesses((prev) => [...prev, val]);
+    setInput('');
+  };
+
+  return (
+    <div className="flex-1 min-h-0 overflow-y-auto bg-[#FAF7F2] text-slate-900 p-4 md:p-6">
+      <div className="max-w-2xl mx-auto flex flex-col gap-4">
+        <div className="bg-white rounded-2xl border border-amber-200 px-5 py-3.5 flex items-center justify-between shadow-xs">
+          <div>
+            <div className="text-xl font-black tracking-tight text-slate-900">HOUSLE 🏠</div>
+            <div className="text-xs font-semibold text-slate-500 tabular-nums">
+              Listing #{idx + 1} of {housleBank.listings.length.toLocaleString()} · Guess Asking Price within 5%
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setIdx(Math.floor(Math.random() * housleBank.listings.length));
+              setGuesses([]);
+            }}
+            className="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-extrabold cursor-pointer"
+          >
+            New Property
+          </button>
+        </div>
+
+        <div className="bg-white rounded-3xl border border-slate-200 shadow-md overflow-hidden flex flex-col">
+          {/* Architectural Property Visual Card */}
+          <div className="p-6 bg-gradient-to-br from-slate-800 to-slate-900 text-white flex flex-col sm:flex-row items-center gap-5">
+            <svg viewBox="0 0 180 120" className="w-44 h-28 shrink-0 rounded-xl bg-sky-950/60 border border-white/10 p-2">
+              <rect x="20" y="54" width="140" height="56" fill={listing.accent} opacity="0.88" rx="3" />
+              <polygon points="10,56 90,14 170,56" fill="#0f172a" stroke="#f8fafc" strokeWidth="2" />
+              <rect x="78" y="76" width="24" height="34" fill="#fef3c7" rx="2" />
+              <rect x="34" y="68" width="26" height="22" fill="#bae6fd" rx="2" />
+              <rect x="120" y="68" width="26" height="22" fill="#bae6fd" rx="2" />
+            </svg>
+            <div className="min-w-0 flex-1 text-center sm:text-left">
+              <div className="text-xs font-extrabold uppercase tracking-wider text-amber-300">
+                {listing.neighborhood} · {listing.city}
+              </div>
+              <h2 className="text-2xl font-black text-white mt-0.5">{listing.style}</h2>
+              <p className="text-xs text-slate-300 mt-1">{listing.archDesc}</p>
+              <div className="grid grid-cols-4 gap-2 mt-3 bg-white/10 rounded-xl p-2 text-center text-xs font-bold tabular-nums">
+                <div><div className="text-slate-400 text-[10px]">BEDS</div>{listing.beds}</div>
+                <div><div className="text-slate-400 text-[10px]">BATHS</div>{listing.baths}</div>
+                <div><div className="text-slate-400 text-[10px]">SQ FT</div>{listing.sqft.toLocaleString()}</div>
+                <div><div className="text-slate-400 text-[10px]">BUILT</div>{listing.year}</div>
+              </div>
+            </div>
+          </div>
+
+          {/* Progressive Interior / Lot Clues */}
+          <div className="p-5 flex flex-col gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              {listing.clues.map((c, i) => {
+                const unlocked = guesses.length >= i || wonHousle || lostHousle;
+                return (
+                  <div
+                    key={i}
+                    className={`rounded-xl border p-2.5 text-xs ${
+                      unlocked
+                        ? 'border-amber-200 bg-amber-50/70 text-slate-800 font-semibold'
+                        : 'border-slate-200 bg-slate-50 text-slate-400'
+                    }`}
+                  >
+                    <div className="text-[10px] font-black uppercase text-amber-700 mb-0.5">
+                      Room Clue #{i + 1}
+                    </div>
+                    {unlocked ? c : `Unlocks after guess ${i}`}
+                  </div>
+                );
+              })}
+            </div>
+
+            <form onSubmit={submitHousle} className="flex gap-2">
+              <input
+                type="text"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                disabled={wonHousle || lostHousle}
+                placeholder="Asking price (e.g. 685k, 1.2M)..."
+                className="flex-1 rounded-xl border-2 border-slate-300 focus:border-amber-600 px-4 py-2.5 text-sm font-black text-slate-900 focus:outline-none tabular-nums"
+              />
+              <button
+                type="submit"
+                disabled={wonHousle || lostHousle}
+                className="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-black cursor-pointer disabled:opacity-40"
+              >
+                Appraise
+              </button>
+            </form>
+
+            <div className="flex flex-col gap-2">
+              {guesses.map((g, i) => {
+                const diff = Math.abs(g - listing.price) / listing.price;
+                const exact = diff <= 0.05;
+                const close = diff <= 0.15;
+                return (
+                  <div
+                    key={i}
+                    className={`rounded-xl px-4 py-2.5 flex items-center justify-between text-sm font-black tabular-nums ${
+                      exact ? 'bg-emerald-600 text-white' : close ? 'bg-amber-400 text-slate-950' : 'bg-slate-200 text-slate-800'
+                    }`}
+                  >
+                    <span>${Math.round(g).toLocaleString()}</span>
+                    <span>{exact ? '✓ SOLD!' : g < listing.price ? '↑ HIGHER' : '↓ LOWER'}</span>
+                  </div>
+                );
+              })}
+            </div>
+
+            {(wonHousle || lostHousle) && (
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 flex items-center justify-between">
+                <span className="text-sm font-black text-slate-900 tabular-nums">
+                  Asking Price: ${listing.price.toLocaleString()}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIdx((i) => (i + 1) % housleBank.listings.length);
+                    setGuesses([]);
+                  }}
+                  className="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-black cursor-pointer"
+                >
+                  Next House →
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>
   );
 };
 
-/* ==========================================================================
-   6. RANKLE, LISTED & FACTLE ENGINE
-   ========================================================================== */
-interface RankedTopic {
-  title: string;
-  metric: string;
-  items: Array<{ name: string; stat: string }>; // sorted #1 highest to #N lowest
+// ============================================================================
+// 6. RANKLE (rankle.app), LISTED (listed.fun), FACTLE (frontofficesports)
+// ============================================================================
+interface RankEntry {
+  name: string;
+  val: number;
+  display: string;
+}
+interface RankTopic {
+  topic: string;
+  unit: string;
+  items: RankEntry[];
+}
+interface RankingBank {
+  rankings: RankTopic[];
 }
 
-const RANKED_TOPICS: RankedTopic[] = [
-  {
-    title: 'Most Spoken Languages Globally (Total Speakers)',
-    metric: 'Speakers',
-    items: [
-      { name: 'English', stat: '1.5B' },
-      { name: 'Mandarin Chinese', stat: '1.14B' },
-      { name: 'Hindi', stat: '609M' },
-      { name: 'Spanish', stat: '559M' },
-      { name: 'French', stat: '310M' },
-      { name: 'Arabic', stat: '274M' },
-      { name: 'Bengali', stat: '273M' },
-      { name: 'Portuguese', stat: '264M' },
-      { name: 'Russian', stat: '255M' },
-      { name: 'Urdu', stat: '232M' }
-    ]
-  },
-  {
-    title: 'Largest Countries by Total Land Area',
-    metric: 'Area',
-    items: [
-      { name: 'Russia', stat: '17.1M km²' },
-      { name: 'Canada', stat: '9.98M km²' },
-      { name: 'China', stat: '9.60M km²' },
-      { name: 'United States', stat: '9.53M km²' },
-      { name: 'Brazil', stat: '8.52M km²' },
-      { name: 'Australia', stat: '7.69M km²' },
-      { name: 'India', stat: '3.29M km²' },
-      { name: 'Argentina', stat: '2.78M km²' },
-      { name: 'Kazakhstan', stat: '2.72M km²' },
-      { name: 'Algeria', stat: '2.38M km²' }
-    ]
-  },
-  {
-    title: 'Best-Selling Video Games of All Time',
-    metric: 'Copies Sold',
-    items: [
-      { name: 'Minecraft', stat: '300M+' },
-      { name: 'Grand Theft Auto V', stat: '205M+' },
-      { name: 'Tetris (EA)', stat: '100M' },
-      { name: 'Wii Sports', stat: '82.9M' },
-      { name: 'PUBG: Battlegrounds', stat: '75M' },
-      { name: 'Mario Kart 8 Deluxe', stat: '72M' },
-      { name: 'Red Dead Redemption 2', stat: '67M' },
-      { name: 'Terraria', stat: '60M' },
-      { name: 'The Witcher 3', stat: '50M' },
-      { name: 'Human: Fall Flat', stat: '50M' }
-    ]
-  },
-  {
-    title: 'Planets Ranked by Diameter (Largest to Smallest)',
-    metric: 'Diameter',
-    items: [
-      { name: 'Jupiter', stat: '139,820 km' },
-      { name: 'Saturn', stat: '116,460 km' },
-      { name: 'Uranus', stat: '50,724 km' },
-      { name: 'Neptune', stat: '49,244 km' },
-      { name: 'Earth', stat: '12,742 km' },
-      { name: 'Venus', stat: '12,104 km' },
-      { name: 'Mars', stat: '6,779 km' },
-      { name: 'Mercury', stat: '4,879 km' }
-    ]
-  },
-  {
-    title: 'Tallest Mountains on Earth',
-    metric: 'Elevation',
-    items: [
-      { name: 'Mount Everest', stat: '8,849 m' },
-      { name: 'K2', stat: '8,611 m' },
-      { name: 'Kangchenjunga', stat: '8,586 m' },
-      { name: 'Lhotse', stat: '8,516 m' },
-      { name: 'Makalu', stat: '8,485 m' },
-      { name: 'Cho Oyu', stat: '8,188 m' },
-      { name: 'Dhaulagiri', stat: '8,167 m' },
-      { name: 'Manaslu', stat: '8,163 m' },
-      { name: 'Nanga Parbat', stat: '8,125 m' },
-      { name: 'Annapurna I', stat: '8,091 m' }
-    ]
-  },
-  {
-    title: 'Most Visited Cities in the World',
-    metric: 'Annual Tourists',
-    items: [
-      { name: 'Bangkok', stat: '32.4M' },
-      { name: 'Istanbul', stat: '23.0M' },
-      { name: 'London', stat: '21.7M' },
-      { name: 'Hong Kong', stat: '20.5M' },
-      { name: 'Mecca', stat: '19.3M' },
-      { name: 'Antalya', stat: '19.3M' },
-      { name: 'Dubai', stat: '18.2M' },
-      { name: 'Macau', stat: '18.0M' },
-      { name: 'Paris', stat: '17.4M' },
-      { name: 'Kuala Lumpur', stat: '16.5M' }
-    ]
-  }
-];
-
-export const RankingEngine: React.FC<EngineProps> = ({ gameId, activeTheme }) => {
-  const t = getThemeTokens(activeTheme);
-  const [topicIdx, setTopicIdx] = useState(() => dailySeedIndex(RANKED_TOPICS.length, gameId.length));
-  const topic = RANKED_TOPICS[topicIdx % RANKED_TOPICS.length];
-
-  // Rankle: reorder 5 contenders
-  const top5 = useMemo(() => topic.items.slice(0, 5), [topic]);
-  const [order, setOrder] = useState<string[]>(() => [...top5.map((x) => x.name)].sort(() => Math.random() - 0.5));
-  const [attempts, setAttempts] = useState<Array<{ order: string[]; exact: boolean[] }>>([]);
-
-  // Listed / Factle state
-  const targetLen = gameId === 'factle' ? Math.min(5, topic.items.length) : Math.min(10, topic.items.length);
-  const [foundIndices, setFoundIndices] = useState<number[]>([]);
-  const [strikes, setStrikes] = useState(0);
+export const RankingEngine: React.FC<EngineProps> = ({ gameId }) => {
+  const [bank, setBank] = useState<RankingBank | null>(null);
+  const [idx, setIdx] = useState(0);
+  const [userOrder, setUserOrder] = useState<RankEntry[]>([]);
+  const [submitted, setSubmitted] = useState(false);
   const [guessInput, setGuessInput] = useState('');
+  const [revealedNames, setRevealedNames] = useState<string[]>([]);
+  const [lives, setLives] = useState(4);
+  const [factleRows, setFactleRows] = useState<Array<Array<{ name: string; status: 'green' | 'yellow' | 'gray' }>>>([]);
+  const [factlePick, setFactlePick] = useState<string[]>([]);
 
   useEffect(() => {
-    setOrder([...top5.map((x) => x.name)].sort(() => Math.random() - 0.5));
-    setAttempts([]);
-    setFoundIndices([]);
-    setStrikes(0);
-    setGuessInput('');
-  }, [topicIdx, top5]);
+    loadStaticBank<RankingBank>('webgames/ranking-bank.json').then((d) => {
+      setBank(d);
+      if (d.rankings?.length) setIdx(dailySeedIndex(d.rankings.length, 606));
+    });
+  }, []);
 
-  const nextTopic = () => setTopicIdx((i) => (i + 1) % RANKED_TOPICS.length);
+  const topicPool = useMemo(() => {
+    if (!bank?.rankings) return [];
+    if (gameId === 'listed') return bank.rankings.filter((r) => r.items.length >= 10);
+    return bank.rankings.filter((r) => r.items.length >= 5);
+  }, [bank, gameId]);
 
-  if (gameId === 'rankle') {
-    const won = attempts.some((a) => a.exact.every(Boolean));
-    const swap = (i: number, j: number) => {
-      if (won || attempts.length >= 4 || j < 0 || j >= order.length) return;
-      const copy = [...order];
+  const current = topicPool[idx % Math.max(1, topicPool.length)];
+
+  useEffect(() => {
+    if (!current) return;
+    const base = current.items.slice(0, gameId === 'listed' ? 10 : 5);
+    // Deterministic scramble for Rankle
+    const copy = [...base];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = (idx * 17 + i * 31) % (i + 1);
       [copy[i], copy[j]] = [copy[j], copy[i]];
-      setOrder(copy);
+    }
+    setUserOrder(copy);
+    setSubmitted(false);
+    setRevealedNames([]);
+    setLives(4);
+    setFactleRows([]);
+    setFactlePick([]);
+  }, [current, idx, gameId]);
+
+  if (!bank || !current) {
+    return <div className="p-8 text-center text-slate-400 text-sm">Loading 1,300+ verified ranking challenges...</div>;
+  }
+
+  // --- RANKLE (rankle.app) ---
+  if (gameId === 'rankle') {
+    const expected = current.items.slice(0, 5);
+    const move = (i: number, dir: -1 | 1) => {
+      if (submitted) return;
+      const target = i + dir;
+      if (target < 0 || target >= userOrder.length) return;
+      setUserOrder((prev) => {
+        const next = [...prev];
+        [next[i], next[target]] = [next[target], next[i]];
+        return next;
+      });
     };
-    const submitRankle = () => {
-      if (won || attempts.length >= 4) return;
-      const exact = order.map((name, i) => top5[i].name === name);
-      setAttempts((prev) => [...prev, { order: [...order], exact }]);
-    };
+    const exactCount = userOrder.filter((item, i) => item.name === expected[i]?.name).length;
 
     return (
-      <div className="flex-1 min-h-0 overflow-y-auto p-4 md:p-6">
-        <div className="max-w-2xl mx-auto flex flex-col gap-4">
-          <div className="rounded-2xl border p-6 flex flex-col gap-4" style={{ backgroundColor: t.cardBg, borderColor: t.border }}>
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-extrabold uppercase tracking-widest text-indigo-400">
-                Rankle · Order #1 Highest → #5 Lowest
-              </span>
-              <button
-                type="button"
-                onClick={nextTopic}
-                className="px-3 py-1.5 rounded-xl border text-xs font-bold text-slate-200 hover:bg-white/10 cursor-pointer flex items-center gap-1"
-                style={{ borderColor: t.border }}
-              >
-                <Shuffle className="w-3.5 h-3.5" />
-                <span>Next Topic</span>
-              </button>
+      <div className="flex-1 min-h-0 overflow-y-auto bg-[#F4F5F8] text-slate-900 p-4 md:p-6">
+        <div className="max-w-xl mx-auto flex flex-col gap-4">
+          <div className="bg-white rounded-2xl border border-slate-200 px-5 py-3.5 flex items-center justify-between shadow-xs">
+            <div>
+              <div className="text-xl font-black tracking-tight text-indigo-700">RANKLE</div>
+              <div className="text-xs font-semibold text-slate-500 tabular-nums">
+                Topic #{idx + 1} of {topicPool.length.toLocaleString()}
+              </div>
             </div>
-            <h2 className="text-xl font-black text-white">{topic.title}</h2>
+            <button
+              type="button"
+              onClick={() => setIdx(Math.floor(Math.random() * topicPool.length))}
+              className="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-extrabold cursor-pointer"
+            >
+              Random Topic
+            </button>
+          </div>
+
+          <div className="bg-white rounded-3xl border border-slate-200 shadow-md p-6 flex flex-col gap-4">
+            <h2 className="text-xl font-black text-slate-900 leading-snug">{current.topic}</h2>
+            <p className="text-xs font-semibold text-slate-500">Order from #1 (Highest) down to #5 (Lowest).</p>
+
             <div className="flex flex-col gap-2">
-              {order.map((name, i) => {
-                const lastAttempt = attempts[attempts.length - 1];
-                const isRight = lastAttempt?.exact[i];
+              {userOrder.map((item, i) => {
+                const correctPos = expected[i]?.name === item.name;
                 return (
                   <div
-                    key={name}
-                    className={`rounded-xl border px-4 py-3 flex items-center justify-between ${
-                      isRight
-                        ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-200'
-                        : 'bg-slate-900/80 border-slate-700 text-white'
+                    key={item.name}
+                    className={`rounded-xl border px-4 py-3 flex items-center justify-between gap-3 transition-colors ${
+                      submitted
+                        ? correctPos
+                          ? 'bg-emerald-50 border-emerald-400 text-emerald-950'
+                          : 'bg-rose-50 border-rose-300 text-rose-950'
+                        : 'bg-slate-50 border-slate-200 text-slate-900'
                     }`}
                   >
-                    <div className="flex items-center gap-3">
-                      <span className="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center text-xs font-black">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="w-7 h-7 rounded-lg bg-indigo-600 text-white text-xs font-black flex items-center justify-center shrink-0 tabular-nums">
                         #{i + 1}
                       </span>
-                      <span className="font-bold text-sm">{name}</span>
+                      <span className="font-black text-sm truncate">{item.name}</span>
                     </div>
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        onClick={() => swap(i, i - 1)}
-                        className="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 cursor-pointer"
-                      >
-                        <ArrowUp className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => swap(i, i + 1)}
-                        className="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 cursor-pointer"
-                      >
-                        <ArrowDown className="w-3.5 h-3.5" />
-                      </button>
+                    <div className="flex items-center gap-2 shrink-0">
+                      {submitted && (
+                        <span className="text-xs font-extrabold tabular-nums text-slate-600">
+                          {item.display}
+                        </span>
+                      )}
+                      {!submitted && (
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => move(i, -1)}
+                            disabled={i === 0}
+                            className="p-1.5 rounded-lg bg-white border border-slate-300 hover:bg-indigo-50 disabled:opacity-30 cursor-pointer"
+                          >
+                            <ChevronUp className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => move(i, 1)}
+                            disabled={i === userOrder.length - 1}
+                            className="p-1.5 rounded-lg bg-white border border-slate-300 hover:bg-indigo-50 disabled:opacity-30 cursor-pointer"
+                          >
+                            <ChevronDown className="w-4 h-4" />
+                          </button>
+                        </div>
+                      )}
                     </div>
                   </div>
                 );
               })}
             </div>
-            <div className="flex items-center justify-between">
-              <span className="text-xs text-slate-400">Attempt {attempts.length} / 4</span>
+
+            {!submitted ? (
               <button
                 type="button"
-                onClick={submitRankle}
-                disabled={won || attempts.length >= 4}
-                className="px-5 py-2.5 rounded-xl text-xs font-black cursor-pointer disabled:opacity-50"
-                style={{ backgroundColor: t.accent, color: t.accentText }}
+                onClick={() => setSubmitted(true)}
+                className="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-black cursor-pointer"
               >
                 Check Order
               </button>
-            </div>
-            {(won || attempts.length >= 4) && (
-              <div className="rounded-xl border border-indigo-500/40 bg-indigo-500/10 p-4 text-xs text-slate-200">
-                <div className="font-black text-white mb-1">{won ? 'Perfect Order!' : 'Correct Ranking:'}</div>
-                {top5.map((x, i) => `${i + 1}. ${x.name} (${x.stat})`).join(' · ')}
+            ) : (
+              <div className="flex items-center justify-between bg-slate-100 rounded-xl p-3">
+                <span className="text-sm font-black text-slate-900 tabular-nums">
+                  Score: {exactCount} / 5 Exact Positions
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setIdx((i) => (i + 1) % topicPool.length)}
+                  className="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-black cursor-pointer"
+                >
+                  Next →
+                </button>
               </div>
             )}
           </div>
@@ -1585,95 +1441,190 @@ export const RankingEngine: React.FC<EngineProps> = ({ gameId, activeTheme }) =>
     );
   }
 
-  // Listed / Factle
-  const boardItems = topic.items.slice(0, targetLen);
-  const won = foundIndices.length === boardItems.length;
-  const maxStrikes = gameId === 'factle' ? 5 : 4;
-  const lost = !won && strikes >= maxStrikes;
+  // --- LISTED (listed.fun) ---
+  if (gameId === 'listed') {
+    const top10 = current.items.slice(0, 10);
+    const submitListed = (e: React.FormEvent) => {
+      e.preventDefault();
+      if (lives <= 0 || revealedNames.length >= 10) return;
+      const norm = normalizeGuessText(guessInput);
+      const match = top10.find((x) => normalizeGuessText(x.name) === norm || (norm.length >= 4 && normalizeGuessText(x.name).includes(norm)));
+      if (match && !revealedNames.includes(match.name)) {
+        setRevealedNames((prev) => [...prev, match.name]);
+      } else if (!match) {
+        setLives((l) => l - 1);
+      }
+      setGuessInput('');
+    };
 
-  const submitListGuess = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (won || lost) return;
-    const norm = normalizeGuessText(guessInput);
-    if (!norm) return;
-    const hitIdx = boardItems.findIndex((item, idx) => {
-      if (foundIndices.includes(idx)) return false;
-      const itemNorm = normalizeGuessText(item.name);
-      return itemNorm === norm || (norm.length >= 4 && itemNorm.includes(norm));
+    return (
+      <div className="flex-1 min-h-0 overflow-y-auto bg-[#0F172A] text-white p-4 md:p-6">
+        <div className="max-w-2xl mx-auto flex flex-col gap-4">
+          <div className="bg-[#1E293B] rounded-2xl border border-orange-500/30 px-5 py-3.5 flex items-center justify-between">
+            <div>
+              <div className="text-xl font-black tracking-tight text-orange-400">LISTED.FUN · TOP 10</div>
+              <div className="text-xs text-slate-400 tabular-nums">
+                Board #{idx + 1} of {topicPool.length.toLocaleString()} · Reveal all 10 entries
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <div className="flex items-center gap-1">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <Heart key={i} className={`w-4 h-4 ${i < lives ? 'text-rose-500 fill-rose-500' : 'text-slate-600'}`} />
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => setIdx(Math.floor(Math.random() * topicPool.length))}
+                className="px-3 py-1.5 rounded-lg bg-orange-500 text-slate-950 text-xs font-black cursor-pointer"
+              >
+                New List
+              </button>
+            </div>
+          </div>
+
+          <div className="bg-[#1E293B] rounded-3xl border border-white/10 p-6 flex flex-col gap-4">
+            <h2 className="text-xl font-black text-white">{current.topic}</h2>
+            <form onSubmit={submitListed} className="flex gap-2">
+              <input
+                type="text"
+                value={guessInput}
+                onChange={(e) => setGuessInput(e.target.value)}
+                disabled={lives <= 0}
+                placeholder="Type an item in this Top 10..."
+                className="flex-1 rounded-xl border border-slate-600 bg-slate-900 px-4 py-2.5 text-sm text-white focus:outline-none"
+              />
+              <button type="submit" disabled={lives <= 0} className="px-5 py-2.5 rounded-xl bg-orange-500 text-slate-950 text-xs font-black cursor-pointer">
+                Check
+              </button>
+            </form>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {top10.map((entry, i) => {
+                const shown = revealedNames.includes(entry.name) || lives <= 0;
+                return (
+                  <div
+                    key={entry.name}
+                    className={`rounded-xl border px-3.5 py-2.5 flex items-center justify-between text-xs font-bold ${
+                      revealedNames.includes(entry.name)
+                        ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-200'
+                        : 'border-slate-700 bg-slate-900/70 text-slate-400'
+                    }`}
+                  >
+                    <span className="truncate">
+                      #{i + 1} · {shown ? entry.name : `${entry.name[0]}___ (${entry.name.length} chars)`}
+                    </span>
+                    <span className="tabular-nums shrink-0">{shown ? entry.display : '???'}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // --- FACTLE (frontofficesports.com/factle) ---
+  const top5 = current.items.slice(0, 5);
+  const candidatePool = current.items.slice(0, Math.min(10, current.items.length));
+  const toggleFactleWord = (name: string) => {
+    if (factleRows.length >= 5) return;
+    setFactlePick((prev) =>
+      prev.includes(name) ? prev.filter((x) => x !== name) : prev.length < 5 ? [...prev, name] : prev
+    );
+  };
+  const submitFactleRow = () => {
+    if (factlePick.length !== 5) return;
+    const row = factlePick.map((name, i) => {
+      if (top5[i]?.name === name) return { name, status: 'green' as const };
+      if (top5.some((t) => t.name === name)) return { name, status: 'yellow' as const };
+      return { name, status: 'gray' as const };
     });
-    if (hitIdx !== -1) {
-      setFoundIndices((prev) => [...prev, hitIdx]);
-    } else {
-      setStrikes((s) => s + 1);
-    }
-    setGuessInput('');
+    setFactleRows((prev) => [...prev, row]);
+    setFactlePick([]);
   };
 
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto p-4 md:p-6">
+    <div className="flex-1 min-h-0 overflow-y-auto bg-[#111827] text-white p-4 md:p-6">
       <div className="max-w-2xl mx-auto flex flex-col gap-4">
-        <div className="rounded-2xl border p-6 flex flex-col gap-4" style={{ backgroundColor: t.cardBg, borderColor: t.border }}>
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-extrabold uppercase tracking-widest text-amber-400">
-              {gameId === 'factle' ? 'Factle · Top 5 Trivia' : 'Listed · Top 10 Deduction'}
-            </span>
-            <button
-              type="button"
-              onClick={nextTopic}
-              className="px-3 py-1.5 rounded-xl border text-xs font-bold text-slate-200 hover:bg-white/10 cursor-pointer flex items-center gap-1"
-              style={{ borderColor: t.border }}
-            >
-              <Shuffle className="w-3.5 h-3.5" />
-              <span>Next List</span>
-            </button>
+        <div className="bg-[#1F2937] rounded-2xl border border-yellow-500/30 px-5 py-3.5 flex items-center justify-between">
+          <div>
+            <div className="text-xl font-black tracking-wider text-yellow-400">FACTLE</div>
+            <div className="text-xs text-slate-400 tabular-nums">
+              Top 5 Statistical Trivia · Question #{idx + 1} of {topicPool.length.toLocaleString()}
+            </div>
           </div>
-          <h2 className="text-xl font-black text-white">{topic.title}</h2>
-          <div className="text-xs text-slate-400">
-            Found {foundIndices.length}/{boardItems.length} · Mistakes: {strikes}/{maxStrikes}
-          </div>
+          <button
+            type="button"
+            onClick={() => setIdx(Math.floor(Math.random() * topicPool.length))}
+            className="px-3.5 py-2 rounded-xl bg-yellow-400 text-slate-950 text-xs font-black cursor-pointer"
+          >
+            New Factle
+          </button>
+        </div>
 
-          <form onSubmit={submitListGuess} className="flex gap-2">
-            <input
-              type="text"
-              value={guessInput}
-              onChange={(e) => setGuessInput(e.target.value)}
-              disabled={won || lost}
-              placeholder="Type an item on this list..."
-              className="flex-1 rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm text-white focus:outline-none"
-            />
-            <button
-              type="submit"
-              disabled={won || lost}
-              className="px-5 py-2.5 rounded-xl text-xs font-black cursor-pointer disabled:opacity-50"
-              style={{ backgroundColor: t.accent, color: t.accentText }}
-            >
-              Submit
-            </button>
-          </form>
+        <div className="bg-[#1F2937] rounded-3xl border border-white/10 p-6 flex flex-col gap-4">
+          <h2 className="text-lg font-black text-white">{current.topic}</h2>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {boardItems.map((item, idx) => {
-              const shown = foundIndices.includes(idx) || won || lost;
-              const isMissed = !foundIndices.includes(idx) && lost;
+          {/* 5x5 Matrix Board */}
+          <div className="flex flex-col gap-2">
+            {Array.from({ length: 5 }).map((_, r) => {
+              const row = factleRows[r];
+              const isCurrent = r === factleRows.length;
               return (
-                <div
-                  key={idx}
-                  className={`rounded-xl border px-3.5 py-2.5 flex items-center justify-between text-xs ${
-                    foundIndices.includes(idx)
-                      ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-200'
-                      : isMissed
-                      ? 'bg-rose-500/15 border-rose-500/40 text-rose-200'
-                      : 'bg-slate-900/70 border-slate-800 text-slate-500'
-                  }`}
-                >
-                  <span className="font-bold">
-                    #{idx + 1}. {shown ? item.name : '••••••••••••'}
-                  </span>
-                  <span className="font-mono">{shown ? item.stat : ''}</span>
+                <div key={r} className="grid grid-cols-5 gap-2">
+                  {Array.from({ length: 5 }).map((__, c) => {
+                    const cell = row?.[c];
+                    const draft = isCurrent ? factlePick[c] : '';
+                    const bg =
+                      cell?.status === 'green'
+                        ? 'bg-emerald-600 border-emerald-400 text-white'
+                        : cell?.status === 'yellow'
+                        ? 'bg-yellow-500 border-yellow-300 text-slate-950'
+                        : cell?.status === 'gray'
+                        ? 'bg-slate-700 border-slate-600 text-slate-300'
+                        : draft
+                        ? 'bg-slate-800 border-yellow-400 text-white'
+                        : 'bg-slate-900/70 border-slate-700 text-slate-500';
+                    return (
+                      <div key={c} className={`h-14 rounded-xl border p-1.5 flex items-center justify-center text-center text-[11px] font-black leading-tight ${bg}`}>
+                        {cell?.name || draft || `#${c + 1}`}
+                      </div>
+                    );
+                  })}
                 </div>
               );
             })}
           </div>
+
+          <div className="flex flex-wrap gap-1.5 pt-1">
+            {candidatePool.map((item) => {
+              const selected = factlePick.includes(item.name);
+              return (
+                <button
+                  key={item.name}
+                  type="button"
+                  onClick={() => toggleFactleWord(item.name)}
+                  className={`px-3 py-1.5 rounded-lg border text-xs font-bold cursor-pointer ${
+                    selected
+                      ? 'bg-yellow-400 border-yellow-300 text-slate-950'
+                      : 'bg-slate-800 border-slate-600 text-slate-200 hover:bg-slate-700'
+                  }`}
+                >
+                  {item.name}
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            disabled={factlePick.length !== 5}
+            onClick={submitFactleRow}
+            className="w-full py-2.5 rounded-xl bg-yellow-400 text-slate-950 text-xs font-black cursor-pointer disabled:opacity-40"
+          >
+            Submit Row ({factlePick.length}/5 selected)
+          </button>
         </div>
       </div>
     </div>

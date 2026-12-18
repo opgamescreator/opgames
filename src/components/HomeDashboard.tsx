@@ -23,7 +23,7 @@ import { DailyMissionDef, DailyMissionsState } from '../services/missionsService
 import { isLikelyUrlInput } from '../utils/proxyUrl';
 
 interface HomeDashboardProps {
-  onNavigateTab: (tab: 'home' | 'games' | 'krillion' | 'webgames' | 'cloud' | 'proxy' | 'apps' | 'music' | 'chess' | 'rooms' | 'leaderboard' | 'tools' | 'saved') => void;
+  onNavigateTab: (tab: 'home' | 'games' | 'krillion' | 'webgames' | 'cloud' | 'proxy' | 'apps' | 'music' | 'movies' | 'chess' | 'rooms' | 'leaderboard' | 'tools' | 'saved') => void;
   onSelectGame: (game: Game) => void;
   featuredGames: Game[];
   trendingGames: Game[];

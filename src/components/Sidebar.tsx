@@ -33,13 +33,13 @@ export interface TabItem {
   id: string;
   title: string;
   icon?: string;
-  spaceType: 'home' | 'games' | 'krillion' | 'webgames' | 'cloud' | 'proxy' | 'apps' | 'music' | 'chess' | 'rooms' | 'leaderboard' | 'tools' | 'saved';
+  spaceType: 'home' | 'games' | 'krillion' | 'webgames' | 'cloud' | 'proxy' | 'apps' | 'music' | 'movies' | 'chess' | 'rooms' | 'leaderboard' | 'tools' | 'saved';
   url?: string;
 }
 
 interface OwenSidebarProps {
-  activeSpace: 'home' | 'games' | 'krillion' | 'webgames' | 'cloud' | 'proxy' | 'apps' | 'music' | 'chess' | 'rooms' | 'leaderboard' | 'tools' | 'saved';
-  onSelectSpace: (space: 'home' | 'games' | 'krillion' | 'webgames' | 'cloud' | 'proxy' | 'apps' | 'music' | 'chess' | 'rooms' | 'leaderboard' | 'tools' | 'saved') => void;
+  activeSpace: 'home' | 'games' | 'krillion' | 'webgames' | 'cloud' | 'proxy' | 'apps' | 'music' | 'movies' | 'chess' | 'rooms' | 'leaderboard' | 'tools' | 'saved';
+  onSelectSpace: (space: 'home' | 'games' | 'krillion' | 'webgames' | 'cloud' | 'proxy' | 'apps' | 'music' | 'movies' | 'chess' | 'rooms' | 'leaderboard' | 'tools' | 'saved') => void;
   tabs: TabItem[];
   activeTabId: string;
   onSelectTab: (id: string) => void;
@@ -94,6 +94,7 @@ export const Sidebar: React.FC<OwenSidebarProps> = ({
     { id: 'leaderboard', label: 'Leaderboard', icon: Trophy, emoji: '🏆' },
     { id: 'apps', label: 'Apps', icon: LayoutGrid, emoji: '📱' },
     { id: 'music', label: 'Music', icon: Radio, emoji: '🎵' },
+    { id: 'movies', label: 'Movies', icon: Film, emoji: '🎬' },
     { id: 'tools', label: 'Cloaker', icon: ShieldCheck, emoji: '🛠️' },
     { id: 'saved', label: 'Saves', icon: Cloud, emoji: '💾' }
   ] as const;

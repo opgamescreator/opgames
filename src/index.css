@@ -34,8 +34,120 @@
   40%, 80% { transform: translateX(6px); }
 }
 
+@keyframes ui-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes ui-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes ui-modal-pop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes ui-float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -6px, 0); }
+}
+
+@keyframes ui-shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(220%); }
+}
+
 .animate-shake {
   animation: shake 0.4s ease-in-out;
+}
+
+.animate-fadeIn {
+  animation: ui-fade-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-ui-enter {
+  animation: ui-fade-up 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-ui-modal {
+  animation: ui-modal-pop 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-ui-float {
+  animation: ui-float 5.5s ease-in-out infinite;
+}
+
+.ui-card-lift {
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.22s ease,
+    box-shadow 0.24s ease,
+    background-color 0.22s ease;
+  will-change: transform;
+}
+
+.ui-card-lift:hover {
+  transform: translate3d(0, -4px, 0);
+}
+
+.ui-card-lift:active {
+  transform: translate3d(0, -1px, 0) scale(0.985);
+}
+
+.ui-no-motion *,
+.ui-no-motion *::before,
+.ui-no-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ui-enter,
+  .animate-ui-modal,
+  .animate-ui-float,
+  .animate-fadeIn {
+    animation: none !important;
+  }
+  .ui-card-lift:hover {
+    transform: none !important;
+  }
+}
+
+/* Smooth glass surfaces so cosmic backgrounds stay visible underneath */
+.cosmic-glass {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* Subtle scrollbar polish */
+.scrollbar-thin::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.22);
+  border-radius: 9999px;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.4);
 }
 
 /* Prevent games from being cropped or zoomed in on mobile/Chromebook devices */
