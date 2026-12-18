@@ -47,7 +47,7 @@ const CHAT_THREADS_COLLECTION = 'chatThreads';
 const GROUP_CHATS_COLLECTION = 'groupChats';
 const FRIEND_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const DISCOVERABLE_PREF_KEY = 'owen_chat_discoverable';
-const ONLINE_FRESHNESS_MS = 15 * 60 * 1000;
+const ONLINE_FRESHNESS_MS = 20 * 60 * 1000;
 const PRESENCE_SYNC_COOLDOWN_MS = 8 * 60 * 1000;
 const DIRECTORY_CACHE_TTL_MS = 5 * 60 * 1000;
 const MISSING_CONTACT_LOOKUP_TTL_MS = 10 * 60 * 1000;
@@ -384,7 +384,7 @@ export async function syncMyChatProfile(params: {
   if (
     knownChatProfileExists.has(uid) &&
     sig === lastPresenceSignature &&
-    now - lastPresenceSyncMs < (params.force ? 2 * 60 * 1000 : PRESENCE_SYNC_COOLDOWN_MS)
+    now - lastPresenceSyncMs < (params.force ? 90 * 1000 : PRESENCE_SYNC_COOLDOWN_MS)
   ) {
     return null;
   }
@@ -1125,40 +1125,18 @@ export function subscribeThreadMessages(
     );
   };
 
-  void resolveSameOriginRelayActive().then((supported) => {
-    if (disposed) return;
-    if (supported && peerUid) {
-      startServerPoll();
-      void fetchServerDirectMessages(peerUid)
-        .then((list) => {
-          srvMsgs = list;
-          emitMerged();
-          // One-time historical hydration from Firestore ONLY if both relay & local cache are empty
-          if (
-            list.length === 0 &&
-            readLocalCache<ChatMessage[]>(cacheKey, []).length === 0
-          ) {
-            const q = query(
-              collection(db, CHAT_THREADS_COLLECTION, threadId, 'messages'),
-              where('participantUids', 'array-contains', myUid),
-              limit(30)
-            );
-            void getDocs(q)
-              .then((snap) => {
-                if (disposed || snap.empty) return;
-                fsMsgs = snap.docs.map((d) => d.data() as ChatMessage);
-                emitMerged();
-              })
-              .catch(() => {});
-          }
-        })
-        .catch(() => {
-          attachFirestoreListener();
-        });
-      return;
-    }
+  // Always attach Firestore listener in parallel so messages from other URLs/devices/instances arrive live
+  attachFirestoreListener();
 
-    attachFirestoreListener();
+  void resolveSameOriginRelayActive().then((supported) => {
+    if (disposed || !supported || !peerUid) return;
+    startServerPoll();
+    void fetchServerDirectMessages(peerUid)
+      .then((list) => {
+        srvMsgs = list;
+        emitMerged();
+      })
+      .catch(() => {});
   });
 
   const handleWake = () => {
@@ -1198,10 +1176,7 @@ export async function openOrCreateDirectThread(params: {
   }
 
   const meta = getCanonicalThreadMeta(myProfile.userId, targetProfile.userId);
-  if (
-    knownExistingThreads.has(meta.threadId) ||
-    (await checkSameOriginServerSupported(false))
-  ) {
+  if (knownExistingThreads.has(meta.threadId)) {
     return meta.threadId;
   }
 
@@ -1297,14 +1272,13 @@ export async function sendDirectMessage(params: {
     return messageId;
   };
 
-  // Express-first on hosted server so normal texting uses zero Firestore quota
-  if (await resolveSameOriginRelayActive()) {
-    try {
-      return await sendViaServer();
-    } catch (srvErr) {
-      if (!isServerRelayUnavailableError(srvErr)) throw srvErr;
-    }
-  }
+  // Mirror to same-origin Express relay for instant local delivery while writing to Firestore for cross-device sync
+  const relayMirrorPromise = canUseSameOriginServer()
+    ? checkSameOriginServerSupported(false)
+        .then((ok) => (ok ? sendViaServer() : null))
+        .catch(() => null)
+    : Promise.resolve(null);
+  void relayMirrorPromise;
 
   const messagePayload = {
     id: messageId,
@@ -1483,14 +1457,6 @@ export async function createGroupChat(params: {
       invitedMembers: members.slice(1),
       lastMessageText: createdPreviewText
     });
-
-  if (await resolveSameOriginRelayActive()) {
-    try {
-      return await createViaServer();
-    } catch (srvErr) {
-      if (!isServerRelayUnavailableError(srvErr)) throw srvErr;
-    }
-  }
 
   const groupId = createGroupChatId();
   const groupRef = doc(db, GROUP_CHATS_COLLECTION, groupId);
@@ -1678,40 +1644,18 @@ export function subscribeGroupMessages(
     );
   };
 
-  void resolveSameOriginRelayActive().then((supported) => {
-    if (disposed) return;
-    if (supported) {
-      startGroupServerPoll();
-      void fetchServerGroupMessages(groupId)
-        .then((list) => {
-          srvMsgs = list;
-          emitMerged();
-          if (
-            list.length === 0 &&
-            !groupId.startsWith('grp_srv_') &&
-            readLocalCache<GroupMessage[]>(cacheKey, []).length === 0
-          ) {
-            const q = query(
-              collection(db, GROUP_CHATS_COLLECTION, groupId, 'messages'),
-              where('memberUids', 'array-contains', myUid),
-              limit(30)
-            );
-            void getDocs(q)
-              .then((snap) => {
-                if (disposed || snap.empty) return;
-                fsMsgs = snap.docs.map((d) => d.data() as GroupMessage);
-                emitMerged();
-              })
-              .catch(() => {});
-          }
-        })
-        .catch(() => {
-          attachFirestoreListener();
-        });
-      return;
-    }
+  // Always attach Firestore listener for real groups so cross-device/instance messages arrive live
+  attachFirestoreListener();
 
-    attachFirestoreListener();
+  void resolveSameOriginRelayActive().then((supported) => {
+    if (disposed || !supported) return;
+    startGroupServerPoll();
+    void fetchServerGroupMessages(groupId)
+      .then((list) => {
+        srvMsgs = list;
+        emitMerged();
+      })
+      .catch(() => {});
   });
 
   const handleWake = () => {
@@ -1812,13 +1756,11 @@ export async function sendGroupMessageWithResolution(params: {
     return { messageId, resolvedGroupId: targetId };
   };
 
-  const serverSupported = await resolveSameOriginRelayActive();
-  if (serverSupported) {
-    try {
-      return await sendViaServer();
-    } catch (srvErr) {
-      if (!isServerRelayUnavailableError(srvErr)) throw srvErr;
-    }
+  // Mirror to same-origin Express relay for instant local delivery while writing to Firestore for cross-device sync
+  if (canUseSameOriginServer()) {
+    void checkSameOriginServerSupported(false)
+      .then((ok) => (ok ? sendViaServer() : null))
+      .catch(() => null);
   }
 
   const targetGroupId = params.groupId.startsWith('grp_srv_') ? createGroupChatId() : params.groupId;
@@ -1974,12 +1916,10 @@ export async function addMembersToGroupChat(
   const myUid = auth.currentUser?.uid;
   if (!myUid) throw new Error('Sign in first to update group members.');
 
-  if (await resolveSameOriginRelayActive()) {
-    try {
-      return await addServerGroupMembers(groupId, newMembers, actorName);
-    } catch (srvErr) {
-      if (!isServerRelayUnavailableError(srvErr)) throw srvErr;
-    }
+  if (canUseSameOriginServer()) {
+    void checkSameOriginServerSupported(false)
+      .then((ok) => (ok ? addServerGroupMembers(groupId, newMembers, actorName) : null))
+      .catch(() => null);
   }
 
   const groupRef = doc(db, GROUP_CHATS_COLLECTION, groupId);
@@ -2037,13 +1977,10 @@ export async function removeMemberFromGroupChat(
   const myUid = auth.currentUser?.uid;
   if (!myUid) throw new Error('Sign in first to update group members.');
 
-  if (await resolveSameOriginRelayActive()) {
-    try {
-      await removeServerGroupMember(groupId, targetUid);
-      return;
-    } catch (srvErr) {
-      if (!isServerRelayUnavailableError(srvErr)) throw srvErr;
-    }
+  if (canUseSameOriginServer()) {
+    void checkSameOriginServerSupported(false)
+      .then((ok) => (ok ? removeServerGroupMember(groupId, targetUid) : null))
+      .catch(() => null);
   }
 
   const groupRef = doc(db, GROUP_CHATS_COLLECTION, groupId);
@@ -2100,13 +2037,10 @@ export async function renameGroupChat(
   if (!cleanName) throw new Error('Group name cannot be empty.');
   const cleanEmoji = clampUtf8Bytes(avatarEmoji, 16, '🍉');
 
-  if (await resolveSameOriginRelayActive()) {
-    try {
-      await renameServerGroupChat(groupId, cleanName, cleanEmoji);
-      return;
-    } catch (srvErr) {
-      if (!isServerRelayUnavailableError(srvErr)) throw srvErr;
-    }
+  if (canUseSameOriginServer()) {
+    void checkSameOriginServerSupported(false)
+      .then((ok) => (ok ? renameServerGroupChat(groupId, cleanName, cleanEmoji) : null))
+      .catch(() => null);
   }
 
   const groupRef = doc(db, GROUP_CHATS_COLLECTION, groupId);

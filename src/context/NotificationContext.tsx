@@ -16,8 +16,6 @@ import {
   UserContact,
   deriveFriendCode,
   fetchDiscoverableProfilesCached,
-  fetchMyChatThreadsOnce,
-  fetchMyGroupChatsOnce,
   getCachedDirectoryProfiles,
   getDiscoverablePreference,
   isProfileOnlineNow,
@@ -174,7 +172,6 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
   const [serverSupported, setServerSupported] = useState<boolean | null>(() =>
     canUseSameOriginServer() ? null : false
   );
-
   const [subRetryNonce, setSubRetryNonce] = useState(0);
 
   useEffect(() => {
@@ -449,16 +446,10 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
         return [];
       }
       const contactUids = contactsRef.current.map(c => c.contactUid);
-      const shouldQueryFirestore =
-        force ||
-        serverSupported === false ||
-        firestoreDirectoryRef.current.length === 0;
       const [fsList, srvSnapshot] = await Promise.all([
-        shouldQueryFirestore
-          ? fetchDiscoverableProfilesCached(force, contactUids).catch(
-              () => firestoreDirectoryRef.current
-            )
-          : Promise.resolve(firestoreDirectoryRef.current),
+        fetchDiscoverableProfilesCached(force, contactUids).catch(
+          () => firestoreDirectoryRef.current
+        ),
         canUseSameOriginServer()
           ? checkSameOriginServerSupported(false).then((ok) =>
               ok
@@ -539,21 +530,21 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
 
     let cancelled = false;
 
-    // On Express hosts, /ws/invites handles all live DM threads, groups & invites with zero ongoing Firestore listeners;
-    // do a periodic lightweight hydration of historical Firestore threads & groups so past chats still show up.
-    if (serverSupported) {
-      void fetchMyChatThreadsOnce(myUid).then((list) => {
-        if (!cancelled) setFirestoreThreads(list);
-      });
-      void fetchMyGroupChatsOnce(myUid).then((list) => {
-        if (!cancelled) setFirestoreGroups(list);
-      });
-      return () => {
-        cancelled = true;
-        if (retryTimer !== null) window.clearTimeout(retryTimer);
-        unsubContacts();
-      };
-    }
+    // Always hydrate the cross-device Firestore directory (5-min cached) & keep all real-time Firestore
+    // listeners active alongside the Express relay so users on Dev, Shared, and other instances stay in sync.
+    void fetchDiscoverableProfilesCached(false).then((list) => {
+      if (!cancelled && list.length > 0) setFirestoreDirectory(list);
+    }).catch(() => {});
+
+    const dirTimer = window.setInterval(() => {
+      if (!cancelled && document.visibilityState === 'visible') {
+        void fetchDiscoverableProfilesCached(false, contactsRef.current.map(c => c.contactUid))
+          .then((list) => {
+            if (!cancelled) setFirestoreDirectory(list);
+          })
+          .catch(() => {});
+      }
+    }, 5 * 60_000);
 
     const unsubThreads = subscribeMyChatThreads(
       myUid,
@@ -581,6 +572,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({
 
     return () => {
       cancelled = true;
+      window.clearInterval(dirTimer);
       if (retryTimer !== null) window.clearTimeout(retryTimer);
       unsubContacts();
       unsubThreads();

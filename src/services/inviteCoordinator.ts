@@ -318,18 +318,13 @@ export async function sendGameInviteWithRoom(params: {
     const safeName = clampUtf8Bytes(params.sender.displayName, 24, 'Player');
     const safePlayerId = clampUtf8Bytes(params.sender.playerId || activeUid, 64, activeUid);
 
-    const serverAvailable =
-      canUseSameOriginServer() &&
-      ((await checkSameOriginServerSupported(false)) || (await checkSameOriginServerSupported(true)));
-
-    if (params.preferServerTransport || serverAvailable) {
+    if (params.preferServerTransport) {
       try {
         return await trySendViaServerRelay(candidateCode, safePlayerId, safeName);
       } catch (relayErr) {
         if (!isServerRelayUnavailableError(relayErr)) {
           throw relayErr;
         }
-        // Reset partial server room/stage before trying Firestore fallback
         roomCode = '';
         createdNewRoom = false;
         stage.current = 'auth';
@@ -586,16 +581,8 @@ export async function sendGroupGameInvite(params: {
       };
     };
 
-    if (serverSupported) {
-      try {
-        return await sendGroupViaServerRelay();
-      } catch (relayErr) {
-        if (!isServerRelayUnavailableError(relayErr)) {
-          throw relayErr;
-        }
-        roomCode = '';
-      }
-    }
+    // Prefer shared Firestore rooms & invites so players on Dev, Shared, and other instances can always join.
+    // Express relay remains an automatic fallback below if Firestore hits quota or offline errors.
 
     try {
       if (params.gameKind === 'chess') {

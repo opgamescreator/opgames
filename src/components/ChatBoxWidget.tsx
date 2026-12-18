@@ -2475,14 +2475,25 @@ export const ChatBoxWidget: React.FC<ChatBoxWidgetProps> = ({
 
               {filteredDirectory.length === 0 ? (
                 <div
-                  className="p-6 rounded-xl border border-dashed text-center flex flex-col items-center gap-2"
+                  className="p-6 rounded-xl border border-dashed text-center flex flex-col items-center gap-2.5"
                   style={{ backgroundColor: bgCard, borderColor }}
                 >
                   <Users className="w-7 h-7 text-slate-500" />
-                  <p className="text-xs font-semibold text-slate-300">No other players found yet</p>
-                  <p className="text-[11px] text-slate-500 leading-relaxed">
-                    Share your Friend Code (<span className="font-mono text-emerald-300">{myFriendCode}</span>) or tap Refresh.
+                  <p className="text-xs font-semibold text-slate-300">
+                    {isRefreshingDir ? 'Checking online players...' : 'No other players online right now'}
                   </p>
+                  <p className="text-[11px] text-slate-500 leading-relaxed">
+                    Share your Friend Code (<span className="font-mono text-emerald-300">{myFriendCode}</span>) so friends can find you, or refresh to check again.
+                  </p>
+                  <button
+                    type="button"
+                    disabled={isRefreshingDir}
+                    onClick={() => void handleManualDirectoryRefresh()}
+                    className="mt-1 px-3 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 text-[11px] font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  >
+                    <RefreshCw className={`w-3 h-3 ${isRefreshingDir ? 'animate-spin' : ''}`} />
+                    <span>{isRefreshingDir ? 'Refreshing...' : 'Refresh Players'}</span>
+                  </button>
                 </div>
               ) : (
                 <>

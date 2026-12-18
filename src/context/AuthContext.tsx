@@ -36,10 +36,6 @@ import {
   setMyChatOffline
 } from '../services/chatService';
 import {
-  canUseSameOriginServer,
-  checkSameOriginServerSupported
-} from '../services/serverRelay';
-import {
   BannedUserRecord,
   isAdminUser,
   subscribeMyBanStatus
@@ -189,18 +185,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         try {
           localStorage.setItem('owen_gamer_profile', JSON.stringify(syncedProf));
         } catch {}
-        const relayActive =
-          canUseSameOriginServer() &&
-          (await checkSameOriginServerSupported(false).catch(() => false));
-        if (!relayActive) {
-          void syncMyChatProfile({
-            uid: u.uid,
-            displayName: syncedProf.displayName || u.displayName,
-            avatarId: syncedProf.avatarId || 'melon_classic',
-            isOnline: true,
-            force: false
-          }).catch(() => {});
-        }
+        void syncMyChatProfile({
+          uid: u.uid,
+          displayName: syncedProf.displayName || u.displayName,
+          avatarId: syncedProf.avatarId || 'melon_classic',
+          isOnline: true,
+          force: false
+        }).catch(() => {});
         void backupFirebaseAuthSession();
       } catch (e) {
         console.warn('Auth profile sync warning:', e);
@@ -342,7 +333,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return () => unsub();
   }, [user?.uid]);
 
-  // Sync /chatProfiles/{uid} presence conservatively (server relay handles live presence on same-origin hosts)
+  // Keep Firestore /chatProfiles/{uid} online presence fresh across all devices & instances (throttled to ~8m writes)
   useEffect(() => {
     if (!user?.uid || !auth.currentUser || auth.currentUser.uid !== user.uid) {
       return;
@@ -350,8 +341,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (banRecord?.active && !isAdminUser(user)) {
       return;
     }
-    let cancelled = false;
-    let intervalId: number | null = null;
     const uid = user.uid;
     const displayName = profile?.displayName || user.displayName || `Player_${uid.slice(0, 5)}`;
     const avatarId = profile?.avatarId || 'melon_classic';
@@ -365,25 +354,28 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         force
       }).catch(() => null);
 
-    const setupPresenceTimer = async () => {
-      const serverActive =
-        canUseSameOriginServer() && (await checkSameOriginServerSupported(false).catch(() => false));
-      if (cancelled || serverActive) {
-        // Server /ws/invites handles live presence heartbeats with zero Firestore writes
-        return;
+    void pushPresence(false);
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        void pushPresence(false);
       }
-      void pushPresence(false);
-      intervalId = window.setInterval(() => {
-        if (document.visibilityState === 'visible') {
-          void pushPresence(false);
-        }
-      }, 9 * 60_000);
+    }, 9 * 60_000);
+
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') {
+        void pushPresence(false);
+      }
     };
-    void setupPresenceTimer();
+    const onOnline = () => {
+      void pushPresence(false);
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('online', onOnline);
 
     return () => {
-      cancelled = true;
-      if (intervalId !== null) window.clearInterval(intervalId);
+      window.clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('online', onOnline);
     };
   }, [user, user?.uid, user?.displayName, profile?.displayName, profile?.avatarId, banRecord?.active]);
 

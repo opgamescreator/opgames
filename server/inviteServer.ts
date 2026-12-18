@@ -219,7 +219,7 @@ export function attachInviteServer(httpServer: http.Server, app: express.Express
   const wsUidMap = new WeakMap<WebSocket, string>();
   const wsAuthedAtMap = new WeakMap<WebSocket, number>();
 
-  // Hydrate persisted groups, direct chats & recent invites from disk so server restarts never drop messages
+  // Hydrate persisted groups, direct chats, recent invites & active players from disk so restarts keep state
   try {
     if (fs.existsSync(RELAY_PERSIST_PATH)) {
       const raw = fs.readFileSync(RELAY_PERSIST_PATH, 'utf8');
@@ -229,6 +229,7 @@ export function attachInviteServer(httpServer: http.Server, app: express.Express
         directThreads?: ServerChatThread[];
         directMessages?: Array<[string, ServerChatMessage[]]>;
         invites?: ServerGameInvite[];
+        onlinePlayers?: ServerOnlinePlayer[];
       };
       const nowBoot = Date.now();
       if (Array.isArray(parsed.groups)) {
@@ -266,6 +267,13 @@ export function attachInviteServer(httpServer: http.Server, app: express.Express
           }
         }
       }
+      if (Array.isArray(parsed.onlinePlayers)) {
+        for (const p of parsed.onlinePlayers) {
+          if (p?.userId && nowBoot - (p.lastSeenAt || 0) <= PLAYER_TTL_MS) {
+            onlinePlayers.set(p.userId, p);
+          }
+        }
+      }
     }
   } catch {}
 
@@ -278,7 +286,8 @@ export function attachInviteServer(httpServer: http.Server, app: express.Express
         groupMessages: Array.from(groupMessages.entries()),
         directThreads: Array.from(directThreads.values()),
         directMessages: Array.from(directMessages.entries()),
-        invites: Array.from(invites.values())
+        invites: Array.from(invites.values()),
+        onlinePlayers: Array.from(onlinePlayers.values())
       });
       const tmpPath = `${RELAY_PERSIST_PATH}.tmp`;
       fs.writeFileSync(tmpPath, payload, 'utf8');
@@ -413,6 +422,9 @@ export function attachInviteServer(httpServer: http.Server, app: express.Express
       updatedAt: now
     };
     onlinePlayers.set(uid, next);
+    if (!existing || existing.displayName !== next.displayName || existing.discoverable !== next.discoverable || now - existing.lastSeenAt > 60_000) {
+      schedulePersist();
+    }
     return next;
   };
 

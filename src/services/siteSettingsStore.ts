@@ -64,6 +64,76 @@ export const BACKGROUND_PRESETS: BackgroundPreset[] = [
     accent: '#22d3ee'
   },
   {
+    id: 'wormhole',
+    name: 'Warp Wormhole',
+    subtitle: 'Hyperspace star streaks rushing from the core',
+    previewCss: 'radial-gradient(circle at 50% 50%, #e0f2fe 0%, #38bdf8 16%, #1d4ed8 42%, #020617 82%)',
+    accent: '#38bdf8'
+  },
+  {
+    id: 'black-hole',
+    name: 'Black Hole',
+    subtitle: 'Glowing golden accretion disk & bent starlight',
+    previewCss: 'radial-gradient(circle at 50% 50%, #000000 0%, #000000 22%, #fb923c 32%, #7c2d12 52%, #050208 82%)',
+    accent: '#fb923c'
+  },
+  {
+    id: 'supernova',
+    name: 'Supernova',
+    subtitle: 'Radiant starburst rays & expanding shockwaves',
+    previewCss: 'radial-gradient(circle at 50% 50%, #fef08a 0%, #f472b6 26%, #6d28d9 54%, #090418 85%)',
+    accent: '#facc15'
+  },
+  {
+    id: 'plasma-wave',
+    name: 'Plasma Waves',
+    subtitle: 'Layered iridescent flowing light ribbons',
+    previewCss: 'linear-gradient(135deg, #090420 0%, #4c1d95 30%, #db2777 58%, #0284c7 85%, #090420 100%)',
+    accent: '#f472b6'
+  },
+  {
+    id: 'matrix-rain',
+    name: 'Cyber Rain',
+    subtitle: 'Falling emerald & cyan digital code streams',
+    previewCss: 'linear-gradient(180deg, #010a06 0%, #022c22 50%, #064e3b 85%, #010a06 100%)',
+    accent: '#10b981'
+  },
+  {
+    id: 'cyber-hex',
+    name: 'Hex Matrix',
+    subtitle: 'Pulsing futuristic honeycomb energy grid',
+    previewCss: 'radial-gradient(circle at 50% 50%, #0ea5e955 0%, #0f172a 55%, #020617 100%)',
+    accent: '#22d3ee'
+  },
+  {
+    id: 'sunset-horizon',
+    name: 'Outrun Sunset',
+    subtitle: 'Warm glowing sun over twilight mountain peaks',
+    previewCss: 'linear-gradient(180deg, #1e1b4b 0%, #701a75 34%, #ea580c 66%, #0f0720 100%)',
+    accent: '#fb7185'
+  },
+  {
+    id: 'sakura',
+    name: 'Sakura Drift',
+    subtitle: 'Soft twilight sky with drifting cherry blossoms',
+    previewCss: 'linear-gradient(160deg, #1e142f 0%, #4a1d3f 48%, #9d174d55 82%, #120b1f 100%)',
+    accent: '#f9a8d4'
+  },
+  {
+    id: 'fireflies',
+    name: 'Firefly Woods',
+    subtitle: 'Deep teal night with warm floating fireflies',
+    previewCss: 'radial-gradient(circle at 30% 70%, #bef26444 0%, transparent 45%), linear-gradient(180deg, #021210 0%, #062c25 55%, #020d0c 100%)',
+    accent: '#bef264'
+  },
+  {
+    id: 'snowfall',
+    name: 'Midnight Snow',
+    subtitle: 'Crisp winter sky with layered glowing snowfall',
+    previewCss: 'linear-gradient(180deg, #0f172a 0%, #1e3a5f 55%, #09111f 100%)',
+    accent: '#e0f2fe'
+  },
+  {
     id: 'minimal',
     name: 'Calm Minimal',
     subtitle: 'Static ambient gradient, zero canvas motion',

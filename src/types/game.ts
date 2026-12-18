@@ -41,6 +41,16 @@ export type BackgroundStyleId =
   | 'meteor-shower'
   | 'synth-grid'
   | 'deep-ocean'
+  | 'wormhole'
+  | 'black-hole'
+  | 'supernova'
+  | 'plasma-wave'
+  | 'matrix-rain'
+  | 'cyber-hex'
+  | 'sunset-horizon'
+  | 'sakura'
+  | 'fireflies'
+  | 'snowfall'
   | 'minimal';
 
 export interface SiteSettings {

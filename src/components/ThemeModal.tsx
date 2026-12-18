@@ -54,7 +54,7 @@ export const ThemeModal: React.FC<ThemeModalProps> = ({
             <div>
               <h2 className="text-lg font-bold text-white">Theme & Sky Studio</h2>
               <p className="text-xs text-slate-400">
-                Customize animated galaxy backgrounds, motion, and {PRESET_THEMES.length} color palettes
+                Customize {BACKGROUND_PRESETS.length} animated backgrounds, motion, and {PRESET_THEMES.length} color palettes
               </p>
             </div>
           </div>
@@ -80,7 +80,7 @@ export const ThemeModal: React.FC<ThemeModalProps> = ({
             }`}
           >
             <Stars className="w-3.5 h-3.5" />
-            <span>Backgrounds & Motion</span>
+            <span>Backgrounds ({BACKGROUND_PRESETS.length})</span>
           </button>
           <button
             type="button"
